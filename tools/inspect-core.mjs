@@ -25,9 +25,10 @@ export function inspect(L, roots, args = process.argv.slice(2)) {
       console.log(`  ~ scene ${sc.index + 1} "${sc.name}": every voice stops at ${fromNow}, ${(sc.end - Math.max(quiet, sc.t)).toFixed(1)}s before the scene ends. Meant as a silence? Then keep it.`);
     }
   }
+  const AMBIENT = new Set(['room', 'tick']);
   for (const v of c.voices) {
     const list = by[v.name] || [];
-    const plays = v.sample ? `${v.inst} ${v.sample}` : `${v.inst} (synthesized)`;
+    const plays = v.sample ? `${v.inst} ${v.sample}` : AMBIENT.has(v.inst) ? `${v.inst} (ambient)` : `${v.inst} (synthesized)`;
     console.log(`  ${v.name.padEnd(9)} ${plays.padEnd(22)} ${String(list.length).padStart(4)} sounds  first ${list[0] ? L.clock(list[0].t, true) : '-'}  last ends ${list.length ? L.clock(Math.max(...list.map((s) => s.t + s.d)), true) : '-'}`);
   }
   // A note far from every recording is that recording stretched; count them.

@@ -8,15 +8,22 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const USAGE = [
-  'Usage: node tools/audition.mjs draft.mld [--compare previous.wav] [--quick | --no-stems]',
+  'Usage: node tools/audition.mjs draft.mld [--compare previous.wav] [--quick | --no-stems] [--to <time>]',
   '  --quick               fast draft: skip lead/backing stems and balance (one render only)',
   '  --no-stems            skip lead/backing stem renders, keep balance',
   '  --compare <prev.wav>  also render diff.png against the previous draft',
-  'Exit 0: rendered and analyzed. 1: inspection failed. 2: render failed. 3: audio exists but analysis incomplete.',
+  '  --to <time>           stop rendering at seconds or m:ss (open pieces default to 2:00)',
+  'Exit 0: rendered and analyzed. 1: inspection or input failed. 2: render failed. 3: audio exists but analysis incomplete.',
 ].join('\n');
 
+function parseTime(v) {
+  if (!/^(?:\d+:)?\d+(?:\.\d+)?$/.test(v)) return null;
+  const sec = v.split(':').reduce((t, n) => t * 60 + Number(n), 0);
+  return isFinite(sec) && sec > 0 ? sec : null;
+}
+
 function parseArgs(argv) {
-  let score = null, previous = null, quick = false, noStems = false, help = false;
+  let score = null, previous = null, to = null, quick = false, noStems = false, help = false;
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--help' || a === '-h') help = true;
@@ -25,13 +32,17 @@ function parseArgs(argv) {
     else if (a === '--compare') {
       if (previous !== null || i + 1 >= argv.length || argv[i + 1].startsWith('--')) return null;
       previous = argv[++i];
+    } else if (a === '--to') {
+      if (to !== null || i + 1 >= argv.length) return null;
+      to = parseTime(argv[++i]);
+      if (to == null) return null;
     } else if (a.startsWith('--')) return null;
     else if (score === null) score = a;
     else return null;
   }
   if (help) return { help: true };
   if (!score) return null;
-  return { score: path.resolve(score), previous: previous ? path.resolve(previous) : null, quick, noStems };
+  return { score: path.resolve(score), previous: previous ? path.resolve(previous) : null, to, quick, noStems };
 }
 
 const tools = path.dirname(fileURLToPath(import.meta.url));
@@ -40,7 +51,11 @@ if (!parsed || parsed.help) {
   console.log(USAGE);
   process.exit(parsed?.help ? 0 : 1);
 }
-const { score, previous, quick, noStems } = parsed;
+const { score, previous, to: userTo, quick, noStems } = parsed;
+if (previous && (!fs.existsSync(previous) || !fs.statSync(previous).isFile())) {
+  console.error('Comparison file not found: ' + previous);
+  process.exit(1);
+}
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mol-audition-'));
 const wav = path.join(dir, 'draft.wav');
 const startedAt = Date.now();
@@ -102,11 +117,19 @@ async function main() {
     return;
   }
 
+  const compiled = L.compile(fs.readFileSync(score, 'utf8'));
+  const OPEN_AUDITION_SECS = 120;
+  const renderTo = userTo != null ? userTo : (isFinite(compiled.duration) ? null : OPEN_AUDITION_SECS);
+  const toArgs = renderTo != null ? ['--to', String(renderTo)] : [];
+  if (userTo == null && !isFinite(compiled.duration)) {
+    say('Open-ended piece: auditioning the first ' + L.clock(OPEN_AUDITION_SECS, true) + ' (the score itself plays endlessly). Pass --to <time> to change.');
+  }
+
   // Try real renders, even when the browser or Node version looks unpromising.
   let used;
   for (const engine of ['chrome', 'node']) {
     fs.rmSync(wav, { force: true });
-    if (!await run('render-' + engine, 'render', [score, wav, '--engine', engine], true)) continue;
+    if (!await run('render-' + engine, 'render', [score, wav, ...toArgs, '--engine', engine], true)) continue;
     if (valid('draft.wav')) {
       used = engine;
       break;
@@ -120,7 +143,6 @@ async function main() {
   }
 
   say('Rendered with ' + used + ' · ' + wav);
-  const compiled = L.compile(fs.readFileSync(score, 'utf8'));
   const roles = new Set(compiled.sounds.filter((s) => !s.muted).map((s) => !!s.lead));
   const wantStems = !noStems && compiled.hasLead && roles.size === 2;
   const photo = (name, inputs) => run(name, 'photo', [wav, file(name + '.png'), ...inputs]).then((ok) => ok && valid(name + '.png'));
@@ -147,7 +169,7 @@ async function main() {
     }
     const results = await Promise.all(['lead', 'backing'].map(async (mix) => {
       const stem = mix + '.wav';
-      const ok = (await run(mix, 'render', [score, file(stem), '--mix', mix, '--rate', '22050', '--engine', used], true)) && valid(stem);
+      const ok = (await run(mix, 'render', [score, file(stem), '--mix', mix, '--rate', '22050', ...toArgs, '--engine', used], true)) && valid(stem);
       checks.push(ok);
       return { mix, stem, ok };
     }));
@@ -157,7 +179,7 @@ async function main() {
   })();
 
   const balanceChain = quick ? Promise.resolve() : stemsDone.then(async () => {
-    checks.push(await run('balance', 'render', [score, '--balance', '--engine', used]));
+    checks.push(await run('balance', 'render', [score, '--balance', ...toArgs, '--engine', used]));
   });
 
   const feelChain = stemsDone.then(async () => {
@@ -169,9 +191,10 @@ async function main() {
     const peakHit = feel.match(/Fullest moment: \*\*(\d+):(\d+\.\d+)/);
     const focus = maskHit || peakHit;
     const center = focus ? Number(focus[1]) * 60 + Number(focus[2]) : 10;
-    const maxFrom = isFinite(compiled.duration) ? Math.max(0, compiled.duration - 20) : Infinity;
+    const limitDur = renderTo != null ? (isFinite(compiled.duration) ? Math.min(compiled.duration, renderTo) : renderTo) : compiled.duration;
+    const maxFrom = isFinite(limitDur) ? Math.max(0, limitDur - 20) : Infinity;
     const from = Math.max(0, Math.min(center - 10, maxFrom));
-    const to = isFinite(compiled.duration) ? Math.min(compiled.duration, from + 20) : from + 20;
+    const to = isFinite(limitDur) ? Math.min(limitDur, from + 20) : from + 20;
     const why = maskHit
       ? `first sustained masking hotspot at ${maskHit[1]}:${maskHit[2]}`
       : peakHit

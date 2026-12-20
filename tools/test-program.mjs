@@ -15,7 +15,7 @@ for (const [page, target] of [[readme, 'zh-CN/README.md'], [read('zh-CN/README.m
   assert(header[1].startsWith('<p align="center">'));
   const links = [...header[1].matchAll(/<a href="([^"]+)"><img src="([^"]+)" width="(\d+)"/g)];
   assert.deepEqual(links.map(m => m[1]), ['https://gg686-jkl.github.io/melody-of-life/#2026', 'https://gg686-jkl.github.io/melody-of-life/', target]);
-  assert(links.reduce((width, m) => width + Number(m[3]), 10) <= 254);
+  assert(links.reduce((width, m) => width + Number(m[3]), 16) <= 324);
   for (const [, , icon] of links) assert(read(icon.replace(/^\.\.\//, '')).startsWith('<svg'));
   assert(!/\.webp|<table/i.test(page), 'Keep the track list compact');
   assert.equal(page.split('\n').filter(line => line.includes('.mp4)')).length, 4);

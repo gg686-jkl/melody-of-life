@@ -312,7 +312,7 @@ function main() {
     console.log(`- No sustained minor-second rubs (≥330 Hz) or loud low-mid crowding (180–550 Hz) flagged.`);
   } else {
     for (const r of rubHits.slice(0, 6)) console.log(`- Close rub **${r.key}** at **${clock(r.start)}–${clock(r.end)}** (${(r.end - r.start).toFixed(1)}s, weaker peak ${Math.round(r.peak * 100)}% of lead peak) — intentional tension or clash?`);
-    if (realCrowd.length) console.log(`- Low-mid concentration (>75% in 180–550 Hz while loud): ` + realCrowd.slice(0, 6).map((c) => `${clock(c.start)}–${clock(c.end)} (${Math.round(c.max * 100)}%)`).join(', '));
+    if (realCrowd.length) console.log(`- Low-mid concentration (>75% in 180–550 Hz while loud): ` + realCrowd.slice(0, 6).map((c) => `${clock(c.start)}–${clock(c.end)} (${Math.round(c.max * 100)}%)`).join(', ') + ' — normal for a solo mid-range instrument; listen for mud only when voices overlap.');
   }
 
   // 6 · Optional lead vs backing clarity check

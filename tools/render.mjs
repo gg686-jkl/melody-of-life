@@ -130,7 +130,7 @@ async function renderInNode(W, repoRoot, text, opts) {
   const L = g.MelodyLanguage, A = g.MelodyAudio, P = g.MelodyPlayer;
   let c = L.compile(text);
   const warnings = c.warnings.map(w => 'line ' + w.line + ': ' + w.msg);
-  if (opts.balance) return { balance: await P.measure(c), warnings };
+  if (opts.balance) return { balance: await P.measure(c, opts.to != null ? { to: opts.to } : undefined), warnings };
   if (opts.voice) {
     const vi = c.voices.findIndex((v) => v.name === opts.voice);
     if (vi < 0) throw Error('There is no voice named "' + opts.voice + '".');
@@ -404,8 +404,9 @@ async function balance(text, repoRoot, htmlPath, opts) {
       if (res.result?.value) break;
       await new Promise((r) => setTimeout(r, 150));
     }
+    const measureOpts = opts.to != null ? JSON.stringify({ to: opts.to }) : '{}';
     const res = await cdp.send('Runtime.evaluate', {
-      expression: `(async () => { const c = window.mol.L.compile(${JSON.stringify(text)}); return { m: await window.mol.P.measure(c), warnings: c.warnings.map(w => 'line ' + w.line + ': ' + w.msg) }; })()`,
+      expression: `(async () => { const c = window.mol.L.compile(${JSON.stringify(text)}); return { m: await window.mol.P.measure(c, ${measureOpts}), warnings: c.warnings.map(w => 'line ' + w.line + ': ' + w.msg) }; })()`,
       awaitPromise: true, returnByValue: true,
     });
     if (res.exceptionDetails) throw Error(res.exceptionDetails.exception?.description || JSON.stringify(res.exceptionDetails));
@@ -421,13 +422,17 @@ function printBalance(m) {
   for (const sc of m.scenes) {
     console.log(`scene ${sc.index + 1} "${sc.name}"  ${clock(sc.t)} → ${clock(sc.end)}${sc.lead.length ? '  · lead ' + sc.lead.join(' + ') : ''}`);
     if (!sc.voices.length) console.log('  (silence)');
-    const active = sc.voices.filter((v) => v.playing >= 0.01);
+    const isTailVoice = (v) => v.onset === false || (v.onset == null && v.playing < 0.01);
+    const active = sc.voices.filter((v) => !isTailVoice(v));
     const loudest = active.length ? Math.max(...active.map((v) => v.db)) : null;
-    for (const v of sc.voices.sort((a, b) => (a.playing < 0.01) - (b.playing < 0.01) || b.lead - a.lead || b.db - a.db)) {
+    for (const v of sc.voices.sort((a, b) => isTailVoice(a) - isTailVoice(b) || b.lead - a.lead || b.db - a.db)) {
       const notes = [];
-      const isTail = v.playing < 0.01;
+      const isTail = isTailVoice(v);
       if (v.lead) notes.push('lead');
-      if (isTail) notes.push('tail/bleed (<1% of scene)');
+      if (isTail) {
+        const from = sc.index === 0 ? 'boundary bleed' : 'tail from previous scene';
+        notes.push(v.playing < 0.01 ? `${from} (<1%)` : `${from} (${Math.round(v.playing * 100)}%)`);
+      }
       else {
         if (v.over != null && v.over >= 0.25) notes.push(`louder than the lead ${Math.round(v.over * 100)}% of the time they overlap`);
         if (v.playing < 0.25) notes.push(`plays ${Math.round(v.playing * 100)}% of the scene`);

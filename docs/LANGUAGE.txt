@@ -44,7 +44,7 @@ Save the score outside tracked files. From the folder containing `tools/`, run t
 node tools/audition.mjs draft.mld
 ```
 
-For fast early iterations, add `--quick` to skip `lead.wav`, `backing.wav` and `balance.txt` (one render only, keeping the audio/image reports), or `--no-stems` to skip only the stems while keeping `balance.txt`. Run the full command above before final delivery.
+For fast early iterations, add `--quick` to skip `lead.wav`, `backing.wav` and `balance.txt` (one render only, keeping the audio/image reports), or `--no-stems` to skip only the stems while keeping `balance.txt`. Open-ended pieces audition the first `2:00.00` by default (pass `--to <time>` to change the window; the score itself plays endlessly). Run the full command above before final delivery.
 
 This checks the score first, looks for Chrome, Chromium or Edge to render a WAV, then tries the Node audio engine if necessary. It prints live progress as each stage starts and finishes, runs independent analyses and 22.05 kHz masking stems concurrently (keeping `draft.wav` at 44.1 kHz), and prints the temporary folder for this run. Read the results.
 

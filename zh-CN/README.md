@@ -1,9 +1,9 @@
 <p align="center">
-  <a href="https://gg686-jkl.github.io/melody-of-life/"><img src="../docs/clips/melody.svg" width="300" alt="Melody of Life 下方，《The Other Sunday》开头的十四个音依次亮起。"></a>
+  <a href="https://gg686-jkl.github.io/melody-of-life/"><img src="../docs/clips/melody.svg" width="360" alt="Melody of Life 下方，《The Other Sunday》开头的十四个音依次亮起。"></a>
 </p>
 
 <p align="center">
-  <a href="https://gg686-jkl.github.io/melody-of-life/#2026"><img src="../docs/clips/nav-year-zh.svg" width="117" height="29" alt="听听你的 2026"></a>&nbsp;<a href="https://gg686-jkl.github.io/melody-of-life/"><img src="../docs/clips/nav-listen-zh.svg" width="67" height="29" alt="聆听"></a>&nbsp;<a href="../README.md"><img src="../docs/clips/nav-en.svg" width="57" height="29" alt="English"></a>
+  <a href="https://gg686-jkl.github.io/melody-of-life/#2026"><img src="../docs/clips/nav-year-zh.svg" width="138" height="32" alt="听听你的 2026"></a>&nbsp;&nbsp;<a href="https://gg686-jkl.github.io/melody-of-life/"><img src="../docs/clips/nav-listen-zh.svg" width="78" height="32" alt="聆听"></a>&nbsp;&nbsp;<a href="../README.md"><img src="../docs/clips/nav-en.svg" width="64" height="32" alt="English"></a>
 </p>
 
 ## 一个故事，四位作曲者

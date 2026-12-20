@@ -1,9 +1,9 @@
 <p align="center">
-  <a href="https://gg686-jkl.github.io/melody-of-life/"><img src="docs/clips/melody.svg" width="300" alt="Melody of Life above the first fourteen notes of The Other Sunday."></a>
+  <a href="https://gg686-jkl.github.io/melody-of-life/"><img src="docs/clips/melody.svg" width="360" alt="Melody of Life above the first fourteen notes of The Other Sunday."></a>
 </p>
 
 <p align="center">
-  <a href="https://gg686-jkl.github.io/melody-of-life/#2026"><img src="docs/clips/nav-year.svg" width="117" height="29" alt="Hear your 2026"></a>&nbsp;<a href="https://gg686-jkl.github.io/melody-of-life/"><img src="docs/clips/nav-listen.svg" width="67" height="29" alt="Listen"></a>&nbsp;<a href="zh-CN/README.md"><img src="docs/clips/nav-zh.svg" width="57" height="29" alt="简体中文"></a>
+  <a href="https://gg686-jkl.github.io/melody-of-life/#2026"><img src="docs/clips/nav-year.svg" width="144" height="32" alt="Hear your 2026"></a>&nbsp;&nbsp;<a href="https://gg686-jkl.github.io/melody-of-life/"><img src="docs/clips/nav-listen.svg" width="85" height="32" alt="Listen"></a>&nbsp;&nbsp;<a href="zh-CN/README.md"><img src="docs/clips/nav-zh.svg" width="72" height="32" alt="简体中文"></a>
 </p>
 
 ## One story, four composers

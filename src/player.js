@@ -384,7 +384,8 @@ async function render(c, from, to, opts = {}) {
 // How loud each voice is in each scene, while it plays, and how often a
 // backing voice is louder than the lead it should be under.
 async function measure(c, opts = {}) {
-  const dur = isFinite(c.duration) ? c.duration : 600;
+  const fullDur = isFinite(c.duration) ? c.duration : 600;
+  const dur = opts.to != null ? Math.max(0.5, Math.min(fullDur, opts.to)) : fullDur;
   const sr = opts.sampleRate || 22050;
   const buf = await render(c, 0, dur, { sampleRate: sr, tail: 0, stems: true });
   const V = buf.numberOfChannels, step = 0.1, block = Math.round(sr * step);
@@ -400,6 +401,7 @@ async function measure(c, opts = {}) {
     const lead = (sc.lead || []).map((n) => c.voices.findIndex((v) => v.name === n)).filter((i) => i >= 0 && i < V);
     const voices = [];
     for (let v = 0; v < V; v++) {
+      const hasOnset = c.sounds.some((s) => s.v === v && !s.muted && s.t >= sc.t - 1e-4 && s.t < sc.end - 1e-4);
       let sum = 0, n = 0, both = 0, over = 0;
       for (let b = b0; b < b1; b++) {
         const pv = power[v][b];
@@ -411,7 +413,7 @@ async function measure(c, opts = {}) {
         }
       }
       if (n) voices.push({ name: c.voices[v].name, db: +(10 * Math.log10(sum / n)).toFixed(1), playing: +(n / Math.max(1, b1 - b0)).toFixed(2),
-        lead: lead.includes(v), over: both >= 5 ? +(over / both).toFixed(2) : null });
+        lead: lead.includes(v), onset: hasOnset, over: both >= 5 ? +(over / both).toFixed(2) : null });
     }
     return { index: sc.index, name: sc.name, t: sc.t, end: sc.end, lead: lead.map((i) => c.voices[i].name), voices };
   });

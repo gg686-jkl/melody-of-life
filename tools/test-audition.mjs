@@ -28,6 +28,10 @@ try {
     if (stage === 'inspect' && !args.includes('--strict')) process.exit(1);
     if ((stage === 'lead' || stage === 'backing') && (args[args.indexOf('--rate') + 1] !== '22050')) process.exit(1);
     if ((stage === 'render-chrome' || stage === 'render-node') && args.includes('--rate')) process.exit(1);
+    if (stage === 'render-chrome' || stage === 'render-node' || stage === 'lead' || stage === 'backing' || stage.startsWith('balance-')) {
+      if (process.env.EXPECT_TO && args[args.indexOf('--to') + 1] !== process.env.EXPECT_TO) process.exit(1);
+      if (!process.env.EXPECT_TO && args.includes('--to')) process.exit(1);
+    }
     if (stage === 'pause' && process.env.RETURN) console.log('## Pause at 0:14.50');
     if (stage === 'reveal' && args.at(-1) !== '0:14.50') process.exit(1);
     if (stage === 'feel' && ['--lead', '--backing'].some(flag => args.includes(flag) !== !!process.env.STEMS)) process.exit(1);
@@ -36,8 +40,11 @@ try {
   for (const name of ['inspect', 'render', 'feel', 'listen', 'photo']) {
     fs.writeFileSync(path.join(root, name + '.mjs'), stub);
   }
-  function scenario(fail, status, expected, { lead = true, repeat = true, extra = [] } = {}) {
-    const score = 'melody: 1\nvoice hand: piano\nvoice bow: violin\nscene "1"' + (lead ? ' lead=hand' : '') + '\n  hand: D4:4\n  bow: D3:4';
+  fs.writeFileSync(path.join(root, 'previous.wav'), Buffer.alloc(128));
+  function scenario(fail, status, expected, { lead = true, repeat = true, extra = [], open = false, expectTo = '' } = {}) {
+    const score = open
+      ? 'melody: 1\nvoice hand: piano\nvoice bow: violin\nscene "1" length=4 open' + (lead ? ' lead=hand' : '') + '\n  hand: { D4:1 }*loop\n  bow: { D3:4 }*loop'
+      : 'melody: 1\nvoice hand: piano\nvoice bow: violin\nscene "1"' + (lead ? ' lead=hand' : '') + '\n  hand: D4:4\n  bow: D3:4';
     fs.writeFileSync(path.join(root, 'a score.mld'), score);
     fs.writeFileSync(path.join(root, 'events'), '');
     const quick = extra.includes('--quick');
@@ -45,12 +52,13 @@ try {
     const result = spawnSync(process.execPath, ['audition.mjs', 'a score.mld', ...extra], {
       cwd: root,
       encoding: 'utf8',
-      env: { ...process.env, FAIL: fail, RETURN: repeat ? '1' : '', STEMS: lead && !noStems && !/lead|backing/.test(fail) ? '1' : '', TMPDIR: root, TEMP: root, TMP: root },
+      env: { ...process.env, FAIL: fail, RETURN: repeat ? '1' : '', STEMS: lead && !noStems && !/lead|backing/.test(fail) ? '1' : '', EXPECT_TO: expectTo, TMPDIR: root, TEMP: root, TMP: root },
     });
     assert.equal(result.status, status, result.stdout + '\n' + result.stderr);
     const actual = fs.readFileSync(path.join(root, 'events'), 'utf8').trim().split(/\s+/).filter(Boolean);
     const want = expected.split(/\s+/).filter(Boolean);
     assert.deepEqual([...actual].sort(), [...want].sort(), `expected stages ${expected}, got ${actual.join(' ')}`);
+    if (!want.length) return result;
     const pos = (name) => actual.indexOf(name);
     const before = (a, b) => {
       if (pos(a) >= 0 && pos(b) >= 0) assert(pos(a) < pos(b), `${a} must run before ${b} (${actual.join(' ')})`);
@@ -89,7 +97,11 @@ try {
   scenario('', 0, normal.replace(' lead backing', '').replace(' balance-chrome', ''), { extra: ['--quick'] });
   scenario('', 0, normal.replace(' lead backing', ''), { extra: ['--no-stems'] });
   scenario('', 0, normal.replace(' lead backing', '').replace(' balance-chrome', '') + ' diff', { extra: ['--quick', '--compare', 'previous.wav'] });
-  console.log('13 audition paths passed.');
+  const missing = scenario('', 1, '', { extra: ['--compare', 'does-not-exist.wav'] });
+  assert.match(missing.stderr, /Comparison file not found/);
+  scenario('', 0, normal, { open: true, expectTo: '120' });
+  scenario('', 0, normal, { extra: ['--to', '0:45'], expectTo: '45' });
+  console.log('16 audition paths passed.');
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }

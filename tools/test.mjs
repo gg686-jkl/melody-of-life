@@ -262,9 +262,13 @@ check('an empty file is fine', (() => { try { L.compile(''); return true; } catc
     'melody: 1',
     'tempo: 60',
     'voice low: cello sample=cellos',
+    'voice air: room',
+    'voice tap: tick',
     'phrase drop: G2:1 F2:1 C2:1',
     'scene "first"',
     '  low: G2:2',
+    '  air: pp C4:2',
+    '  tap: p C4:1',
     'scene "second"',
     '  low: drop',
     '  ',
@@ -282,7 +286,9 @@ check('an empty file is fine', (() => { try { L.compile(''); return true; } catc
     check('out-of-range hints stay advisory under --strict', !exitCode, 'exitCode=' + exitCode);
     check('out-of-range hint reports scene, timestamp, pitch, and line',
       /~ low: 1 note below F2, up to 7 semitones under the lowest recording \(G2\)/.test(out) &&
-      /at scene 2 @ 0:04\.00 C2 \(line 4\)/.test(out), out);
+      /at scene 2 @ 0:04\.00 C2 \(line 6\)/.test(out), out);
+    check('room and tick are labeled (ambient), not (synthesized)',
+      /room \(ambient\)/.test(out) && /tick \(ambient\)/.test(out) && !/room \(synthesized\)/.test(out) && !/tick \(synthesized\)/.test(out), out);
   } finally {
     console.log = oldLog;
     process.exitCode = oldCode;

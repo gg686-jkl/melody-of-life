@@ -8,9 +8,16 @@ import L from '../src/language.js';
 
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 const readme = read('README.md');
-for (const page of [readme, read('zh-CN/README.md')]) {
-  assert(page.indexOf('melody.svg') >= 0 && page.indexOf('melody.svg') < page.indexOf('/#2026'));
-  assert(page.indexOf('/#2026') < page.indexOf('<p align="right">') && page.indexOf('<p align="right">') < page.indexOf('## '));
+for (const [page, target] of [[readme, 'zh-CN/README.md'], [read('zh-CN/README.md'), '../README.md']]) {
+  const header = page.split('## ')[0].trim().split(/\n\n/);
+  assert.equal(header.length, 2, 'Only the wordmark and the centered navigation precede the music');
+  assert(header[0].includes('melody.svg'));
+  assert(header[1].startsWith('<p align="center">'));
+  const links = [...header[1].matchAll(/<a href="([^"]+)"><img src="([^"]+)" width="(\d+)"/g)];
+  assert.deepEqual(links.map(m => m[1]), ['https://gg686-jkl.github.io/melody-of-life/#2026', 'https://gg686-jkl.github.io/melody-of-life/', target]);
+  assert(links.reduce((width, m) => width + Number(m[3]), 10) <= 254);
+  for (const [, , icon] of links) assert(read(icon.replace(/^\.\.\//, '')).startsWith('<svg'));
+  assert.deepEqual([...page.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map(r => r[1].split('<td ').length-1), [2,2]);
 }
 const program = JSON.parse(read('tools/program.json'));
 const html = read(process.argv.includes('--pages') ? 'docs/index.html' : 'melody-of-life.html');

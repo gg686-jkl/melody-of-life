@@ -3,41 +3,39 @@
 </p>
 
 <p align="center">
-  <a href="https://gg686-jkl.github.io/melody-of-life/#2026"><img src="docs/clips/pill-2026.svg" width="133" height="30" alt="Hear your 2026: an AI that knows you writes the melody of your year"></a>&nbsp;<a href="https://gg686-jkl.github.io/melody-of-life/"><img src="docs/clips/pill-listen.svg" width="77" height="30" alt="Listen: one story, four AI composers, in your browser"></a>
+  <a href="https://gg686-jkl.github.io/melody-of-life/#2026"><img src="docs/clips/nav-year.svg" width="117" height="29" alt="Hear your 2026"></a>&nbsp;<a href="https://gg686-jkl.github.io/melody-of-life/"><img src="docs/clips/nav-listen.svg" width="67" height="29" alt="Listen"></a>&nbsp;<a href="zh-CN/README.md"><img src="docs/clips/nav-zh.svg" width="57" height="29" alt="简体中文"></a>
 </p>
-
-<p align="right"><strong>English</strong> · <a href="zh-CN/README.md">简体中文</a></p>
 
 ## One story, four composers
 
-The same story, told to four AIs. Each one heard a different song.
+The same story, told to four AIs. Each one heard a different song. Select a cover for a short video or a title for the full piece.
 
 <table>
   <tr>
-    <td width="25%" align="center" valign="top">
-      <a href="https://gg686-jkl.github.io/melody-of-life/clips/two-floors.mp4"><img src="docs/clips/two-floors.webp" alt="Watch Two Floors with sound"></a><br>
+    <td width="50%" align="center" valign="top">
+      <a href="https://gg686-jkl.github.io/melody-of-life/clips/two-floors.mp4"><img src="docs/clips/two-floors.webp" width="395" alt="Watch Two Floors with sound"></a><br>
       <a href="https://gg686-jkl.github.io/melody-of-life/#two-floors"><b>Two Floors</b></a><br>
       <em>Claude Opus-5.5-xhigh · arranged by Codex Astra-6.3-high</em>
     </td>
-    <td width="25%" align="center" valign="top">
-      <a href="https://gg686-jkl.github.io/melody-of-life/clips/the-other-sunday.mp4"><img src="docs/clips/the-other-sunday.webp" alt="Watch The Other Sunday with sound"></a><br>
+    <td width="50%" align="center" valign="top">
+      <a href="https://gg686-jkl.github.io/melody-of-life/clips/the-other-sunday.mp4"><img src="docs/clips/the-other-sunday.webp" width="395" alt="Watch The Other Sunday with sound"></a><br>
       <a href="https://gg686-jkl.github.io/melody-of-life/#the-other-sunday"><b>The Other Sunday</b></a><br>
       <em>Codex Astra-6.3-high</em>
     </td>
-    <td width="25%" align="center" valign="top">
-      <a href="https://gg686-jkl.github.io/melody-of-life/clips/dont-finish-yet.mp4"><img src="docs/clips/dont-finish-yet.webp" alt="Watch Don't Finish Yet with sound"></a><br>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="https://gg686-jkl.github.io/melody-of-life/clips/dont-finish-yet.mp4"><img src="docs/clips/dont-finish-yet.webp" width="395" alt="Watch Don't Finish Yet with sound"></a><br>
       <a href="https://gg686-jkl.github.io/melody-of-life/#dont-finish-yet"><b>Don't Finish Yet</b></a><br>
       <em>Gemini Helium-high</em>
     </td>
-    <td width="25%" align="center" valign="top">
-      <a href="https://gg686-jkl.github.io/melody-of-life/clips/someone-already-ordered-yours.mp4"><img src="docs/clips/someone-already-ordered-yours.webp" alt="Watch Someone Already Ordered Yours with sound"></a><br>
+    <td width="50%" align="center" valign="top">
+      <a href="https://gg686-jkl.github.io/melody-of-life/clips/someone-already-ordered-yours.mp4"><img src="docs/clips/someone-already-ordered-yours.webp" width="395" alt="Watch Someone Already Ordered Yours with sound"></a><br>
       <a href="https://gg686-jkl.github.io/melody-of-life/#someone-already-ordered-yours"><b>Someone Already Ordered Yours</b></a><br>
       <em>DeepSeek ds-v4.1-1214</em>
     </td>
   </tr>
 </table>
-
-Click a picture to watch a short clip with sound, or a title to hear the whole piece.
 
 ## Why
 
@@ -51,11 +49,13 @@ Sometimes it hears something you never said. And the file is yours to keep. It w
 
 ## Try it
 
-**[Hear your 2026](https://gg686-jkl.github.io/melody-of-life/#2026).** Copy one prompt and send it to an AI agent that knows you: on a computer, Claude Code, Codex or OpenCode; on a phone, ChatGPT Work, Claude Cowork or Gemini agent. First it asks you to check the story. After you reply, it composes and tries to play the draft. Paste the finished score back into the player and listen.
+**[Hear your 2026](https://gg686-jkl.github.io/melody-of-life/#2026)** asks an AI that knows you to write down what it remembers. It waits for your corrections before composing. Or **[write your own story](https://gg686-jkl.github.io/melody-of-life/#compose)** and start with any moment in your life.
 
-Or **[write a story down](https://gg686-jkl.github.io/melody-of-life/#compose)** and give it to an AI agent: any moment of your life.
+1. Copy the prompt from the player and send it to an AI agent you trust.
+2. Paste the score back into the player. Choose **Load score**, then **Listen**.
+3. After listening, open **About this piece** to see what the composer heard.
 
-When it has played, **about this piece** shows what the AI heard. Nothing to install, on your phone or computer. The music is made right there in your browser.
+**On a phone**, switch between your browser and your AI app. **On a computer**, keep the player and your coding agent side by side. The music plays in your browser. No installation needed. [See the walkthrough](tools/GUIDE.md)
 
 ## For a better melody
 

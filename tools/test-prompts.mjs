@@ -16,6 +16,7 @@ for (const recap of [false, true]) for (const inline of [false, true]) {
   assert.equal(text.includes(manual.trim()), inline);
   assert.match(text, /^Be my composer\./);
   assert(text.endsWith('\n\nSurprise me.'));
+  assert(text.includes("In the score’s notes: field, tell me what you heard"), 'The prompt asks the composer for notes');
   if (recap) assert.match(text, /confirmation/);
   else assert.match(text, /my story/);
   assert.match(text, /personal details/);

@@ -12,7 +12,7 @@ For a first try, use Agent mode on a computer. If your AI cannot open the link, 
 
 If a listener asks about a memory, use only the context they allow. If you cannot recall a real moment, ask for one. Wait for confirmation when requested. The listener can keep the story private.
 
-For a composition, return **one complete plain-text .mld score** in one fenced code block labeled **melody**. Use a title without personal details, musical identifiers and numbered scenes. Omit names, personal dates, quotes, comments, story, notes, wish and by fields for a private piece.
+For a composition, return **one complete plain-text .mld score** in one fenced code block labeled **melody**. In `notes:`, tell the listener about the piece in your own words: what you heard, what you tried and what surprised you. The player shows them under **about this piece**. The score may be shared, so keep names, personal dates and quotes out of all of it, notes included. Use a title without personal details, musical identifiers and numbered scenes. Add `story:` only if the listener asks to keep their story with the piece.
 
 
 ## A playable example
@@ -100,7 +100,7 @@ A file is lines of text. In order, usually:
 | `tuning:` | A4 in Hz | 440 |
 | `temperament:` | `equal`, `vallotti`, `werckmeister`, or `meantone` | equal |
 | `story:` | the story the piece came from, if the teller wants it kept with the piece | |
-| `notes:` | your notes as the composer | |
+| `notes:` | your notes as the composer: what you heard, what you tried and what surprised you. Shown under *about this piece*. | |
 | `wish:` | what you wanted to say and couldn't | |
 
 For several lines, leave the value empty (or write `|`) and indent the lines under it:

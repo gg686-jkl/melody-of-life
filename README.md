@@ -51,7 +51,7 @@ Sometimes it hears something you never said. And the file is yours to keep. It w
 
 ## Try it
 
-Open **[Make one from your story](https://gg686-jkl.github.io/melody-of-life/#compose)** on your phone or computer. It walks you through it: copy the prompt, tell any AI your story, paste back what it writes.
+Open **[Make one from your story](https://gg686-jkl.github.io/melody-of-life/#compose)** on your phone or computer. It walks you through it: copy the prompt, tell any AI your story, paste back what it writes. When it has played, **about this piece** shows what the AI heard in your story.
 
 Nothing to install. The music is made right there in your browser.
 

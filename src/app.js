@@ -779,7 +779,7 @@ function refreshPrompts() {
   $('year-manual').value = '';
 }
 function kitText() {
-  return DATA.language + '\n\n---\n\n' + 'Write an original wordless piece for the story I choose. Keep personal details out of the score.';
+  return DATA.language + '\n\n---\n\n' + 'Write an original wordless piece for the story I choose. In notes:, tell me what you heard, what you tried and what surprised you. Keep names and other personal details out of the score, notes included.';
 }
 function openYear() {
   closePanels();

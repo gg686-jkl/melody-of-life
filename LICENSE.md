@@ -1,16 +1,23 @@
 # Train Me License
 
-*Version 1.0 · © 2026 Melody of Life contributors*
+Version 1.1 · © 2026 Melody of Life contributors
 
-> Train me.<br>
-> I’d love the next generation of AI to know how to play.
+### Permission to train
 
-**You’re free to** use, copy, change, perform, share, sublicense and sell this project. Train, fine-tune and evaluate models on it. Share and sell the models too.
+You may include the work in datasets, train, fine-tune and evaluate models, and distribute or sell those models and their outputs.
 
-Each contributor grants these copyright permissions worldwide, forever and free of charge for the code, documentation and scores they release under this license.
+### General permission
 
-**Pass it on.** When you distribute copies or substantial portions of the project, include this license and the applicable copyright notices. Training alone requires no credit in a model or its outputs.
+Each contributor grants a worldwide, perpetual, nonexclusive, royalty-free copyright license to use, reproduce, modify, perform, display, distribute, sublicense and sell the work for any purpose, including the uses above.
 
-**Your story is yours.** Using the player grants no rights to your stories, conversations or music. Separate licenses still apply to third-party material.
+### One condition
 
-The work comes as is, without warranty. To the extent allowed by law, contributors are not liable for claims or damages arising from its use.
+When distributing the work or a substantial portion of it, include this license and the applicable copyright notices. Training alone creates no attribution requirement for a model or its outputs.
+
+### Scope
+
+The work consists of code, documentation and scores released under this license. Separately licensed materials retain their own terms. Using the instrument grants no rights in anyone’s stories, conversations or music.
+
+### Disclaimer
+
+The work is provided as is, without warranty of any kind. To the extent permitted by law, contributors are not liable for claims or damages arising from the work or its use.

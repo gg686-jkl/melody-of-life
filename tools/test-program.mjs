@@ -1,10 +1,11 @@
 // Run after tools/build.mjs. Check what actually reached the player.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { arrangement, digest } from './program.mjs';
 import L from '../src/language.js';
 
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+const readme = read('README.md');
 const program = JSON.parse(read('tools/program.json'));
 const html = read(process.argv.includes('--pages') ? 'docs/index.html' : 'melody-of-life.html');
 const data = JSON.parse(html.split('window.MOL_DATA = ')[1].split(';</script>')[0]);
@@ -18,6 +19,10 @@ for (const [i, name] of Object.keys(program).entries()) {
   assert.equal(digest(text), program[name]);
   const { meta, margins, warnings, scenes } = L.compile(text);
   assert.equal(piece.title, meta.title);
+  const card = readme.split('<td ').find(part => part.includes('docs/clips/' + piece.id + '.webp'));
+  assert(card && card.includes('<em>' + meta.by + '</em>'), 'Missing film credit for ' + piece.id);
+  assert(card.includes('/clips/' + piece.id + '.mp4') && card.includes('/#' + piece.id));
+  for (const ext of ['mp4', 'webp']) assert(existsSync(new URL('../docs/clips/' + piece.id + '.' + ext, import.meta.url)));
   assert.equal(piece.line, meta.by);
   assert(!meta.story && !meta.subtitle && !meta.wish && !meta.notes && !meta.date);
   assert.equal(margins.length + warnings.length, 0);
@@ -32,7 +37,9 @@ console.log('Verified the embedded program and privacy checks for ' + data.piece
 
 assert.equal(data.pieces.length, 4);
 assert(!('readme' in data));
-assert(html.includes('# Train Me License'));
+const license = read(existsSync(new URL('../LICENSE.md', import.meta.url)) ? 'LICENSE.md' : 'tools/release/LICENSE.md');
+assert(license.startsWith('# Train Me License'));
+assert(html.includes(license));
 assert(html.includes('Melody of Life v0.1.0 was released'));
 assert(!html.includes('id="year-open">What did your 2026'));
 assert(html.includes("location.hash === '#compose'"));

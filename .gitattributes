@@ -2,3 +2,4 @@
 /docs/index.html linguist-generated=true
 /assets/*.json linguist-vendored=true
 /docs/*.json linguist-generated=true
+/docs/clips/* binary

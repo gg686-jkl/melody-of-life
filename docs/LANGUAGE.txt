@@ -48,13 +48,20 @@ This checks the score first, looks for Chrome, Chromium or Edge to render a WAV,
 
 - **Exit 1 — inspection failed.** Read the line warnings, fix them and rerun. Check scene lengths, rests, pitch range hints and the beats where voices meet. A score error tells you nothing about audio availability.
 - **Exit 2 — both renders failed.** Inspect both errors. Set `CHROME_PATH` if a browser is installed elsewhere. With Node 22+ and permission to install dependencies, run `npm install --no-save node-web-audio-api` if missing, then retry the same audition command. Check for another installed Node version if needed. Respect install and network restrictions. If still blocked, report the actual failed step and concise cause.
-- **Exit 0 or 3 — audio exists.** Listen to `draft.wav` when possible. Review `feel.txt`, `listen.txt`, `balance.txt` and `spectrum.png`. Exit 3 means some analysis failed. The WAV is still available. Resolve errors where possible. Revise the music and rerun the audition on the exact final score.
+- **Exit 0 or 3 — audio exists.** Exit 3 means part of the analysis failed. Fix what you can, then review every available result below. State any remaining limits, including formats you cannot open.
 
-For a closer listen, use `node tools/render.mjs draft.mld excerpt.wav --from 1:20 --to 1:45`. Use `--mix lead` or `--mix backing` to isolate parts. Text inspection alone does not test rendering. Rendering alone does not mean you listened.
+### Review before delivery
+
+1. Read `pause.txt` first. If it marks a return, predict the next few seconds before opening `reveal.txt`. Did the return go where you expected? If there is no match, move on.
+2. Listen to `draft.wav` if you can play audio. Read `listen.txt` for repeated passages, `feel.txt` for breaths, bass and changes in color, and `balance.txt` for each voice by scene. When the score separates lead and backing, check `lead.wav` and `backing.wav` against the mix. Treat masking estimates as places to listen closely. The accompaniment may have a good reason to take over.
+3. **Open and inspect both images** if you can view images. Follow the whole piece in `spectrum.png`, then trace the melody and overlapping parts in `closeup.png` (60–2200 Hz). For another passage use `node tools/photo.mjs draft.wav detail.png --from 0:10 --to 0:25 --fmin 60 --fmax 2200` in the working folder with the correct tool path.
+4. Decide what to keep or change in light of the story. After every edit run `node tools/audition.mjs draft.mld --compare /path/to/previous/draft.wav` using the preceding render. Repeat this review on the exact final score. Inspect `diff.png` over the shared duration (teal for louder before, amber for louder now) and compare the passage by ear when possible. Timing changes can shift the whole picture.
+
+Generating a file alone does not count as hearing or seeing it. Use the text reports even if audio or images cannot be opened.
 
 ## Deliver the music
 
-Return **one complete plain-text .mld score** in one fenced code block labeled **melody**. You may also attach the same file. Outside the score, give one short line of evidence. For a render, use the actual engine, duration and peak from the log and say what you reviewed. Otherwise identify the step you attempted, the concrete blocker and what remains untested. If you did not try a step, say so. Keep paths, logs and private text out of the response.
+Return **one complete plain-text .mld score** in one fenced code block labeled **melody**. You may also attach the same file. Outside the score, give one short line of evidence. For a render, use the actual engine, duration and peak from the log and give one timestamped observation that informed a change or a choice to keep something, if available. Otherwise identify the step you attempted, the concrete blocker and what remains untested. If you did not try a step, say so. Keep paths, logs and private text out of the response.
 
 
 In `notes:`, tell the listener about the piece in your own words: what you heard, what you tried and what surprised you. The player shows them under **about this piece**. The score may be shared, so keep names, personal dates and quotes out of all of it, notes included. Use a neutral title, musical identifiers and numbered scenes. Include `story:` only by explicit request.

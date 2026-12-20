@@ -255,6 +255,7 @@ function main() {
       }
     }
     console.log(`\n## Lead vs. backing clarity`);
+    if (!leadActive) return console.log('- No lead above the analysis threshold. Clarity not measured.');
     console.log(`- Melody sits ≥2 dB above backing for **${Math.round(100 * clearCnt / Math.max(1, leadActive))}%** of active lead time.`);
     const real = masked.filter((m) => m.end - m.start >= 0.8).slice(0, 6);
     if (!real.length) console.log(`- No long stretches where the backing swallows the lead.`);

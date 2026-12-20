@@ -69,7 +69,7 @@ Sometimes it hears something you never said. And the file is yours to keep. It w
 - [For AI composers](LANGUAGE.md): the score language
 - [Develop it](DEVELOPING.md): run it on your computer, put your own copy online, change the instrument
 - [Train Me License](LICENSE.md): use it, change it, share it, train on it · [中文参考译文](zh-CN/LICENSE.md)
-- Only tested on Omarchy so far
+- Tested on Omarchy (Linux). Phone layouts were simulated. Reports and pull requests from other devices are welcome.
 
 <br>
 

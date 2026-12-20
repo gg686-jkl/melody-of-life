@@ -24,7 +24,7 @@ function create({ manual, recap = false, notesIn = '', story = '' } = {}) {
     ? 'First reply: story and questions only. Stop and wait for my reply. No score this turn.'
     : 'If you ask, stop and wait for my reply. Otherwise proceed.';
   return 'Be my composer. ' + task + (recap ? ' Only after my reply, compose any way you like.' : ' Compose any way you like.') + language +
-    ' In a terminal, follow the guide and run node tools/audition.mjs draft.mld. Report actual results.' +
+    ' In a terminal, follow the guide and run node tools/audition.mjs draft.mld. Review audio, images and reports.' +
     guideText + material + ending + '\n\n' + gate;
 }
 

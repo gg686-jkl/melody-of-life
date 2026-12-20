@@ -66,6 +66,12 @@ for (const step of steps) {
   previous = at;
 }
 assert(!/audio unavailable|curl .*inspect\.mjs|node inspect\.mjs/i.test(published));
+for (const guideText of [published, manual]) {
+  for (const item of ['pause.txt', 'reveal.txt', 'draft.wav', 'lead.wav', 'backing.wav', 'feel.txt',
+    'balance.txt', 'listen.txt', 'spectrum.png', 'closeup.png', '--compare', 'diff.png']) {
+    assert(guideText.includes(item), 'Missing review instruction: ' + item);
+  }
+}
 assert(published.includes('Feel free to imagine'));
 assert(published.includes('No music or draft score in this turn.'));
 assert(!published.includes('write it in one go'));

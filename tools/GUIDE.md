@@ -8,7 +8,7 @@ Open [Hear your 2026](https://gg686-jkl.github.io/melody-of-life/#2026). Copy th
 
 The prompt includes a [plain-text guide](https://gg686-jkl.github.io/melody-of-life/LANGUAGE.txt) and a backup link. If web reading fails, the agent can try a permitted terminal request with curl. If neither link works through any permitted method, open **Read the prompt**, tick **Include the whole guide** and copy the prompt again. You can write your story in any language, and choose the language the composer writes its notes in. The button at the top right switches the player between English and Chinese.
 
-An agent with a terminal runs `node tools/audition.mjs draft.mld` to check and render the score. Its delivery note should distinguish a rendered recording from a text check or an untested draft. A chat without tools can still write the score.
+An agent with a terminal runs `node tools/audition.mjs draft.mld` to check and render the score. It should review the recording, spectrum images and reports when it can, then compare revisions. Its delivery note should distinguish a rendered recording from a text check or an untested draft. A chat without tools can still write the score.
 
 Which agent, as of December 2026 (names change often):
 

@@ -6,7 +6,7 @@ Start with the story the listener chose. For a year from memory, write down what
 
 Every musical choice is yours, including the accompaniment and the light behind it. The four scores are finished works, not templates.
 
-This checkout already has the instrument. Run `node tools/audition.mjs draft.mld` with the real draft path before delivery. Let the command try the audio engines. Read its logs, review the sound and rerun after edits. Follow the guide if a step fails. Never infer a rendering failure from a browser request or a text check.
+This checkout already has the instrument. Run `node tools/audition.mjs draft.mld` with the real draft path before delivery. Let the command try the audio engines. Follow the review in LANGUAGE.md. Start with `pause.txt`, check the audio, both spectrum images and all reports, then use `--compare` after edits and inspect the difference image. Follow the guide if a step fails. Never infer a rendering failure from a browser request or a text check.
 
 Keep the story separate and do not overwrite it. Return one score with personal details removed from the music and notes. Include the short verification line specified in the guide.
 

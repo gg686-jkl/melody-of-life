@@ -89,7 +89,7 @@ function openPiece(text, source, opts = {}) {
   app.welcome = !!opts.welcome;
   app.epigraph = !!opts.autoplay;
   clearTimeout(epigraphTimer);
-  $('epigraph').classList.remove('show');
+  $('epigraph').classList.remove('show', 'gone');
   app.source = source;
   app.lastMoment = null;
   if (source.kind === 'builtin' && !app.welcome && location.hash !== '#' + source.id) {
@@ -168,7 +168,7 @@ player.listen('seek', () => setStay(!!player.loop));
 player.listen('state', (on) => {
   $('b-play').innerHTML = on ? ICON.pause : ICON.play;
   $('b-play').setAttribute('aria-label', on ? tr('pause') : tr('play'));
-  if (!on) $('epigraph').classList.remove('show');
+  if (!on) hideEpigraph();
   if (!on) wake(true);
 });
 function concertLabel() {
@@ -258,16 +258,28 @@ function inspiration() {
 function aboutLine() {
   return inspiration() || String(app.c.meta.notes || '').trim().split(/\n\s*\n/)[0].replace(/\s+/g, ' ');
 }
-// A piece that starts by itself shows it over the sky for a while.
+// A piece that starts by itself shows its first line over the sky, briefly, then lets it go.
+function firstLine(text) {
+  const m = String(text).match(/^[\s\S]*?(?:[.!?](?=\s|$)|[。！？])/);
+  const line = (m ? m[0] : String(text)).trim();
+  return line.length > 140 ? line.slice(0, 137).trimEnd() + '…' : line;
+}
 let epigraphTimer = null;
 function showEpigraph() {
-  const el = $('epigraph'), text = aboutLine();
+  const el = $('epigraph'), text = firstLine(aboutLine());
   clearTimeout(epigraphTimer);
-  if (!text) return el.classList.remove('show');
+  el.classList.remove('show', 'gone');
+  if (!text) return;
   el.querySelector('.t').textContent = pieceTitle();
   el.querySelector('.x').textContent = text;
+  void el.offsetWidth;
   el.classList.add('show');
-  epigraphTimer = setTimeout(() => el.classList.remove('show'), Math.min(16000, 6000 + text.length * 40));
+  epigraphTimer = setTimeout(hideEpigraph, 3400);
+}
+function hideEpigraph() {
+  clearTimeout(epigraphTimer);
+  const el = $('epigraph');
+  if (el.classList.contains('show')) el.classList.replace('show', 'gone');
 }
 // On the opening screen, listening means the whole program, from the piece that is loaded.
 function listenFromVeil() {
@@ -798,14 +810,11 @@ function composeLink() {
 // Two ways in: the year (an AI that remembers you writes your 2026, nothing else to do)
 // or a story you tell it. #2026 and #compose open straight into each.
 let composeMode = 'year';
-// The notes come back in the listener's language: the one they choose, else the
-// player's, else the browser's.
-const NOTE_LANGS = { zh: 'Chinese', es: 'Spanish', fr: 'French', de: 'German', pt: 'Portuguese', it: 'Italian', ja: 'Japanese', ko: 'Korean', ru: 'Russian', ar: 'Arabic', hi: 'Hindi', id: 'Indonesian', tr: 'Turkish', vi: 'Vietnamese', nl: 'Dutch', pl: 'Polish', uk: 'Ukrainian' };
+// The notes come back in English, or in Chinese when the player is in Chinese,
+// unless the listener picks another language for this visit.
+let notesChoice = '';
 function notesLanguage() {
-  const chosen = store.get('notes-language', null);
-  if (chosen) return chosen;
-  if (I18N.lang === 'zh') return 'Chinese';
-  return NOTE_LANGS[String(navigator.language || '').slice(0, 2).toLowerCase()] || 'English';
+  return notesChoice || (I18N.lang === 'zh' ? 'Chinese' : 'English');
 }
 function currentPrompt() {
   return window.MelodyPrompts.create({
@@ -821,7 +830,7 @@ function refreshPrompts() {
   $('year').dataset.mode = composeMode;
   $('year-title').textContent = tr(composeMode === 'year' ? 'What did your 2026 sound like?' : 'Make one from your story');
   for (const b of document.querySelectorAll('.year-mode')) b.setAttribute('aria-pressed', String(b.dataset.mode === composeMode));
-  $('year-status').textContent = tr('The player can’t read your chats.');
+  $('year-status').textContent = '';
   $('year-extra').textContent = currentPrompt();
   $('year-manual').hidden = true;
   $('year-manual').value = '';
@@ -838,7 +847,7 @@ function openYear(mode) {
 $('year-open').onclick = e => { e.stopPropagation(); openYear('year'); };
 for (const b of document.querySelectorAll('.year-mode')) b.onclick = () => { composeMode = b.dataset.mode; refreshPrompts(); };
 $('year-format').onchange = refreshPrompts;
-$('year-notes-lang').onchange = (e) => { store.set('notes-language', e.target.value); refreshPrompts(); };
+$('year-notes-lang').onchange = (e) => { notesChoice = e.target.value; refreshPrompts(); };
 $('year').onclose = () => {
   if (composeLink()) {
     try { history.replaceState(null, '', app.source.kind === 'builtin' ? '#' + app.source.id : location.pathname + location.search); } catch {}

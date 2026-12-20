@@ -53,12 +53,12 @@
   <ol class="year-steps">
     <li>
       <h4 data-i18n>Copy the prompt</h4>
-      <p class="for-year" data-i18n>Paste it into an AI that remembers you, like ChatGPT, Claude or Gemini with memory on. It writes the melody of your year from what it knows.</p>
-      <p class="for-story" data-i18n>Paste it into ChatGPT, Claude, Gemini or any AI you trust. Then tell it your story.</p>
+      <p class="for-year" data-i18n>Send it to an AI that knows you, like ChatGPT, Claude or Gemini with memory on.</p>
+      <p class="for-story" data-i18n>Send it to any AI you trust, then tell it your story.</p>
       <p class="zh-only" data-i18n>The prompt is in English. Tell your story in any language.</p>
       <div class="year-copy-row">
         <button class="year-action" id="year-copy" data-i18n>Copy prompt</button>
-        <label class="year-lang"><span data-i18n>The composer’s notes in</span>
+        <label class="year-lang"><span data-i18n>notes in</span>
           <select id="year-notes-lang">
             <option value="English">English</option>
             <option value="Chinese">中文</option>
@@ -81,22 +81,21 @@
           </select>
         </label>
       </div>
-      <label class="year-check"><input type="checkbox" id="year-format"> <span data-i18n>Include the whole guide, for an AI that can’t open links</span></label>
       <p id="year-status" role="status"></p>
       <textarea id="year-manual" hidden readonly rows="3" aria-label="Copy prompt manually"></textarea>
       <details id="year-review"><summary data-i18n>Read the prompt</summary>
+        <label class="year-check"><input type="checkbox" id="year-format"> <span data-i18n>Include the whole guide, for an AI that can’t open links</span></label>
         <pre id="year-extra" lang="en"></pre>
       </details>
     </li>
     <li>
       <h4 data-i18n>Paste the score it writes</h4>
-      <p data-i18n>It’s a block of text that starts with <code>melody: 1</code>. Copy all of it, paste it here, then choose <strong>Load score</strong>.</p>
-      <textarea id="year-text" aria-label="Paste a score" placeholder="Paste the score from your AI here" data-i18n-attr="placeholder" rows="3" spellcheck="false" autocorrect="off" autocomplete="off"></textarea>
+      <textarea id="year-text" aria-label="Paste a score" placeholder="Paste the whole score here. It starts with melody: 1" data-i18n-attr="placeholder" rows="3" spellcheck="false" autocorrect="off" autocomplete="off"></textarea>
       <div class="year-actions"><button class="year-action" id="year-play" data-i18n>Load score</button><button class="year-action" id="year-file" data-i18n>Open .mld file</button></div>
     </li>
   </ol>
   <p id="year-error" role="alert"></p>
-  <div class="year-foot"><button id="year-try" data-i18n>No AI? Edit a short example</button></div>
+  <div class="year-foot"><button id="year-try" data-i18n>No AI? Edit a short example</button><p class="year-privacy" data-i18n>The player can’t read your chats.</p></div>
 </dialog>
 <div id="margin"></div>
 <div id="toast" role="status" aria-live="polite"></div>

@@ -8,7 +8,6 @@ const ZH = {
   'Your 2026': '你的 2026',
   'Your story': '你的故事',
   'What to write from': '从哪里写起',
-  'Paste it into an AI that remembers you, like ChatGPT, Claude or Gemini with memory on. It writes the melody of your year from what it knows.': '把它发给一个记得你的 AI，比如开启了记忆的 ChatGPT、Claude 或 Gemini。它会根据对你的了解，写下你这一年的旋律。',
   '{0} pieces by {1}': '{0}首曲子，作曲：{1}',
   'listen': '聆听',
   'again': '再听一次',
@@ -21,15 +20,15 @@ const ZH = {
   'Make one from your story': '用你的故事写一首',
   'What did your 2026 sound like?': '你的 2026，听起来是什么样？',
   'Copy the prompt': '复制提示词',
-  'Paste it into ChatGPT, Claude, Gemini or any AI you trust. Then tell it your story.': '粘贴到 ChatGPT、Claude、Gemini 或任何你信任的 AI，然后把你的故事讲给它听。',
-  'The prompt is in English. Tell your story in any language.': '提示词是英文的，AI 都读得懂。故事用中文讲就好。',
+  'The prompt is in English. Tell your story in any language.': '提示词是英文的，故事用中文讲就好。',
+  'Send it to an AI that knows you, like ChatGPT, Claude or Gemini with memory on.': '发给一个了解你的 AI，比如开启了记忆的 ChatGPT、Claude 或 Gemini。',
+  'Send it to any AI you trust, then tell it your story.': '发给任何你信任的 AI，再把你的故事讲给它听。',
+  'notes in': '笔记用',
+  'Paste the whole score here. It starts with melody: 1': '把整份乐谱粘贴到这里，它以 melody: 1 开头',
   'Copy prompt': '复制提示词',
-  'The composer’s notes in': '作曲者的笔记用',
   'Include the whole guide, for an AI that can’t open links': '附上完整手册（给打不开链接的 AI）',
   'Read the prompt': '看看提示词',
   'Paste the score it writes': '粘贴它写的乐谱',
-  'It’s a block of text that starts with <code>melody: 1</code>. Copy all of it, paste it here, then choose <strong>Load score</strong>.': '乐谱是一段以 <code>melody: 1</code> 开头的文字。全部复制，粘贴到这里，再点<strong>载入乐谱</strong>。',
-  'Paste the score from your AI here': '把 AI 写的乐谱粘贴到这里',
   'Load score': '载入乐谱',
   'Open .mld file': '打开 .mld 文件',
   'No AI? Edit a short example': '没有 AI？改一段小例子试试',
@@ -244,7 +243,9 @@ const KEY = 'mol:ui-language';
 
 let lang = 'en';
 // English by default. Chinese only after the listener chooses it.
-if (root.document) try { lang = root.localStorage.getItem(KEY) || 'en'; } catch { /* private mode */ }
+// A choice lasts while this tab is open, so every new visit starts in English. Earlier versions
+// kept it for good; that is cleared.
+if (root.document) try { root.localStorage.removeItem(KEY); lang = root.sessionStorage.getItem(KEY) || 'en'; } catch { /* private mode */ }
 if (lang !== 'zh') lang = 'en';
 
 function tr(en, ...args) {
@@ -282,7 +283,7 @@ function apply(doc = root.document) {
 }
 function set(next) {
   lang = next === 'zh' ? 'zh' : 'en';
-  try { localStorage.setItem(KEY, lang); } catch { /* private mode */ }
+  try { sessionStorage.setItem(KEY, lang); } catch { /* private mode */ }
   apply();
   api.onchange?.(lang);
 }

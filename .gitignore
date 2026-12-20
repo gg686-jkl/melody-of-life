@@ -2,10 +2,10 @@
 /performances/
 /melody-of-life.html
 *.mld
-!/pieces/03-two-floors.mld
-!/pieces/04-the-other-sunday.mld
-!/pieces/05-dont-finish-yet.mld
-!/pieces/06-someone-already-ordered-yours.mld
+!/pieces/01-two-floors.mld
+!/pieces/02-the-other-sunday.mld
+!/pieces/03-dont-finish-yet.mld
+!/pieces/04-someone-already-ordered-yours.mld
 *.wav
 *.mp3
 *.flac

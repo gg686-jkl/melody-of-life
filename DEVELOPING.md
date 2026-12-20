@@ -103,7 +103,7 @@ You don't need to build a piece into the player to hear it. Press **Load score**
 To feature it on the opening screen of your copy, put it in `pieces/` and run:
 
 ```sh
-node tools/add-piece.mjs pieces/07-my-piece.mld
+node tools/add-piece.mjs pieces/05-my-piece.mld
 ```
 
 Only scores listed in `tools/program.json` get built into the player, and only in their public form. That form keeps every note but drops what can carry personal details: comments, story and notes fields, scene names and quoted margin notes. If your file has any of those, the script shows the lines first and changes nothing until you add `--write`. It also lets the file into Git, which ignores every other score so nothing private is committed by accident.
@@ -113,9 +113,9 @@ Only scores listed in `tools/program.json` get built into the player, and only i
 ## Render and listen from the terminal
 
 ```sh
-node tools/inspect.mjs pieces/03-two-floors.mld                       # scenes, warnings, first notes
-node tools/render.mjs pieces/03-two-floors.mld /tmp/two-floors.wav     # the real instrument, headless
-node tools/render.mjs pieces/03-two-floors.mld /tmp/lead.wav --mix lead --to 0:30
+node tools/inspect.mjs pieces/01-two-floors.mld                       # scenes, warnings, first notes
+node tools/render.mjs pieces/01-two-floors.mld /tmp/two-floors.wav     # the real instrument, headless
+node tools/render.mjs pieces/01-two-floors.mld /tmp/lead.wav --mix lead --to 0:30
 node tools/feel.mjs /tmp/two-floors.wav                                # breaths, color turns, held notes
 node tools/photo.mjs /tmp/two-floors.wav /tmp/photo.png                # the frequency photo as a PNG
 node tools/listen.mjs /tmp/two-floors.wav                              # which phrases come back, and when

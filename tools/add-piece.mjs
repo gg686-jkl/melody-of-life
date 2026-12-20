@@ -1,5 +1,5 @@
 // Feature a score in your build of the player: the opening screen, the list of pieces, the concert.
-// usage: node tools/add-piece.mjs pieces/07-my-piece.mld [--write]
+// usage: node tools/add-piece.mjs pieces/05-my-piece.mld [--write]
 //
 // Only scores listed in tools/program.json, in their public form, are built into the player.
 // The public form keeps every note and drops what can carry personal details: comments, the
@@ -17,10 +17,10 @@ const write = args.includes('--write');
 const file = args.find((a) => !a.startsWith('--'));
 const fail = (msg) => { console.error(msg); process.exit(1); };
 
-if (!file) fail('usage: node tools/add-piece.mjs pieces/07-my-piece.mld [--write]');
+if (!file) fail('usage: node tools/add-piece.mjs pieces/05-my-piece.mld [--write]');
 const full = path.resolve(file), name = path.basename(full);
 if (path.dirname(full) !== path.join(root, 'pieces') || !/^\d+-[a-z0-9-]+\.mld$/.test(name)) {
-  fail('Put the score in pieces/ and name it like 07-my-piece.mld: a number, a dash, lowercase words.');
+  fail('Put the score in pieces/ and name it like 05-my-piece.mld: a number, a dash, lowercase words.');
 }
 if (!fs.existsSync(full)) fail(`There's no ${file} yet.`);
 

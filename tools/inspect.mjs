@@ -1,5 +1,5 @@
 // Prints what a .mld compiles to: scenes, warnings, and each voice's first events.
-// usage: node tools/inspect.mjs pieces/03-two-floors.mld [voice] [from] [to]
+// usage: node tools/inspect.mjs pieces/01-two-floors.mld [voice] [from] [to]
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);

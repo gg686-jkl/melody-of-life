@@ -183,11 +183,12 @@ function pieceTitle() {
   return app.c.meta.title;
 }
 
-// The composers credited across the program, in order: "Claude · arranged by Codex" gives both.
+// The composers credited across the program, in order, by family name:
+// "Claude Opus-5.5-xhigh · arranged by Codex Astra-6.3-high" gives Claude and Codex.
 function composers() {
   const names = [];
   for (const pc of DATA.pieces) for (const part of String(pc.line || '').split(' · ')) {
-    const name = part.replace(/^arranged by /, '').trim();
+    const name = part.replace(/^arranged by /, '').trim().split(/\s+/)[0];
     if (name && !names.includes(name)) names.push(name);
   }
   return names;

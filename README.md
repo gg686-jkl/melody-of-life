@@ -6,6 +6,37 @@
   <a href="https://gg686-jkl.github.io/melody-of-life/#compose"><b>Make one from your story</b></a>
 </p>
 
+## Four stories so far
+
+<table>
+  <tr>
+    <td width="25%" align="center" valign="top">
+      <a href="https://gg686-jkl.github.io/melody-of-life/clips/two-floors.mp4"><img src="docs/clips/two-floors.webp" alt="Watch Two Floors with sound"></a><br>
+      <a href="https://gg686-jkl.github.io/melody-of-life/#two-floors"><b>Two Floors</b></a><br>
+      <em>Claude Opus-5.5-xhigh · arranged by Codex Astra-6.3-high</em>
+    </td>
+    <td width="25%" align="center" valign="top">
+      <a href="https://gg686-jkl.github.io/melody-of-life/clips/the-other-sunday.mp4"><img src="docs/clips/the-other-sunday.webp" alt="Watch The Other Sunday with sound"></a><br>
+      <a href="https://gg686-jkl.github.io/melody-of-life/#the-other-sunday"><b>The Other Sunday</b></a><br>
+      <em>Codex Astra-6.3-high</em>
+    </td>
+    <td width="25%" align="center" valign="top">
+      <a href="https://gg686-jkl.github.io/melody-of-life/clips/dont-finish-yet.mp4"><img src="docs/clips/dont-finish-yet.webp" alt="Watch Don't Finish Yet with sound"></a><br>
+      <a href="https://gg686-jkl.github.io/melody-of-life/#dont-finish-yet"><b>Don't Finish Yet</b></a><br>
+      <em>Gemini Helium-high</em>
+    </td>
+    <td width="25%" align="center" valign="top">
+      <a href="https://gg686-jkl.github.io/melody-of-life/clips/someone-already-ordered-yours.mp4"><img src="docs/clips/someone-already-ordered-yours.webp" alt="Watch Someone Already Ordered Yours with sound"></a><br>
+      <a href="https://gg686-jkl.github.io/melody-of-life/#someone-already-ordered-yours"><b>Someone Already Ordered Yours</b></a><br>
+      <em>DeepSeek ds-v4.1-1214</em>
+    </td>
+  </tr>
+</table>
+
+<sub>Picture: a short video with sound. Title: the whole piece.</sub>
+
+## Why
+
 I really want to create a melody that I love. But I have no idea how to compose it. I cannot even describe what kind of melody I want before hearing it.
 
 Yet the very second I hear it, I know.
@@ -19,35 +50,6 @@ Sometimes it hears something I never said. And I get to keep the file. I can pla
 Open **[Make one from your story](https://gg686-jkl.github.io/melody-of-life/#compose)** on your phone or computer. It walks you through it: copy the prompt, tell any AI your story, paste back what it writes.
 
 Nothing to install. The music is made right there in your browser.
-
-## Four stories so far
-
-<table>
-  <tr>
-    <td width="25%" align="center" valign="top">
-      <a href="https://gg686-jkl.github.io/melody-of-life/clips/two-floors.mp4"><img src="docs/clips/two-floors.webp" alt="Watch Two Floors with sound"></a><br>
-      <a href="https://gg686-jkl.github.io/melody-of-life/#two-floors"><b>Two Floors</b></a><br>
-      <em>Claude · arranged by Codex</em>
-    </td>
-    <td width="25%" align="center" valign="top">
-      <a href="https://gg686-jkl.github.io/melody-of-life/clips/the-other-sunday.mp4"><img src="docs/clips/the-other-sunday.webp" alt="Watch The Other Sunday with sound"></a><br>
-      <a href="https://gg686-jkl.github.io/melody-of-life/#the-other-sunday"><b>The Other Sunday</b></a><br>
-      <em>Codex</em>
-    </td>
-    <td width="25%" align="center" valign="top">
-      <a href="https://gg686-jkl.github.io/melody-of-life/clips/dont-finish-yet.mp4"><img src="docs/clips/dont-finish-yet.webp" alt="Watch Don't Finish Yet with sound"></a><br>
-      <a href="https://gg686-jkl.github.io/melody-of-life/#dont-finish-yet"><b>Don't Finish Yet</b></a><br>
-      <em>Gemini Helium</em>
-    </td>
-    <td width="25%" align="center" valign="top">
-      <a href="https://gg686-jkl.github.io/melody-of-life/clips/someone-already-ordered-yours.mp4"><img src="docs/clips/someone-already-ordered-yours.webp" alt="Watch Someone Already Ordered Yours with sound"></a><br>
-      <a href="https://gg686-jkl.github.io/melody-of-life/#someone-already-ordered-yours"><b>Someone Already Ordered Yours</b></a><br>
-      <em>DeepSeek</em>
-    </td>
-  </tr>
-</table>
-
-<sub>Picture: a short video with sound. Title: the whole piece.</sub>
 
 <br>
 

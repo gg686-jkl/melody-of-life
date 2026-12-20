@@ -40,7 +40,8 @@ const COUNT = { en: ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 
 const KEY = 'mol:ui-language';
 
 let lang = 'en';
-if (root.document) try { lang = root.localStorage.getItem(KEY) || (/^zh\b/i.test(root.navigator.language || '') ? 'zh' : 'en'); } catch { /* private mode */ }
+// English by default. Chinese only after the listener chooses it.
+if (root.document) try { lang = root.localStorage.getItem(KEY) || 'en'; } catch { /* private mode */ }
 if (lang !== 'zh') lang = 'en';
 
 function tr(en, ...args) {

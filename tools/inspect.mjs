@@ -1,54 +1,8 @@
-// Prints what a .mld compiles to: scenes, warnings, and each voice's first events.
-// usage: node tools/inspect.mjs pieces/01-two-floors.mld [voice] [from] [to]
-import fs from 'node:fs';
+// Text only. Extract sample pitches without decoding audio.
+import L from '../src/language.js';
+import { inspect } from './inspect-core.mjs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const L = require('../src/language.js');
-const [file, voice, from = '0', to = '1e9'] = process.argv.slice(2);
-const c = L.compile(fs.readFileSync(file, 'utf8'));
-console.log(`${c.meta.title}: ${L.clock(c.duration, true)}  ${c.sounds.length} sounds  ${c.warnings.length} warnings  chance at ${c.chance.length} points`);
-for (const w of c.warnings) console.log(`  ! line ${w.line}: ${w.msg}`);
-for (const s of c.scenes) console.log(`  scene ${String(s.index + 1).padStart(2)} ${L.clock(s.t, true).padStart(8)} → ${L.clock(s.end, true).padStart(8)}  ${s.name}${c.hasLead ? '  ·  ' + (s.lead.join(' + ') || 'melody rests') : ''}`);
-const by = {};
-for (const s of c.sounds) (by[c.voices[s.v].name] = by[c.voices[s.v].name] || []).push(s);
-// Say when a whole scene goes quiet before it ends: sometimes meant, sometimes a part that ran out early.
-for (const sc of c.scenes) {
-  const audible = c.sounds.filter((x) => !x.muted && x.t < sc.end - 0.01);
-  const quiet = audible.length ? Math.max(...audible.map((x) => x.t + x.d)) : sc.t;
-  if (sc.end - quiet >= 1.5 && quiet >= sc.t - 0.01) {
-    const fromNow = L.clock(Math.max(quiet, sc.t), true);
-    console.log(`  ~ scene ${sc.index + 1} "${sc.name}": every voice stops at ${fromNow}, ${(sc.end - Math.max(quiet, sc.t)).toFixed(1)}s before the scene ends. Meant as a silence? Then keep it.`);
-  }
-}
-for (const v of c.voices) {
-  const list = by[v.name] || [];
-  const plays = v.sample ? `${v.inst} ${v.sample}` : `${v.inst} (synthesized)`;
-  console.log(`  ${v.name.padEnd(9)} ${plays.padEnd(22)} ${String(list.length).padStart(4)} sounds  first ${list[0] ? L.clock(list[0].t, true) : '-'}  last ends ${list.length ? L.clock(Math.max(...list.map((s) => s.t + s.d)), true) : '-'}`);
-}
-// A note far from every recording is that recording stretched; count them.
-const bank = {};
-for (const f of ['chamber', 'solo']) Object.assign(bank, JSON.parse(fs.readFileSync(new URL(`../assets/${f}.json`, import.meta.url), 'utf8')));
-const lowest = { upright: 21, solo: 55, violins: 55, violas: 48, cellos: 36, bass: 28, pizz: 28, ensemble: 28, flute: 60, harp: 28, glock: 60 };
-const rootsOf = (name) => name === 'ensemble' ? ['bass', 'cellos', 'violas', 'violins'].flatMap(rootsOf) : Object.keys(bank[name] || {}).map((k) => Math.round(Number(k)));
-for (const v of c.voices) {
-  const r = v.sample ? rootsOf(v.sample) : [];
-  if (!r.length) continue;
-  const lo = Math.max(lowest[v.sample] ?? 0, Math.min(...r) - 2), hi = Math.max(...r) + 2;
-  const first = Math.min(...r), last = Math.max(...r);
-  let below = 0, above = 0, down = 0, up = 0;
-  for (const s of by[v.name] || []) for (const pt of s.pts) {
-    if (pt[1] < lo) { below++; down = Math.max(down, Math.round(first - pt[1])); }
-    else if (pt[1] > hi) { above++; up = Math.max(up, Math.round(pt[1] - last)); }
-  }
-  const n = (k) => k + (k === 1 ? ' note' : ' notes');
-  if (below) console.log(`  ~ ${v.name}: ${n(below)} below ${L.midiName(lo)}, up to ${down} semitones under the lowest recording (${L.midiName(first)}). Listen to them.`);
-  if (above) console.log(`  ~ ${v.name}: ${n(above)} above ${L.midiName(hi)}, up to ${up} semitones over the highest recording (${L.midiName(last)}). Listen to them.`);
-}
-if (voice) {
-  const f = parseFloat(from), t = parseFloat(to);
-  for (const s of by[voice] || []) {
-    if (s.t < f || s.t > t) continue;
-    console.log(`    ${L.clock(s.t, true).padStart(8)} d=${s.d.toFixed(2).padStart(6)} vel=${s.vel.toFixed(2)} ${s.inst} ${s.pts.map((p) => L.midiName(p[1]) + (p[0] ? '@' + p[0].toFixed(2) : '')).join(' ')}  amp ${s.amp.map((a) => a[1].toFixed(2)).join(',')}`);
-  }
-}
-console.log('  margins:', c.margins.map((m) => `${L.clock(m.t)} ${m.text}`).join(' | '));
+const bank = { ...require('../assets/chamber.json'), ...require('../assets/solo.json') };
+const roots = Object.fromEntries(Object.entries(bank).map(([name, rows]) => [name, Object.keys(rows).map(Number)]));
+inspect(L, roots);

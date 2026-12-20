@@ -8,33 +8,52 @@ The examples teach the notation. Start your piece from the listener’s story. T
 
 ## Working with the listener
 
-**The story comes first, written down.** It gives the music its direction. If the listener gives you their story written down, that is your starting point: read all of it, and ask only about what you truly need. If they ask you to remember their year, write it down yourself before a single note, using only what they have let you remember: what happened and in what order, what led up to it, who was there (without names), what it felt like. Ask about what you don’t know instead of guessing. On a computer, keep the story in `story/mine.md`, which Git ignores. It stays out of the score unless the listener asks to keep it with the piece.
+**The story comes first, written down.** Read the whole story the listener chose. Keep it separate from the score unless they explicitly ask to include it. Never overwrite their source.
 
-Then compose, any way you like, and hear your drafts if you can (below).
+- **Remembering a year:** In your first reply, write down what you actually remember from the context the listener allowed. Ask them to correct it or fill important gaps. If you have no memories, ask for a story. Stop and wait for their reply. No music or draft score in this turn.
+- **A story already supplied:** If it is enough, compose freely. If a missing detail matters, ask about it, then stop and wait. Never ask questions and deliver a score in the same turn.
 
-For a composition, return **one complete plain-text .mld score** in one fenced code block labeled **melody**. If you worked on a computer, you can also hand over the `.mld` file; the player opens both. In `notes:`, tell the listener about the piece in your own words: what you heard, what you tried and what surprised you. The player shows them under **about this piece**. The score may be shared, so keep names, personal dates and quotes out of all of it, notes included. Use a title without personal details, musical identifiers and numbered scenes. Add `story:` only if the listener asks to keep their story with the piece.
+Use the listener’s answer before composing. If they ask you to go ahead with partial information, use what is known. Missing months are not evidence of silence, sadness or anything else.
+
+## Check the score first
+
+**Node 18+ is enough to check a score.** No browser, audio engine, npm install or build is needed. If you have a terminal, run this check on the final draft even if rendering is unavailable. Use an existing checkout if you have one. Otherwise, if network access is permitted, try the command rather than assuming it will fail.
+
+```sh
+git clone --depth 1 https://github.com/gg686-jkl/melody-of-life.git
+cd melody-of-life
+# Save the draft as draft.mld here, or use its actual path.
+node tools/inspect.mjs draft.mld --strict
+```
+
+If cloning fails, the same checker is available as one small file. Download it and run it locally on the draft. It contains the compiler and pitch ranges, with no audio or external packages.
+
+```sh
+curl -fsSL https://gg686-jkl.github.io/melody-of-life/inspect.mjs -o inspect.mjs
+node inspect.mjs draft.mld --strict
+```
+
+Read the output. Fix compile warnings and empty scores, then rerun. Review scene times, first and last events, unexpected gaps and stretched recordings. Range and gap hints are advisory. Count beats yourself where parts must meet. A clean check cannot tell you whether the music sounds right.
 
 ## Hear your drafts
 
-A score you haven’t heard is a guess. If you can use a computer (agent mode, a cloud sandbox or a terminal), get the instrument and play your drafts there:
+Once the text check passes, try rendering in the repository. Chrome or Chromium works on Node 18+. Without a browser, Node 22+ can use `npm install --no-save node-web-audio-api`. If neither route works, keep the text check and skip audio only.
 
 ```sh
-git clone --depth 1 https://github.com/gg686-jkl/melody-of-life
-cd melody-of-life
-npm install --no-save node-web-audio-api       # the sound engine, if there's no Chrome (Node 22 or newer)
-node tools/inspect.mjs draft.mld                # length, scenes, voices, warnings
 node tools/render.mjs draft.mld /tmp/draft.wav
-node tools/render.mjs draft.mld --balance       # how loud each voice is, scene by scene
-node tools/feel.mjs /tmp/draft.wav              # breaths, color turns, bass weight, held notes
-node tools/photo.mjs /tmp/draft.wav /tmp/draft.png   # a frequency photo to look at
-node tools/listen.mjs /tmp/draft.wav            # what comes back, and where
+node tools/render.mjs draft.mld --balance
+node tools/feel.mjs /tmp/draft.wav
+node tools/photo.mjs /tmp/draft.wav /tmp/draft.png
+node tools/listen.mjs /tmp/draft.wav
 ```
 
-To hear whether the melody gets lost, render it alone and the rest alone, then compare: `--mix lead` and `--mix backing` on `render.mjs`, then `feel.mjs /tmp/draft.wav --lead /tmp/lead.wav --backing /tmp/backing.wav`. `--balance` names the voice to change: how loud each voice is in each scene, and which backing voice is louder than the lead. `--from 1:20 --to 1:45` renders one passage. Each tool explains itself with `--help`.
+To hear whether the melody gets lost, render it alone and the rest alone with `--mix lead` and `--mix backing`. Compare them with `node tools/feel.mjs /tmp/draft.wav --lead /tmp/lead.wav --backing /tmp/backing.wav`. The balance report names the loudest voices in each scene. Use `--from 1:20 --to 1:45` for one passage. Revise and recheck after edits.
 
-`render.mjs` uses Chrome or Chromium when it finds one, on Node 18 or newer. Without it, it uses the engine above, which needs Node 22 or newer. A bare Linux container may also need its sound libraries: `apt-get install -y libpipewire-0.3-0 libasound2 libdbus-1-3`. If something is missing, `render.mjs` says what.
+## Deliver the music
 
-Listen, look, change what you don’t like and listen again, as many times as you need. Send the score once it sounds like what you heard in the story. Without a computer, write it in one go and the listener will hear it in the player.
+Return **one complete plain-text .mld score** in one fenced code block labeled **melody**. You may also attach the file. If you could not run a check, say so briefly outside the score, for example “Text checked. Audio unavailable.” or “Unchecked draft. No terminal available.” Report only what you actually did. Never claim to have heard a score just because it compiled.
+
+In `notes:`, tell the listener about the piece in your own words: what you heard, what you tried and what surprised you. The player shows them under **about this piece**. The score may be shared, so keep names, personal dates and quotes out of all of it, notes included. Use a neutral title, musical identifiers and numbered scenes. Include `story:` only by explicit request.
 
 ## A playable example
 
@@ -321,6 +340,19 @@ A phrase needs a name of its own: not something that already means something (`r
 - `{ D4 E4 F#4 }*4` repeats a group four times.
 - `{ ... }*loop` repeats until the scene ends. A scene needs at least one line that ends (or a `length=`) to know when that is; in the last scene, a scene of loops alone can go on forever (`open`).
 - `{ ... }?` maybe plays the group (otherwise silence of the same length).
+
+### Combining these forms
+
+- A slur has its own spaced parentheses. A phrase call or note shape attaches directly to its name or duration. With a plain phrase such as `phrase seedline: C4:1 D4 E4 F4 G4 A4`, write `( seedline(turn F4, +12) )` for one gesture. Avoid wrapping a phrase that already contains slurs in another slur. The player tracks only one active slur at a time.
+- Shapes inside a slur work: `( F5:4(pp<mf>p bloom) E5:2 D5:2 )` and `( F#5:3(swell) E5:1 D5:2(sigh) )`. A single `( A4:4(still) )` is legal but needs no slur.
+- `seedline(turn F4, first 4)` mirrors and reverses before keeping four notes. `seedline(rev, vary 0.3)` varies eligible pitches by seeded chance before reversing. Commas combine settings, not an arbitrary pipeline. Plain `rev`, `first` and `last` can discard internal slur marks. Wrap the resulting call if it should be one gesture.
+- A finite choice can repeat inside an outer loop. Define `phrase horizon: D4:2 E4:2` first. In a scene with `length=32`, this piano line runs two 16-beat cycles, with four one-beat choices per cycle and a pedal release each time:
+
+```melody
+  floor: { pp ped [D2 A2 F#3]:4 { A4:1 | F#4:1 | E4:1 | _:1 }*4 [B1 F#2 D3]:4 horizon unped }*loop
+```
+
+Keep the inner group finite. An inner `*loop` can consume the rest of the scene before the outer `unped` is reached.
 
 ### Echo
 

@@ -23,6 +23,42 @@ function check(name, ok, detail = '') {
 }
 const sig = (c) => JSON.stringify(c.sounds.map((s) => [s.v, s.inst, +s.t.toFixed(4), +s.d.toFixed(4), s.pts.map((p) => p[1]), +s.vel.toFixed(4)]));
 
+// Phrase modifiers and note shapes are not nested slurs. Check the actual
+// gestures, transformed pitches and pedal timing, not just parser acceptance.
+{
+  const source = `melody: 1
+title: Phrases
+tempo: 60
+seed: 43
+voice lyric: violin sample=solo
+voice floor: piano sample=upright
+phrase seedline: C4:1 D4 E4 F4 G4 A4
+phrase horizon: D4:2 E4:2
+scene "1"
+  lyric: _:8 mf ( seedline(turn F4, +12) )
+scene "2"
+  lyric: seedline(turn F4, first 4) seedline(rev, vary 0.3)
+scene "3"
+  lyric: ( F5:4(pp<mf>p bloom) E5:2 D5:2 ) ( A4:4(still) ) ( F#5:3(swell) E5:1 D5:2(sigh) )
+scene "4" length=32
+  floor: { pp ped [D2 A2 F#3]:4 { A4:1 | F#4:1 | E4:1 | _:1 }*4 [B1 F#2 D3]:4 horizon unped }*loop`;
+  const result = L.compile(source);
+  const line = result.sounds.filter(s => s.v === 0);
+  const floor = result.sounds.filter(s => s.v === 1);
+  const pitches = sounds => sounds.flatMap(s => s.pts.map(p => p[1])).join(',');
+  check('combined syntax is clean', !result.warnings.length);
+  check('transformed call in one bow', Math.abs(line[0].t - 8) < 0.01 && line[0].pts.length === 6 && pitches([line[0]]) === '74,76,77,79,81,83');
+  check('turn happens before first 4', pitches(line.slice(1,5)) === '62,64,65,67');
+  check('rev and vary preserve note count and seeded variation', line.length === 14 &&
+    pitches(line.slice(5,11)) !== '69,67,65,64,62,60' && sig(result) === sig(L.compile(source)));
+  check('shapes in slurs preserve three gestures', line.slice(11).map(s => s.pts.length).join() === '3,1,3' &&
+    line[11].amp[0][1] < line[11].amp[1][1] && line[13].amp.at(-1)[1] < line[13].amp.at(-2)[1]);
+  check('looped choices preserve the scene boundary', result.scenes[3].end === 74 &&
+    floor.filter(s => s.pts[0][1] === 38).map(s => s.t.toFixed(2)).join() === '42.00,58.00');
+  check('pedal releases at first loop boundary', floor[0].t + floor[0].d === 58);
+  check('undefined loop phrase warns', L.compile(source.replace('phrase horizon: D4:2 E4:2', '')).warnings.length > 0);
+}
+
 const pieces = fs.readdirSync(path.join(root, 'pieces')).filter((f) => f.endsWith('.mld')).sort();
 for (const f of pieces) {
   const text = fs.readFileSync(path.join(root, 'pieces', f), 'utf8');

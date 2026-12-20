@@ -1,4 +1,6 @@
 // Run after tools/build.mjs. Check what actually reached the player.
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { arrangement, digest } from './program.mjs';
@@ -53,6 +55,18 @@ assert(html.includes("location.hash === '#compose'"));
 assert.equal(data.language, read('LANGUAGE.md'));
 const bank = {...JSON.parse(read('assets/chamber.json')), ...JSON.parse(read('assets/solo.json'))};
 if (process.argv.includes('--pages')) {
+  assert.equal(read('docs/LANGUAGE.txt'), data.language);
+  const run = (tool, file) => spawnSync(process.execPath, [tool, file, '--strict'], {
+    cwd: fileURLToPath(new URL('..', import.meta.url)), encoding: 'utf8',
+  });
+  const sample = 'pieces/' + Object.keys(program)[0];
+  const local = run('tools/inspect.mjs', sample), standalone = run('docs/inspect.mjs', sample);
+  assert.equal(local.status, 0, local.stderr);
+  assert.equal(standalone.status, 0, standalone.stderr);
+  assert.equal(standalone.stdout, local.stdout);
+  const empty = run('docs/inspect.mjs', 'docs/.nojekyll');
+  assert.equal(empty.status, 1);
+  assert.match(empty.stdout, /0 sounds/);
   assert.equal(data.packs.length, 2);
   const restored = {};
   for (const pack of data.packs) {

@@ -30,3 +30,4 @@
 node_modules/
 !/tools/GUIDE.md
 .melody-of-life-public
+!/zh-CN/*.md

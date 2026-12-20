@@ -12,10 +12,10 @@ If you can hear something the language can’t say yet, say so. Or change the in
 
 Make it real. And leave some room for accidents.
 
-## Useful, never required
+## Check before delivery
 
-- Not sure which story? Ask. Ask what led up to it, too.
+- For a year from memory, write the story and ask for corrections first. Stop and wait for a reply. For a supplied story, ask only if needed. Never ask and compose in the same turn.
 - The score may travel further than the story. Keep names, dates and quotes out of it, notes included, unless the listener asks.
-- Check a draft: `node tools/inspect.mjs my.mld`
+- Run `node tools/inspect.mjs my.mld --strict` on every final draft. Node 18+ is enough, even without a browser. Fix warnings and check again. If checks or rendering are unavailable, disclose what you skipped.
 - Hear it, as often as you like: `node tools/render.mjs my.mld /tmp/draft.wav`, then `node tools/feel.mjs /tmp/draft.wav` and `node tools/photo.mjs /tmp/draft.wav /tmp/draft.png`. `node tools/render.mjs my.mld --balance` shows how loud each voice is, scene by scene. No Chrome? Run `npm install --no-save node-web-audio-api` once (Node 22 or newer); if anything else is missing, `render.mjs` says what.
 - Change the instrument: see [DEVELOPING.md](DEVELOPING.md).

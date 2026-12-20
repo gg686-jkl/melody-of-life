@@ -1,6 +1,7 @@
 // The prompt copied to the AI. It is always English; the player itself can be read in Chinese.
 (function (root) {
 'use strict';
+const mirror = 'https://gg686-jkl.github.io/melody-of-life/LANGUAGE.txt';
 const guide = 'https://raw.githubusercontent.com/gg686-jkl/melody-of-life/main/LANGUAGE.md';
 
 // notesIn names the language the listener wants the notes in, in English ("French").
@@ -10,13 +11,17 @@ const ending = '\n\nMake it real. And leave some room for accidents.\n\nSurprise
 
 function create({ manual, recap = false, notesIn = '', story = '' } = {}) {
   const language = /^[A-Za-z][A-Za-z ()-]{1,40}$/.test(notesIn) && notesIn !== 'English' ? ' Write the score’s notes in ' + notesIn + '.' : '';
-  const guideText = manual ? ' The guide:\n\n' + manual.trim() : ' The guide:\n' + guide;
+  const guideText = manual ? '\n\nGuide:\n' + manual.trim()
+    : '\n\nGuide: ' + mirror + '\nBackup: ' + guide + '\nIf blocked, request “Include the whole guide”.';
+  const wait = 'Stop and wait for my reply. No score this turn.';
+  const check = ' With Node, run inspect.mjs before delivery.';
   if (recap) {
-    return 'Be my composer. First write down the story of my 2026: everything you remember about me, in as much detail as you can. Ask me about what you don’t know. Then compose its melody for Melody of Life, any way you like.' +
-      language + guideText + ending;
+    return 'Be my composer. First write down the story of my 2026 in as much detail as you can from memory. Ask for corrections. ' + wait +
+      ' After my reply, compose any way you like.' + language + check + guideText + ending;
   }
-  return 'Be my composer. Below is a story from my life, written down. Compose its melody for Melody of Life, any way you like. If something you need to know is missing, ask me before you start.' +
-    language + guideText + '\n\nMy story:\n\n' + (String(story).trim() || '(your story)') + ending;
+  return 'Be my composer. Compose my story any way you like. If essential details are missing, ask me. ' +
+    'If you ask, stop and wait for my reply. No score until then.' + language + check + guideText +
+    '\n\nMy story:\n\n' + (String(story).trim() || '(your story)') + ending;
 }
 
 // Some chat clients add Markdown escapes and HTML indentation when copying.

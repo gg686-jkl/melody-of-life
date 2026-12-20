@@ -21,7 +21,7 @@ const ZH = {
   'What did your 2026 sound like?': '你的 2026，听起来是什么样？',
   'Copy the prompt': '复制提示词',
   'The prompt is in English. You can use any language yourself.': '提示词是英文的，你自己用中文就好。',
-  'Send it to an AI agent that knows you. It writes your year down first, then composes. The more it knows, the more the melody is yours.': '发给一个了解你的 AI 智能体。它会先把你的这一年写下来，再作曲。它知道得越多，旋律就越是你自己的。',
+  'Send it to an AI agent that knows you. First it writes down your year. Correct it or add what’s missing. It waits for your reply before composing.': '发给一个了解你的 AI 智能体。它会先写下你的这一年，等你回复后再作曲。你可以纠正它记错的地方，也可以补上遗漏的细节。',
   'On a computer: Claude Code, Codex or OpenCode': '在电脑上：Claude Code、Codex 或 OpenCode',
   'On a phone: ChatGPT Work, Claude Cowork or Gemini agent': '在手机上：ChatGPT Work、Claude Cowork 或 Gemini agent',
   'It carries your story. Send it to an AI agent.': '提示词里带着你的故事。把它发给一个 AI 智能体。',

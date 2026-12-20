@@ -158,7 +158,7 @@ A file is lines of text. In order, usually:
 | `seed:` | an arbitrary integer unrelated to personal dates. Chance in the piece is drawn from it, so the same seed always gives the same performance. | fixed default |
 | `room:` | the space everything plays in: `dry`, `studio`, `room`, `hall`, `night`, `cathedral`, `space`. An optional number after it scales the reverb, e.g. `room: night 0.8`. | room |
 | `look:` | the light at the start: see *Light*. | night |
-| `world:` | where it is drawn, for the whole piece: `night` or `paper`. See *Light*. | night |
+| `world:` | where it is drawn, for the whole piece: `night`, `paper`, `water` or `lights`. See *Light*. | night |
 | `tuning:` | A4 in Hz | 440 |
 | `temperament:` | `equal`, `vallotti`, `werckmeister`, or `meantone` | equal |
 | `story:` | the story the piece came from, if the teller wants it kept with the piece | |
@@ -413,7 +413,7 @@ tune: pan=-0.6~16                       # walks across the room over 16 beats
 
 **Light.** Everything that sounds is drawn: time flows to the left, high notes higher, each voice in its colour, as wide as it is loud. The background is the *look*: `night`, `screen` (a dark room lit by a screen), `dusk`, `amber` (lamplight, a warm room), `late` (deep night, warm embers), `dawn`, `sea`, `ember`, `snow`, `forest`, `space`, `room`, or your own colour, `#0b1222` or `#0b1222/#ffd0a0` (background/glow). Set it in the header, per scene (`look=amber`), or anywhere in a line: `look=late~8` fades to it over 8 beats.
 
-**World.** Choose where the whole piece is drawn with `world:` in the header. `night`, the default, is the starry sky above. `paper` is cream paper: every note flies in as an ink bird, lands as it sounds and drifts left with the flock; a slur gives each of its notes a bird joined by a thin pen line, and the main melody's note is red while it sounds. On paper the look tints the paper, and voice colours don't show. Pick the world the story lives in, the way you'd pick its room. The listener can still switch (key B).
+**World.** Choose where the whole piece is drawn with `world:` in the header. `night`, the default, is the starry sky above. `paper` is cream paper: every note flies in as an ink bird, lands as it sounds and drifts left with the flock; a slur gives each of its notes a bird joined by a thin pen line, and the main melody's note is red while it sounds. On paper the look tints the paper, and voice colours don't show. `water` is still, pale water: every note falls as a drop and opens into rings that drift away; a held note leaves a thin wake, a held chord is light shimmering on the surface, and the main melody's rings are blue while they sound. `lights` is a warm street at night seen out of focus: every note arrives as a far pinpoint, flares in focus as it sounds, then stays as a soft disc; a held note is a string of small lights, and the main melody is gold. Pick the world the story lives in, the way you'd pick its room. The listener can still switch (key B).
 
 
 ## Main melody and side melody
@@ -467,7 +467,7 @@ wander(8, from A4, to D5, calm)      melody by chance
 voice: echo other late 1.5 -12 keep 70% soft
 tempo=60~8  vol=  pan=  space=  muffle=  vib=  bright=  look=  oct=  key=  at=
 scene "name" tempo=72 key=D-major look=amber lead=hand length=32 stay
-world: night | paper   (header: where the whole piece is drawn)
+world: night | paper | water | lights   (header: where the whole piece is drawn)
 ```
 
 ## Testing and contributions

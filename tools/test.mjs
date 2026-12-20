@@ -296,7 +296,7 @@ check('an empty file is fine', (() => { try { L.compile(''); return true; } catc
   }
 }
 
-// The world a score is drawn in: night unless it asks for paper, and a word
+// The world a score is drawn in: night unless it asks for paper, water or lights, and a word
 // it doesn't know is said out loud, never silently drawn some other way.
 {
   const body = '\nvoice a: piano\nvoice b: violin\nscene "s" tempo=80\n  a: C4:1 D4:1 E4:2\n  b: G4:4\n';
@@ -309,13 +309,18 @@ check('an empty file is fine', (() => { try { L.compile(''); return true; } catc
     && odd.warnings.some((w) => /world "sea"/.test(w.msg) && /night, paper/.test(w.msg)), JSON.stringify(odd.warnings));
   check('world changes nothing that sounds', sig(world('world: paper\n')) === sig(world('')));
   check('"world" is a header word, so no voice takes it', !world('world: paper\n').voices.some((v) => v.name === 'world'));
-  check('The Other Sunday asks for paper', L.compile(fs.readFileSync(path.join(root, 'pieces/02-the-other-sunday.mld'), 'utf8')).meta.world === 'paper');
+  check('world: water and world: lights are read', world('world: water\n').meta.world === 'water' && world('world: Lights\n').meta.world === 'lights'
+    && !world('world: water\n').warnings.length && !world('world: lights\n').warnings.length);
+  const worldOf = (f) => L.compile(fs.readFileSync(path.join(root, 'pieces', f), 'utf8')).meta.world;
+  check('The Other Sunday asks for paper', worldOf('02-the-other-sunday.mld') === 'paper');
+  const four = ['01-two-floors.mld', '02-the-other-sunday.mld', '03-dont-finish-yet.mld', '04-someone-already-ordered-yours.mld'].map(worldOf);
+  check('each of the four pieces lives in its own world', four.join() === 'night,paper,water,lights', four.join());
 
   // Draw both worlds without a browser: a stand-in canvas that accepts every call and counts the curves.
-  let curves = 0;
+  let curves = 0, rings = 0, images = 0;
   const ctx = new Proxy({}, {
     get: (o, k) => (k in o ? o[k] : k === 'createRadialGradient' || k === 'createLinearGradient' ? () => ({ addColorStop() {} })
-      : k === 'bezierCurveTo' ? () => { curves++; } : () => {}),
+      : k === 'bezierCurveTo' ? () => { curves++; } : k === 'ellipse' ? () => { rings++; } : k === 'drawImage' ? () => { images++; } : () => {}),
     set: (o, k, v) => { o[k] = v; return true; },
   });
   const stub = () => ({ width: 0, height: 0, clientWidth: 1280, clientHeight: 720, getContext: () => ctx });
@@ -325,7 +330,7 @@ check('an empty file is fine', (() => { try { L.compile(''); return true; } catc
   try {
     require('../src/view.js');
     const V = globalThis.MelodyView;
-    check('the listener can pick as written, universe, minimal or paper', V.WALLPAPERS.map((w) => w.id).join() === 'auto,universe,minimal,paper');
+    check('the listener can pick as written, universe, minimal, paper, water or lights', V.WALLPAPERS.map((w) => w.id).join() === 'auto,universe,minimal,paper,water,lights');
     const v = new V.View(stub());
     const sunday = L.compile(fs.readFileSync(path.join(root, 'pieces/02-the-other-sunday.mld'), 'utf8'));
     const floors = L.compile(fs.readFileSync(path.join(root, 'pieces/01-two-floors.mld'), 'utf8'));
@@ -347,6 +352,25 @@ check('an empty file is fine', (() => { try { L.compile(''); return true; } catc
     threw = '';
     try { for (const t of [0, 16.2, 140]) v.draw(t); } catch (e) { threw = e.stack; }
     check('the starry sky still draws the same piece', !threw, threw);
+    const dont = L.compile(fs.readFileSync(path.join(root, 'pieces/03-dont-finish-yet.mld'), 'utf8'));
+    const ordered = L.compile(fs.readFileSync(path.join(root, 'pieces/04-someone-already-ordered-yours.mld'), 'utf8'));
+    v.setWallpaper('auto');
+    v.setPiece(dont);
+    check('as written, a water score is drawn on water', v.world() === 'water');
+    threw = ''; rings = 0;
+    try { for (const t of [0, 0.5, 7, 16.2, 29.4, 61, 140, 180]) v.draw(t, { labels: true }); } catch (e) { threw = e.stack; }
+    check('water draws a whole piece without an error', !threw, threw);
+    check('water draws rings', rings > 100, String(rings));
+    v.setPiece(ordered);
+    check('as written, a lights score is drawn in lights', v.world() === 'lights');
+    threw = ''; images = 0;
+    try { for (const t of [0, 0.5, 7, 16.2, 29.4, 61, 140, 180]) v.draw(t, { labels: true }); } catch (e) { threw = e.stack; }
+    check('lights draws a whole piece without an error', !threw, threw);
+    check('lights draws lights', images > 300, String(images));
+    v.setWallpaper('water');
+    threw = '';
+    try { v.setPiece(floors); for (const t of [0, 16.2, 140]) v.draw(t); v.setWallpaper('lights'); for (const t of [0, 16.2, 140]) v.draw(t); } catch (e) { threw = e.stack; }
+    check('the listener can put any score on water or in lights', !threw, threw);
   } finally {
     globalThis.document = had.document;
     globalThis.MelodyLanguage = had.MelodyLanguage;

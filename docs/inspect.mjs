@@ -545,7 +545,7 @@ const TEMPERAMENTS = {
 const HEADER_KEYS = new Set(['melody', 'title', 'subtitle', 'by', 'date', 'story', 'notes', 'wish', 'tempo', 'key', 'seed',
   'room', 'look', 'world', 'tuning', 'temperament', 'vary', 'swap', 'mute', 'moment', 'about', 'for', 'language', 'instrument']);
 // Where the music is drawn. A world is a whole way of drawing, not a colour: the look tints it.
-const WORLDS = ['night', 'paper'];
+const WORLDS = ['night', 'paper', 'water', 'lights'];
 const BLOCK_KEYS = new Set(['story', 'notes', 'wish', 'about']);
 const RESERVED = new Set([...HEADER_KEYS, 'voice', 'phrase', 'scene', 'echo']);
 

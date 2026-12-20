@@ -416,80 +416,91 @@ input[type=checkbox]:focus-visible { outline: 1px solid #ffd3a199; outline-offse
 .panel input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 13px; height: 13px; margin-top: -5px; border: 0; border-radius: 50%; background: #ffd3a1; }
 .panel input[type=range]::-moz-range-thumb { width: 13px; height: 13px; border: 0; border-radius: 50%; background: #ffd3a1; }
 
-/* ---- paper: the same page in ink on cream, for scores that ask for world: paper ---- */
-html:has(body.paper), body.paper { background: #f6f1e8; }
-body.paper { --ink: #1d1a17; --dim: rgba(29, 26, 23, 0.68); --faint: rgba(29, 26, 23, 0.46); --line: rgba(29, 26, 23, 0.14); --glass: rgba(250, 247, 241, 0.9); --warm: #c8381a; }
+/* ---- light worlds (paper, water): the same page in ink on a pale ground. Each world names its own ink, accent and page. ---- */
+body.paper { --ink-rgb: 29, 26, 23; --accent-rgb: 200, 56, 26; --page-rgb: 246, 241, 232; --shadow-rgb: 60, 45, 25; --sheet-rgb: 250, 247, 241; --field-rgb: 255, 253, 249; --ink: #1d1a17; --warm: #c8381a; --deep: #b03016; }
+body.water { --ink-rgb: 27, 46, 56; --accent-rgb: 22, 104, 140; --page-rgb: 233, 239, 241; --shadow-rgb: 30, 50, 62; --sheet-rgb: 244, 248, 249; --field-rgb: 252, 254, 254; --ink: #1b2e38; --warm: #16688c; --deep: #0f5272; }
+html:has(body.paper) { background: #f6f1e8; }
+html:has(body.water) { background: #e9eff1; }
+body.light { background: rgb(var(--page-rgb)); }
+body.light { --dim: rgba(var(--ink-rgb), 0.68); --faint: rgba(var(--ink-rgb), 0.46); --line: rgba(var(--ink-rgb), 0.14); --glass: rgba(var(--sheet-rgb), 0.9); }
 /* the score, the dialogs and the full sheets keep their night dress */
-body.paper :is(.drawer, #ear-dialog, #photo-dialog) { --ink: #ece9f4; --dim: rgba(236, 233, 244, 0.62); --faint: rgba(236, 233, 244, 0.34); --line: rgba(236, 233, 244, 0.1); --glass: rgba(14, 14, 24, 0.72); --warm: #ffd3a1; color-scheme: dark; }
-body.paper #veil { background: rgba(246, 241, 232, 0.45); }
-body.paper #veil.show { background: rgba(246, 241, 232, 0.72); }
-body.paper #veil h1 { text-shadow: none; }
-body.paper #veil .eyebrow { color: var(--faint); }
-body.paper .listen, body.paper #veil.welcome .listen { border-color: rgba(200, 56, 26, 0.45); box-shadow: none; }
-body.paper .listen:hover { background: rgba(200, 56, 26, 0.06); border-color: rgba(200, 56, 26, 0.75); box-shadow: none; }
-body.paper #v-after button { color: var(--dim); background: rgba(255, 255, 255, 0.45); border-color: var(--line); }
-body.paper #v-after button:hover { color: var(--ink); border-color: var(--faint); }
-body.paper #margin { color: rgba(29, 26, 23, 0.84); text-shadow: 0 0 16px #f6f1e8, 0 0 4px #f6f1e8; }
-body.paper #epigraph .x { text-shadow: 0 0 22px #f6f1e8, 0 0 6px #f6f1e8; }
-body.paper #hud { background: linear-gradient(to top, rgba(246, 241, 232, 0.88), rgba(246, 241, 232, 0)); }
-body.paper .ic:hover, body.paper .panel .wide:hover { background: rgba(29, 26, 23, 0.05); }
-body.paper .panel .row:hover { background: rgba(29, 26, 23, 0.04); }
-body.paper .panel .row.current { background: rgba(200, 56, 26, 0.07); }
-body.paper .panel .row.muted .name { text-decoration-color: rgba(29, 26, 23, 0.3); }
-body.paper .panel { box-shadow: 0 20px 60px rgba(60, 45, 25, 0.16); }
-body.paper #p-pieces { background: rgba(250, 247, 241, 0.97); }
-body.paper #p-pieces button small { color: var(--faint); }
-body.paper #tl-track { background: rgba(29, 26, 23, 0.14); }
-body.paper #tl-fill { background: linear-gradient(90deg, rgba(200, 56, 26, 0.18), rgba(200, 56, 26, 0.6)); }
-body.paper #tl-head { box-shadow: 0 0 0 3px rgba(200, 56, 26, 0.14); }
-body.paper #tl-scenes span { background: rgba(29, 26, 23, 0.25); }
-body.paper #tl-loop { background: rgba(200, 56, 26, 0.08); border-color: rgba(200, 56, 26, 0.35); }
-body.paper #tl-moments button svg { filter: none; }
-body.paper #tl-moments button.other { color: #3f5fb0; }
-body.paper #mix:not([hidden]) { background: rgba(255, 255, 255, 0.45); }
-body.paper #mix button[aria-pressed=true] { background: rgba(200, 56, 26, 0.1); }
-body.paper .lang-switch { color: var(--dim); background: rgba(255, 255, 255, 0.45); border-color: var(--line); }
-body.paper .lang-switch:hover { color: var(--ink); border-color: var(--faint); }
-body.paper #b-make { border-color: rgba(200, 56, 26, 0.35); }
-body.paper #b-make:hover { background: rgba(200, 56, 26, 0.06); }
-body.paper .panel select { background-color: rgba(29, 26, 23, 0.04); border-color: var(--line); }
-body.paper .panel select option { background: #faf7f1; }
-body.paper .panel input[type=checkbox] { border-color: rgba(29, 26, 23, 0.35); }
-body.paper .panel input[type=checkbox]:checked { background-color: #c8381a; border-color: #c8381a; }
-body.paper .panel input[type=range]::-webkit-slider-runnable-track { background: rgba(29, 26, 23, 0.18); }
-body.paper .panel input[type=range]::-moz-range-track { background: rgba(29, 26, 23, 0.18); }
-body.paper .panel input[type=range]::-moz-range-progress { background: rgba(200, 56, 26, 0.6); }
-body.paper .panel input[type=range]::-webkit-slider-thumb { background: #c8381a; }
-body.paper .panel input[type=range]::-moz-range-thumb { background: #c8381a; }
+body.light :is(.drawer, #ear-dialog, #photo-dialog) { --ink: #ece9f4; --dim: rgba(236, 233, 244, 0.62); --faint: rgba(236, 233, 244, 0.34); --line: rgba(236, 233, 244, 0.1); --glass: rgba(14, 14, 24, 0.72); --warm: #ffd3a1; color-scheme: dark; }
+body.light #veil { background: rgba(var(--page-rgb), 0.45); }
+body.light #veil.show { background: rgba(var(--page-rgb), 0.72); }
+body.light #veil h1 { text-shadow: none; }
+body.light #veil .eyebrow { color: var(--faint); }
+body.light .listen, body.light #veil.welcome .listen { border-color: rgba(var(--accent-rgb), 0.45); box-shadow: none; }
+body.light .listen:hover { background: rgba(var(--accent-rgb), 0.06); border-color: rgba(var(--accent-rgb), 0.75); box-shadow: none; }
+body.light #v-after button { color: var(--dim); background: rgba(255, 255, 255, 0.45); border-color: var(--line); }
+body.light #v-after button:hover { color: var(--ink); border-color: var(--faint); }
+body.light #margin { color: rgba(var(--ink-rgb), 0.84); text-shadow: 0 0 16px rgb(var(--page-rgb)), 0 0 4px rgb(var(--page-rgb)); }
+body.light #epigraph .x { text-shadow: 0 0 22px rgb(var(--page-rgb)), 0 0 6px rgb(var(--page-rgb)); }
+body.light #hud { background: linear-gradient(to top, rgba(var(--page-rgb), 0.88), rgba(var(--page-rgb), 0)); }
+body.light .ic:hover, body.light .panel .wide:hover { background: rgba(var(--ink-rgb), 0.05); }
+body.light .panel .row:hover { background: rgba(var(--ink-rgb), 0.04); }
+body.light .panel .row.current { background: rgba(var(--accent-rgb), 0.07); }
+body.light .panel .row.muted .name { text-decoration-color: rgba(var(--ink-rgb), 0.3); }
+body.light .panel { box-shadow: 0 20px 60px rgba(var(--shadow-rgb), 0.16); }
+body.light #p-pieces { background: rgba(var(--sheet-rgb), 0.97); }
+body.light #p-pieces button small { color: var(--faint); }
+body.light #tl-track { background: rgba(var(--ink-rgb), 0.14); }
+body.light #tl-fill { background: linear-gradient(90deg, rgba(var(--accent-rgb), 0.18), rgba(var(--accent-rgb), 0.6)); }
+body.light #tl-head { box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.14); }
+body.light #tl-scenes span { background: rgba(var(--ink-rgb), 0.25); }
+body.light #tl-loop { background: rgba(var(--accent-rgb), 0.08); border-color: rgba(var(--accent-rgb), 0.35); }
+body.light #tl-moments button svg { filter: none; }
+body.light #tl-moments button.other { color: #3f5fb0; }
+body.light #mix:not([hidden]) { background: rgba(255, 255, 255, 0.45); }
+body.light #mix button[aria-pressed=true] { background: rgba(var(--accent-rgb), 0.1); }
+body.light .lang-switch { color: var(--dim); background: rgba(255, 255, 255, 0.45); border-color: var(--line); }
+body.light .lang-switch:hover { color: var(--ink); border-color: var(--faint); }
+body.light #b-make { border-color: rgba(var(--accent-rgb), 0.35); }
+body.light #b-make:hover { background: rgba(var(--accent-rgb), 0.06); }
+body.light .panel select { background-color: rgba(var(--ink-rgb), 0.04); border-color: var(--line); }
+body.light .panel select option { background: rgb(var(--sheet-rgb)); }
+body.light .panel input[type=checkbox] { border-color: rgba(var(--ink-rgb), 0.35); }
+body.light .panel input[type=checkbox]:checked { background-color: var(--warm); border-color: var(--warm); }
+body.light .panel input[type=range]::-webkit-slider-runnable-track { background: rgba(var(--ink-rgb), 0.18); }
+body.light .panel input[type=range]::-moz-range-track { background: rgba(var(--ink-rgb), 0.18); }
+body.light .panel input[type=range]::-moz-range-progress { background: rgba(var(--accent-rgb), 0.6); }
+body.light .panel input[type=range]::-webkit-slider-thumb { background: var(--warm); }
+body.light .panel input[type=range]::-moz-range-thumb { background: var(--warm); }
 @supports (appearance: base-select) {
-  body.paper .panel select::picker(select) { background: #faf7f1; border-color: var(--line); box-shadow: 0 18px 50px rgba(60, 45, 25, 0.18); }
-  body.paper .panel select option:hover, body.paper .panel select option:focus-visible { background: rgba(29, 26, 23, 0.05); }
+  body.light .panel select::picker(select) { background: rgb(var(--sheet-rgb)); border-color: var(--line); box-shadow: 0 18px 50px rgba(var(--shadow-rgb), 0.18); }
+  body.light .panel select option:hover, body.light .panel select option:focus-visible { background: rgba(var(--ink-rgb), 0.05); }
 }
-body.paper.dragging::after { background: rgba(246, 241, 232, 0.78); border-color: rgba(200, 56, 26, 0.5); }
+body.light.dragging::after { background: rgba(var(--page-rgb), 0.78); border-color: rgba(var(--accent-rgb), 0.5); }
 /* the about and help sheets, and "Make yours", are paper too */
-body.paper .overlay { background: rgba(246, 241, 232, 0.62); }
-body.paper .sheet { background: rgba(251, 248, 243, 0.97); box-shadow: 0 30px 90px rgba(60, 45, 25, 0.18); }
-body.paper #year { color: var(--dim); color-scheme: light; background: #fbf8f3; border-color: var(--line); box-shadow: 0 30px 90px rgba(60, 45, 25, 0.2); }
-body.paper #year::backdrop { background: rgba(240, 234, 224, 0.72); }
-body.paper #year p, body.paper .year-check { color: var(--dim); }
-body.paper :is(#year .zh-only, .year-agents, .year-lang, #year-review summary, #year .year-note, #year-try, #year .lang-switch, .year-mode) { color: var(--faint); }
-body.paper #year .year-privacy, body.paper :is(#year-text, #year-story)::placeholder { color: rgba(29, 26, 23, 0.4); }
-body.paper .year-modes { border-color: var(--line); }
-body.paper .year-mode[aria-pressed="true"] { color: var(--ink); background: rgba(29, 26, 23, 0.07); }
-body.paper .year-mode:hover, body.paper #year-try:hover, body.paper #year-review summary:hover { color: var(--ink); }
-body.paper :is(#year-copy, #year-play) { color: #fff; background: #c8381a; }
-body.paper :is(#year-copy, #year-play):hover { background: #b03016; }
-body.paper #year-file { color: var(--dim); border-color: rgba(29, 26, 23, 0.22); }
-body.paper #year-file:hover { color: var(--ink); border-color: rgba(29, 26, 23, 0.4); }
-body.paper #year-notes-btn { border-color: rgba(29, 26, 23, 0.2); }
-body.paper #year-notes-btn:hover, body.paper #year-notes-btn[aria-expanded="true"] { border-color: rgba(29, 26, 23, 0.4); }
-body.paper #year-notes-menu { background: #fbf8f3; border-color: var(--line); box-shadow: 0 18px 50px rgba(60, 45, 25, 0.18); }
-body.paper #year-notes-menu li { color: var(--dim); }
-body.paper #year-notes-menu li.active { background: rgba(29, 26, 23, 0.06); color: var(--ink); }
-body.paper :is(#year-text, #year-story, #year-manual, #year-review pre) { color: var(--ink); background: #fffdf9; border-color: rgba(29, 26, 23, 0.16); }
-body.paper :is(#year-text, #year-story):focus { border-color: rgba(200, 56, 26, 0.45); }
-body.paper #year-error { color: #b0301a; }
-body.paper #year input[type=checkbox] { border-color: rgba(29, 26, 23, 0.35); }
-body.paper #year input[type=checkbox]:checked { background-color: #c8381a; border-color: #c8381a; }
+body.light .overlay { background: rgba(var(--page-rgb), 0.62); }
+body.light .sheet { background: rgba(var(--sheet-rgb), 0.97); box-shadow: 0 30px 90px rgba(var(--shadow-rgb), 0.18); }
+body.light #year { color: var(--dim); color-scheme: light; background: rgb(var(--sheet-rgb)); border-color: var(--line); box-shadow: 0 30px 90px rgba(var(--shadow-rgb), 0.2); }
+body.light #year::backdrop { background: rgba(var(--page-rgb), 0.78); }
+body.light #year p, body.light .year-check { color: var(--dim); }
+body.light :is(#year .zh-only, .year-agents, .year-lang, #year-review summary, #year .year-note, #year-try, #year .lang-switch, .year-mode) { color: var(--faint); }
+body.light #year .year-privacy, body.light :is(#year-text, #year-story)::placeholder { color: rgba(var(--ink-rgb), 0.4); }
+body.light .year-modes { border-color: var(--line); }
+body.light .year-mode[aria-pressed="true"] { color: var(--ink); background: rgba(var(--ink-rgb), 0.07); }
+body.light .year-mode:hover, body.light #year-try:hover, body.light #year-review summary:hover { color: var(--ink); }
+body.light :is(#year-copy, #year-play) { color: #fff; background: var(--warm); }
+body.light :is(#year-copy, #year-play):hover { background: var(--deep); }
+body.light #year-file { color: var(--dim); border-color: rgba(var(--ink-rgb), 0.22); }
+body.light #year-file:hover { color: var(--ink); border-color: rgba(var(--ink-rgb), 0.4); }
+body.light #year-notes-btn { border-color: rgba(var(--ink-rgb), 0.2); }
+body.light #year-notes-btn:hover, body.light #year-notes-btn[aria-expanded="true"] { border-color: rgba(var(--ink-rgb), 0.4); }
+body.light #year-notes-menu { background: rgb(var(--sheet-rgb)); border-color: var(--line); box-shadow: 0 18px 50px rgba(var(--shadow-rgb), 0.18); }
+body.light #year-notes-menu li { color: var(--dim); }
+body.light #year-notes-menu li.active { background: rgba(var(--ink-rgb), 0.06); color: var(--ink); }
+body.light :is(#year-text, #year-story, #year-manual, #year-review pre) { color: var(--ink); background: rgb(var(--field-rgb)); border-color: rgba(var(--ink-rgb), 0.16); }
+body.light :is(#year-text, #year-story):focus { border-color: rgba(var(--accent-rgb), 0.45); }
+body.light #year-error { color: #b0301a; }
+body.light #year input[type=checkbox] { border-color: rgba(var(--ink-rgb), 0.35); }
+body.light #year input[type=checkbox]:checked { background-color: var(--warm); border-color: var(--warm); }
 /* voice colours were chosen for the night: deepen them so they read on paper */
-body.paper .sheet p > span[style^="color:#"], body.paper .panel .row .dot { filter: brightness(0.72) saturate(1.4); box-shadow: none; }
+body.light .sheet p > span[style^="color:#"], body.light .panel .row .dot { filter: brightness(0.72) saturate(1.4); box-shadow: none; }
+
+/* ---- lights: the night page, warmed, so the street still shows through the welcome ---- */
+html:has(body.lights) { background: #0c0809; }
+body.lights #veil { background: radial-gradient(ellipse at 50% 50%, rgba(12, 8, 9, 0.2), rgba(12, 8, 9, 0.7)); }
+body.lights #veil.show { background: radial-gradient(ellipse at center, rgba(14, 9, 9, 0.5), rgba(10, 7, 8, 0.66)); }
+@media (max-height: 660px) { body.lights #veil.show { background: rgba(12, 8, 9, 0.85); } }
+body.lights #hud { background: linear-gradient(to top, rgba(12, 8, 9, 0.85), rgba(12, 8, 9, 0)); }

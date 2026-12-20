@@ -21,8 +21,13 @@ const WALLPAPERS = [
   { id: 'universe', name: 'universe', note: 'classic still sky, colored by the melody' },
   { id: 'minimal',  name: 'minimal',  note: 'quiet dark, colored by the melody' },
   { id: 'paper',    name: 'paper',    note: 'ink birds on paper; the main melody turns red' },
+  { id: 'water',    name: 'water',    note: 'drops and rings on still water' },
+  { id: 'lights',   name: 'lights',   note: 'warm lights out of focus, like a street at night' },
 ];
 const PAPER = [246, 241, 232], INK = [29, 26, 23], RED = [226, 64, 31];
+const WATER = [233, 239, 241], DEEP = [24, 42, 52], BLUE = [8, 112, 160];
+const AMBER = [255, 186, 112], GOLD = [255, 204, 128];
+const SCORE_WORLDS = { paper: 'paper', water: 'water', lights: 'lights' };
 
 const LOOKS = {
   night:  { bg: '#04060d', glow: '#1f3266', tint: '#dce4ff' },
@@ -125,6 +130,21 @@ function penPitch(pts, rel) {
   return p[1];
 }
 
+// Tiny per-pixel noise, so soft gradients on a cached ground never show bands.
+function dither(g, W, H, amount) {
+  try {
+    const img = g.getImageData(0, 0, W, H), d = img.data;
+    let n = 0x9e3779b9;
+    const span = amount * 2 + 1;
+    for (let i = 0; i < d.length; i += 4) {
+      n ^= n << 13; n ^= n >>> 17; n ^= n << 5;
+      const k = ((n >>> 0) % span) - amount;
+      d[i] += k; d[i + 1] += k; d[i + 2] += k;
+    }
+    g.putImageData(img, 0, 0);
+  } catch (e) { /* no pixels to dither here */ }
+}
+
 function lowerBound(list, t) {
   let lo = 0, hi = list.length;
   while (lo < hi) { const mid = (lo + hi) >> 1; if (list[mid].t < t) lo = mid + 1; else hi = mid; }
@@ -155,7 +175,7 @@ class View {
   // The world being drawn: the listener's choice, or else the one the score asks for.
   world() {
     if (this.wallpaper !== 'auto') return this.wallpaper;
-    return this.c && this.c.meta && this.c.meta.world === 'paper' ? 'paper' : 'universe';
+    return (this.c && this.c.meta && SCORE_WORLDS[this.c.meta.world]) || 'universe';
   }
 
   resize() {
@@ -168,6 +188,8 @@ class View {
     this.W = this.cv.width; this.H = this.cv.height;
     this.skyCache = null;
     this.paperCache = null;
+    this.waterCache = null;
+    this.lightsCache = null;
   }
 
   sprite(col) {
@@ -293,16 +315,7 @@ class View {
       const l = (0.6 + r() * 2.4) * dpr;
       g.save(); g.translate(x, y); g.rotate(r() * Math.PI); g.fillRect(-l / 2, -0.35 * dpr, l, 0.7 * dpr); g.restore();
     }
-    try {
-      const img = g.getImageData(0, 0, W, H), d = img.data;
-      let n = 0x9e3779b9;
-      for (let i = 0; i < d.length; i += 4) {
-        n ^= n << 13; n ^= n >>> 17; n ^= n << 5;
-        const k = ((n >>> 0) % 5) - 2;
-        d[i] += k; d[i + 1] += k; d[i + 2] += k;
-      }
-      g.putImageData(img, 0, 0);
-    } catch (e) { /* no pixels to dither here */ }
+    dither(g, W, H, 2);
     this.paperCache = cv;
     return cv;
   }
@@ -420,6 +433,8 @@ class View {
     const loud = opts.loudness != null ? opts.loudness : this.loudness(t);
     const world = this.world();
     if (world === 'paper') return this.drawPaper(t, look, loud, opts);
+    if (world === 'water') return this.drawWater(t, look, loud, opts);
+    if (world === 'lights') return this.drawLights(t, look, loud, opts);
     const breath = 0.78 + 0.46 * clamp(loud, 0, 1);
 
     // 1 · Static classic universe (zero stutter!) + dynamic color wash from the melody
@@ -850,6 +865,411 @@ class View {
         if (done.has(h.s.v)) continue;
         done.add(h.s.v);
         g.fillText(this.c.voices[h.s.v].name, h.x + 14 * dpr, h.y - 10 * dpr);
+      }
+    }
+  }
+  // Water: still and pale, a little deeper toward you, with faint streaks where the light lies on it.
+  buildWater() {
+    if (this.waterCache) return this.waterCache;
+    const W = this.W, H = this.H, dpr = this.dpr;
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const g = cv.getContext('2d');
+    const bg = g.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, 'rgb(240,245,246)');
+    bg.addColorStop(0.45, 'rgb(226,235,238)');
+    bg.addColorStop(1, 'rgb(198,214,221)');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, W, H);
+    const r = L.rng(20261222);
+    for (let i = 0; i < 1100; i++) {
+      const f = Math.pow(r(), 0.75), y = H * (0.06 + 0.94 * f);
+      const len = (14 + r() * 120) * dpr * (0.35 + f), x = r() * (W + len) - len / 2;
+      const a = 0.02 + r() * 0.045;
+      g.fillStyle = r() < 0.55 ? `rgba(96,124,136,${a.toFixed(3)})` : `rgba(255,255,255,${(a * 2.2).toFixed(3)})`;
+      g.fillRect(x, y, len, (0.5 + r() * 0.8) * dpr);
+    }
+    dither(g, W, H, 2);
+    this.waterCache = cv;
+    return cv;
+  }
+
+  // Water: every note is a drop. It falls for the last half second before it sounds, lands
+  // as you hear it, and opens into rings that spread, fade, and drift left with the current.
+  // A held note leaves a thin wake; a held chord is light shimmering on the surface.
+  // The main melody's rings are blue while they sound. Every frame is a pure function of time.
+  drawWater(t, look, loud, opts) {
+    const g = this.g, W = this.W, H = this.H, dpr = this.dpr;
+    const breath = 0.78 + 0.46 * clamp(loud, 0, 1);
+    g.globalCompositeOperation = 'source-over';
+    g.globalAlpha = 1;
+    g.drawImage(this.buildWater(), 0, 0);
+    const wash = g.createRadialGradient(W * 0.6, H * 0.45, 0, W * 0.6, H * 0.45, Math.max(W, H) * 0.8);
+    wash.addColorStop(0, css(look.glow, 0.07 * breath));
+    wash.addColorStop(1, css(look.glow, 0.015));
+    g.fillStyle = wash;
+    g.fillRect(0, 0, W, H);
+    if (!this.c) return;
+
+    const u = Math.min(W, H) / 1080;
+    const pps = W / 25, lookBack = W / (pps * 0.70) + 2;
+    const edge = (x) => clamp(x / (W * 0.12), 0, 1);
+    const far = (y) => 0.58 + 0.55 * clamp(y / H, 0, 1);   // nearer water, wider rings
+    const S = this.short;
+    const heads = [];
+    g.lineCap = g.lineJoin = 'round';
+
+    // A breath of wind at each turn of the scene: a patch of small ripples crossing the far water.
+    for (const cm of this.comets) {
+      const rel = t - cm.t, dur = 6;
+      if (rel < 0 || rel > dur) continue;
+      const p = rel / dur, fade = Math.sin(Math.PI * p);
+      const cx = W * (1.1 - p * 1.3), cy = H * (0.12 + cm.y0);
+      for (let k = 0; k < 34; k++) {
+        const hx = hash(k * 4.7 + cm.t), hy = hash(k * 8.3 + cm.t * 1.7);
+        const x = cx + (hx - 0.5) * W * 0.34, y = cy + (hy - 0.5) * H * 0.1;
+        const w = (6 + hash(k * 2.9) * 16) * u * far(y);
+        g.strokeStyle = css(DEEP, 0.16 * fade * (1 - Math.abs(hx - 0.5) * 1.6));
+        g.lineWidth = 0.9 * u;
+        g.beginPath(); g.moveTo(x - w, y); g.quadraticCurveTo(x, y - 2.4 * u, x + w, y); g.stroke();
+      }
+    }
+
+    const ringsAt = (x, y, rel, size, col, A, lead) => {
+      const sc = far(y);
+      // the drop itself, for a moment
+      if (rel < 0.28) {
+        g.fillStyle = css(col, A * (1 - rel / 0.28));
+        g.beginPath(); g.ellipse(x, y, (2.2 + 2 * size) * u * sc * (1 - rel), (1.2 + size) * u * sc * (1 - rel), 0, 0, Math.PI * 2); g.fill();
+      }
+      for (let k = 0; k < 3; k++) {
+        const rk = rel - k * 0.24;
+        if (rk <= 0) continue;
+        const life = lead ? 6.5 : 4.5;
+        if (rk > life) continue;
+        const rad = (8 + Math.pow(rk, 0.6) * (lead ? 70 : 42) * (0.55 + size)) * u * sc;
+        const a = A * (1 - rk / life) * Math.exp(-rk / (lead ? 3.4 : 2.4)) * (1 - k * 0.2);
+        if (a < 0.01) continue;
+        const lw = Math.max(0.8, (lead ? 3.4 : 2.1) * (1 - rk / life * 0.55) - k * 0.4) * u;
+        if (k < 2) {   // the lit side of the wave, just nearer
+          g.strokeStyle = `rgba(255,255,255,${Math.min(0.9, a * 1.3).toFixed(3)})`;
+          g.lineWidth = lw;
+          g.beginPath(); g.ellipse(x, y + 1.8 * u * sc, rad, rad * 0.32, 0, 0, Math.PI * 2); g.stroke();
+        }
+        g.strokeStyle = css(col, a);
+        g.lineWidth = lw;
+        g.beginPath(); g.ellipse(x, y, rad, rad * 0.32, 0, 0, Math.PI * 2); g.stroke();
+      }
+      // what stays: a small mark on the water, drifting away
+      const keep = A * (lead ? 0.85 : 0.5) * Math.exp(-rel / 16) * clamp(rel / 0.6, 0, 1);
+      if (keep > 0.012) {
+        const rr = (lead ? 12 : 6) * u * sc * (0.7 + size * 0.5);
+        g.strokeStyle = css(col, keep * 0.8);
+        g.lineWidth = (lead ? 1.5 : 1) * u;
+        g.beginPath(); g.ellipse(x, y, rr, rr * 0.32, 0, 0, Math.PI * 2); g.stroke();
+        g.fillStyle = css(col, keep);
+        g.beginPath(); g.ellipse(x, y, (lead ? 2.6 : 1.7) * u * sc, (lead ? 1.3 : 0.9) * u * sc, 0, 0, Math.PI * 2); g.fill();
+      }
+    };
+
+    // 1 · Drops falling: the half second before a note sounds.
+    for (let i = lowerBound(S, t + 0.001); i < S.length && S[i].t <= t + 0.6; i++) {
+      const s = S[i];
+      const kind = KIND[s.fam];
+      if (this.hidden(s) || kind === 'room' || kind === 'haze') continue;
+      const dt = s.t - t;
+      const { anchor } = this.depthOf(s);
+      const x = anchor, y = this.y(s.pts[0][1]), sc = far(y);
+      const f = dt / 0.6, drop = (s.lead ? 150 : 90) * u * sc * f * f;
+      const len = (s.lead ? 13 : 8) * u * sc * (0.5 + 0.5 * (1 - f));
+      g.strokeStyle = css(s.lead ? BLUE : DEEP, (s.lead ? 0.7 : 0.35) * (1 - f) * edge(x));
+      g.lineWidth = (s.lead ? 1.8 : 1.1) * u;
+      g.beginPath(); g.moveTo(x, y - drop - len); g.lineTo(x, y - drop); g.stroke();
+    }
+
+    // 2 · The surface: everything already heard, side voices first so the tune is on top.
+    const from = lowerBound(S, t - lookBack - this.maxD);
+    const drawNote = (s) => {
+      const kind = KIND[s.fam];
+      if (kind === 'room') return;
+      const rel = t - s.t;
+      if (rel < 0) return;
+      const dim = this.hidden(s) ? 0.14 : 1;
+      const { anchor, speedMul } = this.depthOf(s);
+      const sp = pps * speedMul;
+      const end = s.t + s.d;
+
+      if (kind === 'haze') {
+        // A held chord: light lying on the water, a scatter of short bright strokes along its pitch.
+        const tEnd = Math.min(t, end + 2), t0 = Math.max(s.t, t - lookBack);
+        if (tEnd <= t0) return;
+        const fadeT = t > end ? Math.exp(-(t - end) / 0.8) : 1;
+        const lv = this.level(s, Math.min(rel, s.d));
+        for (let tt = Math.ceil(t0 / 0.3) * 0.3; tt <= tEnd; tt += 0.3) {
+          const h = hash(tt * 13.7 + s.id), h2 = hash(tt * 5.1 + s.id * 2.3);
+          const x = anchor - (t - tt) * sp, y = this.y(penPitch(s.pts, tt - s.t)) + (h - 0.5) * 26 * u;
+          const w = (8 + h2 * 26) * u * far(y);
+          const shimmer = 0.55 + 0.45 * Math.sin(t * 2.3 + h * 40);
+          g.strokeStyle = css(DEEP, (0.05 + 0.13 * lv) * dim * fadeT * shimmer * edge(x));
+          g.lineWidth = 1 * u;
+          g.beginPath(); g.moveTo(x - w, y); g.lineTo(x + w, y); g.stroke();
+        }
+        return;
+      }
+
+      const pts = kind === 'line' ? s.pts : [s.pts[0]];
+      if (kind === 'line' && pts.length) {
+        // A held note: a thin wake along its pitch.
+        const tEnd = Math.min(t, end), fadeT = t > end ? Math.exp(-(t - end) / 0.9) : 1;
+        if (fadeT > 0.02 && tEnd > s.t && anchor - (t - tEnd) * sp > -60 * dpr) {
+          const t0 = Math.max(s.t, t - lookBack);
+          const step = (3 * dpr) / sp, n = Math.min(400, Math.ceil((tEnd - t0) / step) + 1);
+          const xa = anchor - (t - t0) * sp;
+          g.strokeStyle = css(s.lead && t <= end ? BLUE : DEEP, 0.3 * fadeT * dim * edge(Math.max(0, xa)));
+          g.lineWidth = (0.8 + 1.2 * Math.pow(this.level(s, Math.min(rel, s.d)), 0.8)) * u;
+          g.beginPath();
+          for (let i = 0; i < n; i++) {
+            const tt = Math.min(tEnd, t0 + i * step);
+            const xx = anchor - (t - tt) * sp;
+            const yy = this.y(penPitch(pts, tt - s.t)) + Math.sin(xx / (22 * u) + t * 1.6) * 1.1 * u * clamp((t - tt) / 1.5, 0, 1);
+            if (i) g.lineTo(xx, yy); else g.moveTo(xx, yy);
+          }
+          g.stroke();
+        }
+      }
+      for (let j = 0; j < pts.length; j++) {
+        const p = pts[j];
+        if (j && p[1] === pts[j - 1][1]) continue;
+        const relj = rel - p[0];
+        if (relj < 0) continue;
+        const x = anchor - relj * sp;
+        if (x < -80 * dpr) continue;
+        const y = this.y(p[1]);
+        const endj = s.t + Math.min(j + 1 < pts.length ? pts[j + 1][0] : s.d, s.d);
+        const sounding = t <= endj ? 1 : clamp(1 - (t - endj) / 0.9, 0, 1);
+        const col = s.lead ? mix(DEEP, BLUE, sounding) : DEEP;
+        const A = (s.lead ? 1 : 0.55 + 0.45 * s.vel) * dim * edge(x);
+        ringsAt(x, y, relj, s.lead ? 0.6 + 0.4 * s.vel : 0.15 + 0.45 * s.vel, col, A, s.lead);
+        if (A > 0.1 && t <= endj + 0.2) heads.push({ s, x, y });
+      }
+    };
+    for (const lead of [false, true]) {
+      for (let i = from; i < S.length && S[i].t <= t; i++) if (!!S[i].lead === lead) drawNote(S[i]);
+      for (const s of this.long) if (!!s.lead === lead) drawNote(s);
+    }
+
+    if (opts.labels) {
+      g.font = `${11 * dpr}px ui-sans-serif, system-ui, sans-serif`;
+      g.fillStyle = css(DEEP, 0.6);
+      const done = new Set();
+      for (const h of heads) {
+        if (done.has(h.s.v)) continue;
+        done.add(h.s.v);
+        g.fillText(this.c.voices[h.s.v].name, h.x + 14 * dpr, h.y - 12 * dpr);
+      }
+    }
+  }
+
+  // A light out of focus: an even disc with a slightly brighter rim, like a street light through a lens.
+  bokeh(col) {
+    const key = 'b' + (col[0] | 0) + ',' + (col[1] | 0) + ',' + (col[2] | 0);
+    if (this.sprites[key]) return this.sprites[key];
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const g = c.getContext('2d');
+    const gr = g.createRadialGradient(64, 64, 0, 64, 64, 63);
+    gr.addColorStop(0, css(mix(col, [255, 250, 240], 0.25), 0.5));
+    gr.addColorStop(0.72, css(col, 0.46));
+    gr.addColorStop(0.9, css(mix(col, [255, 250, 240], 0.2), 0.62));
+    gr.addColorStop(0.97, css(col, 0.2));
+    gr.addColorStop(1, css(col, 0));
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 128, 128);
+    this.sprites[key] = c;
+    return c;
+  }
+
+  // Lights: a warm dark street seen without glasses: a few far lights already there, out of focus.
+  buildLights() {
+    if (this.lightsCache) return this.lightsCache;
+    const W = this.W, H = this.H, dpr = this.dpr;
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const g = cv.getContext('2d');
+    const bg = g.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, 'rgb(9,6,8)');
+    bg.addColorStop(0.6, 'rgb(20,12,11)');
+    bg.addColorStop(1, 'rgb(31,18,13)');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, W, H);
+    const r = L.rng(20261223), u = Math.min(W, H) / 1080;
+    const tones = [[255, 170, 90], [255, 128, 72], [255, 214, 150], [255, 190, 120], [120, 168, 220]];
+    for (let i = 0; i < 30; i++) {
+      const col = tones[r() < 0.1 ? 4 : (r() * 4) | 0];
+      const y = H * (0.45 + 0.6 * Math.pow(r(), 0.8)), x = r() * W;
+      const rad = (30 + r() * 90) * u * (0.6 + 0.6 * y / H);
+      g.globalAlpha = 0.02 + r() * 0.04;
+      g.drawImage(this.bokeh(col), x - rad, y - rad, rad * 2, rad * 2);
+    }
+    g.globalAlpha = 1;
+    dither(g, W, H, 2);
+    this.lightsCache = cv;
+    return cv;
+  }
+
+  // Lights: every note is a light. It comes from far away as a pinpoint, and as it sounds it
+  // flares in focus for a moment, then opens into a soft disc that stays lit, dimming, as it
+  // drifts left. A held note is a string of small lights; a held chord a wide glow.
+  // The main melody is gold. Every frame is a pure function of time.
+  drawLights(t, look, loud, opts) {
+    const g = this.g, W = this.W, H = this.H, dpr = this.dpr;
+    const breath = 0.78 + 0.46 * clamp(loud, 0, 1);
+    g.globalCompositeOperation = 'source-over';
+    g.globalAlpha = 1;
+    g.drawImage(this.buildLights(), 0, 0);
+    g.globalCompositeOperation = 'lighter';
+    const wash = g.createRadialGradient(W * 0.6, H * 0.6, 0, W * 0.6, H * 0.6, Math.max(W, H) * 0.8);
+    wash.addColorStop(0, css(look.glow, 0.16 * breath));
+    wash.addColorStop(1, css(look.glow, 0));
+    g.fillStyle = wash;
+    g.fillRect(0, 0, W, H);
+    if (!this.c) { g.globalCompositeOperation = 'source-over'; return; }
+
+    const u = Math.min(W, H) / 1080;
+    const pps = W / 25, lookAhead = 6.5, lookBack = W / (pps * 0.70) + 2;
+    const edge = (x) => clamp(x / (W * 0.14), 0, 1);
+    const S = this.short;
+    const heads = [];
+    const tone = (s) => s.lead ? mix(this.cols[s.v], GOLD, 0.82) : mix(this.cols[s.v], AMBER, 0.4);
+    const disc = (col, x, y, rad, a) => {
+      if (a < 0.006 || rad < 0.5) return;
+      g.globalAlpha = clamp(a, 0, 1);
+      g.drawImage(this.bokeh(col), x - rad, y - rad, rad * 2, rad * 2);
+    };
+
+    // A car passing below at each turn of the scene: one long soft streak.
+    for (const cm of this.comets) {
+      const rel = t - cm.t, dur = 3.2;
+      if (rel < 0 || rel > dur) continue;
+      const p = rel / dur, fade = Math.sin(Math.PI * p);
+      const y = H * (0.9 + cm.y0 * 0.3), hx = W * (-0.2 + p * 1.4), len = W * 0.45;
+      const gr = g.createLinearGradient(hx - len, y, hx, y);
+      gr.addColorStop(0, 'rgba(255,200,150,0)');
+      gr.addColorStop(1, `rgba(255,214,170,${(0.22 * fade).toFixed(3)})`);
+      g.globalAlpha = 1;
+      g.strokeStyle = gr;
+      g.lineWidth = 7 * u;
+      g.lineCap = 'round';
+      g.beginPath(); g.moveTo(hx - len, y); g.lineTo(hx, y); g.stroke();
+    }
+
+    // 1 · Far lights coming nearer: pinpoints that grow as their note approaches.
+    for (let i = lowerBound(S, t + 0.001); i < S.length && S[i].t <= t + lookAhead; i++) {
+      const s = S[i];
+      const kind = KIND[s.fam];
+      if (this.hidden(s) || kind === 'room' || kind === 'haze') continue;
+      const dt = s.t - t;
+      const { anchor, speedMul } = this.depthOf(s);
+      const x = anchor + dt * pps * speedMul;
+      if (x > W + 40 * dpr) continue;
+      const near = Math.exp(-dt / 1.5);
+      const fadeIn = clamp((lookAhead - dt) / 2.2, 0, 1);
+      const col = tone(s);
+      disc(col, x, this.y(s.pts[0][1]), (2 + 6 * near) * u * (s.lead ? 1.4 : 1), fadeIn * (0.18 + 0.5 * near * near));
+    }
+
+    // 2 · The street: everything already heard, side voices first, the tune on top.
+    const from = lowerBound(S, t - lookBack - this.maxD);
+    const drawNote = (s) => {
+      const kind = KIND[s.fam];
+      if (kind === 'room') return;
+      const rel = t - s.t;
+      if (rel < 0) return;
+      const dim = this.hidden(s) ? 0.14 : 1;
+      const { anchor, speedMul } = this.depthOf(s);
+      const sp = pps * speedMul;
+      const end = s.t + s.d;
+      const col = tone(s);
+
+      if (kind === 'haze') {
+        const tEnd = Math.min(t, end + 2), t0 = Math.max(s.t, t - lookBack);
+        if (tEnd <= t0) return;
+        const fadeT = t > end ? Math.exp(-(t - end) / 1) : 1;
+        const lv = this.level(s, Math.min(rel, s.d));
+        for (let tt = Math.ceil(t0 / 0.9) * 0.9; tt <= tEnd; tt += 0.9) {
+          const x = anchor - (t - tt) * sp, y = this.y(penPitch(s.pts, tt - s.t));
+          disc(col, x, y, (54 + 30 * hash(tt + s.id)) * u, (0.03 + 0.06 * lv) * dim * fadeT * edge(x));
+        }
+        return;
+      }
+
+      const pts = kind === 'line' ? s.pts : [s.pts[0]];
+      if (kind === 'line' && pts.length) {
+        // A held note: a string of small lights along its pitch, on a faint wire.
+        const tEnd = Math.min(t, end), t0 = Math.max(s.t, t - lookBack);
+        const fadeT = t > end ? 0.35 + 0.65 * Math.exp(-(t - end) / 1.2) : 1;
+        const age = Math.exp(-Math.max(0, t - end) / 16);
+        if (tEnd > t0 && age > 0.02) {
+          g.globalAlpha = 1;
+          g.strokeStyle = css(col, 0.09 * age * dim);
+          g.lineWidth = 0.8 * u;
+          g.beginPath();
+          const step = (4 * dpr) / sp, n = Math.min(300, Math.ceil((tEnd - t0) / step) + 1);
+          for (let i = 0; i < n; i++) {
+            const tt = Math.min(tEnd, t0 + i * step);
+            const xx = anchor - (t - tt) * sp, yy = this.y(penPitch(pts, tt - s.t));
+            if (i) g.lineTo(xx, yy); else g.moveTo(xx, yy);
+          }
+          g.stroke();
+          const gap = 0.22;
+          for (let tt = s.t + gap * 0.5; tt <= tEnd; tt += gap) {
+            if (tt < t0) continue;
+            const x = anchor - (t - tt) * sp;
+            const lv = this.level(s, tt - s.t);
+            const glow = t <= end ? 0.25 + 0.75 * Math.exp(-(t - tt) / 1.4) : fadeT * 0.3;
+            disc(col, x, this.y(penPitch(pts, tt - s.t)), (3.2 + 4.5 * s.vel) * u * (s.lead ? 1.3 : 1), (0.2 + 0.6 * lv) * glow * age * dim * edge(x));
+          }
+        }
+      }
+      for (let j = 0; j < pts.length; j++) {
+        const p = pts[j];
+        if (j && p[1] === pts[j - 1][1]) continue;
+        const relj = rel - p[0];
+        if (relj < 0) continue;
+        const x = anchor - relj * sp;
+        if (x < -100 * dpr) continue;
+        const y = this.y(p[1]);
+        const endj = s.t + Math.min(j + 1 < pts.length ? pts[j + 1][0] : s.d, s.d);
+        const lv = kind === 'star' ? this.level(s, relj) : (t <= endj ? this.level(s, rel) : 0);
+        const big = (s.lead ? 30 + 22 * s.vel : 10 + 20 * s.vel) * u * (0.85 + 0.3 * hash(s.id * 2.7 + j));
+        const open = 1 - Math.exp(-relj / 0.16);
+        const rest = (s.lead ? 0.3 : 0.13) * Math.exp(-relj / 20);
+        const A = dim * edge(x);
+        disc(col, x, y, big * (0.25 + 0.75 * open), (rest + (s.lead ? 0.65 : 0.5) * Math.pow(lv, 0.7)) * A);
+        // the moment it sounds, it is in focus: a bright small point that softens away
+        const focus = Math.exp(-relj / 0.3) * (s.lead ? 1 : 0.6);
+        if (focus > 0.02) {
+          disc(mix(col, [255, 250, 240], 0.6), x, y, (3 + 5 * s.vel) * u, focus * A);
+          disc(col, x, y, (9 + 12 * s.vel) * u, focus * 0.5 * A);
+        }
+        if (A > 0.1 && t <= endj + 0.2) heads.push({ s, x, y, col });
+      }
+    };
+    for (const lead of [false, true]) {
+      for (let i = from; i < S.length && S[i].t <= t; i++) if (!!S[i].lead === lead) drawNote(S[i]);
+      for (const s of this.long) if (!!s.lead === lead) drawNote(s);
+    }
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = 'source-over';
+
+    if (opts.labels) {
+      g.font = `${11 * dpr}px ui-sans-serif, system-ui, sans-serif`;
+      const done = new Set();
+      for (const h of heads) {
+        if (done.has(h.s.v)) continue;
+        done.add(h.s.v);
+        g.fillStyle = css(mix(h.col, [255, 250, 240], 0.3), 0.75);
+        g.fillText(this.c.voices[h.s.v].name, h.x + 16 * dpr, h.y - 14 * dpr);
       }
     }
   }

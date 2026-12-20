@@ -40,11 +40,13 @@ const view = new V.View($('sky'));
 // The background follows the score (world: paper) unless the listener picks one.
 // An old choice of the starry sky was the default then, so only "minimal" carries over.
 try { view.setWallpaper(localStorage.getItem('molWorld') || (localStorage.getItem('molWallpaper') === 'minimal' ? 'minimal' : 'auto')); } catch (e) { view.setWallpaper('auto'); }
+const WORLD_COLOR = { paper: '#f6f1e8', water: '#e9eff1', lights: '#0c0809' };
 function applyWorld() {
-  const paper = view.world() === 'paper';
-  document.body.classList.toggle('paper', paper);
+  const w = view.world();
+  for (const k of ['paper', 'water', 'lights']) document.body.classList.toggle(k, w === k);
+  document.body.classList.toggle('light', w === 'paper' || w === 'water');
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = paper ? '#f6f1e8' : '#04060d';
+  if (meta) meta.content = WORLD_COLOR[w] || '#04060d';
 }
 function setWallpaper(id) {
   view.setWallpaper(id);
@@ -1558,7 +1560,7 @@ function openHelp() {
   ${k('R', tr('what came back: returns, and a duet made from them'))}
   ${k('G', tr('a frequency photo of the sound'))}
   ${k('M', tr('margins: the composer’s small notes, where they wrote them'))}
-  ${k('B', tr('background: the one the composer chose, the starry sky, quiet dark, or paper'))}
+  ${k('B', tr('background: the one the composer chose, the starry sky, quiet dark, paper, water, or lights'))}
   ${k('F', tr('full screen'))}
   </div>
   <p>${tr('To keep a piece for good: <b>⋯ → more tools → this piece inside its own page</b>. One .html file that plays offline.')}</p>

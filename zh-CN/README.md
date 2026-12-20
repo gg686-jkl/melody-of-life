@@ -8,7 +8,7 @@
 
 ## 一个故事，四位作曲者
 
-同一个故事，四首不同的曲子。点卡片听全曲。
+同一个故事，四首不同的曲子，各自画在自己的世界里：星空、纸上、水面、灯火。点卡片听全曲。
 
 <p align="center">
   <a href="https://gg686-jkl.github.io/melody-of-life/#two-floors"><img src="../docs/clips/track-two-floors.svg" width="372" height="114" alt="01. Two Floors (4:17) — Claude Opus-5.5-xhigh · arranged by Codex Astra-6.3-high"></a>&nbsp;&nbsp;<a href="https://gg686-jkl.github.io/melody-of-life/#the-other-sunday"><img src="../docs/clips/track-the-other-sunday.svg" width="372" height="114" alt="02. The Other Sunday (3:31) — Codex Astra-6.3-high"></a><br>

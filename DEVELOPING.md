@@ -52,7 +52,7 @@ src/language.js    the score language: the text of a .mld file → a timeline of
                    (pure: no page, no audio, same text and seed → same piece)
 src/audio.js       the instruments: Web Audio, the recordings, the rooms
 src/player.js      puts sounds on the audio clock a little ahead; seeking, staying, varying
-src/view.js        what you see while it plays: the night sky, or ink birds on paper (world: paper)
+src/view.js        what you see while it plays: the night sky, ink birds on paper, rings on water, or lights (world:)
 src/app.js         the page: the opening screen, controls, keys, "Make one from your story"
 src/photo.js       the frequency photo (G)
 src/ear.js         the composer's ear (R). With returns.js and companion.js, it listens

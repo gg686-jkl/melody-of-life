@@ -5,6 +5,7 @@ tempo: 132
 key: E major
 room: night 1.18
 look: night
+world: lights
 seed: 121906
 
 voice down:    piano   sample=upright pan=0.08  bright=0.43 vol=1.00 loose=0.60 space=0.52 color=#ffd79a

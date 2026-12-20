@@ -5,6 +5,7 @@ tempo: 84
 key: C major
 room: night 1.05
 look: #0a0f1c/#334469
+world: water
 seed: 121917
 
 voice hand:    piano   sample=upright  pan=-0.10 bright=0.36 vol=0.92 loose=0.58 space=0.48 color=#ffd89b

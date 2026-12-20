@@ -34,7 +34,7 @@ for (const [i, name] of Object.keys(program).entries()) {
   assert.equal(digest(text), program[name]);
   const { meta, margins, warnings, scenes } = L.compile(text);
   assert.equal(piece.title, meta.title);
-  assert.equal(meta.world, L.compile(source).meta.world, 'The public form must keep the world its composer chose: ' + name);
+  assert.equal(meta.world, L.compile(source).meta.world, 'The public form must keep the world its score asks for: ' + name);
   for (const page of [readme, read('zh-CN/README.md')]) {
     const num = String(i + 1).padStart(2, '0');
     assert(page.includes('href="https://gg686-jkl.github.io/melody-of-life/#' + piece.id + '"><img src="'), 'Missing track card for ' + piece.id);

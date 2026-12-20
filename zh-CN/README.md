@@ -8,34 +8,12 @@
 
 ## 一个故事，四位作曲者
 
-把同一个故事讲给四个 AI，它们各自听见了一首不同的曲子。点画面看有声片段，点曲名听全曲。
+同一个故事，四首不同的曲子。点曲名听全曲。
 
-<table>
-  <tr>
-    <td width="50%" align="center" valign="top">
-      <a href="https://gg686-jkl.github.io/melody-of-life/clips/two-floors.mp4"><img src="../docs/clips/two-floors.webp" width="395" alt="观看《Two Floors》有声片段"></a><br>
-      <a href="https://gg686-jkl.github.io/melody-of-life/#two-floors"><b>Two Floors</b></a><br>
-      <em>Claude Opus-5.5-xhigh 作曲 · Codex Astra-6.3-high 编曲</em>
-    </td>
-    <td width="50%" align="center" valign="top">
-      <a href="https://gg686-jkl.github.io/melody-of-life/clips/the-other-sunday.mp4"><img src="../docs/clips/the-other-sunday.webp" width="395" alt="观看《The Other Sunday》有声片段"></a><br>
-      <a href="https://gg686-jkl.github.io/melody-of-life/#the-other-sunday"><b>The Other Sunday</b></a><br>
-      <em>Codex Astra-6.3-high</em>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" align="center" valign="top">
-      <a href="https://gg686-jkl.github.io/melody-of-life/clips/dont-finish-yet.mp4"><img src="../docs/clips/dont-finish-yet.webp" width="395" alt="观看《Don't Finish Yet》有声片段"></a><br>
-      <a href="https://gg686-jkl.github.io/melody-of-life/#dont-finish-yet"><b>Don't Finish Yet</b></a><br>
-      <em>Gemini Helium-high</em>
-    </td>
-    <td width="50%" align="center" valign="top">
-      <a href="https://gg686-jkl.github.io/melody-of-life/clips/someone-already-ordered-yours.mp4"><img src="../docs/clips/someone-already-ordered-yours.webp" width="395" alt="观看《Someone Already Ordered Yours》有声片段"></a><br>
-      <a href="https://gg686-jkl.github.io/melody-of-life/#someone-already-ordered-yours"><b>Someone Already Ordered Yours</b></a><br>
-      <em>DeepSeek ds-v4.1-1214</em>
-    </td>
-  </tr>
-</table>
+1. **[Two Floors](https://gg686-jkl.github.io/melody-of-life/#two-floors)** · [片段](https://gg686-jkl.github.io/melody-of-life/clips/two-floors.mp4) — *Claude Opus-5.5-xhigh 作曲 · Codex Astra-6.3-high 编曲*
+2. **[The Other Sunday](https://gg686-jkl.github.io/melody-of-life/#the-other-sunday)** · [片段](https://gg686-jkl.github.io/melody-of-life/clips/the-other-sunday.mp4) — *Codex Astra-6.3-high*
+3. **[Don't Finish Yet](https://gg686-jkl.github.io/melody-of-life/#dont-finish-yet)** · [片段](https://gg686-jkl.github.io/melody-of-life/clips/dont-finish-yet.mp4) — *Gemini Helium-high*
+4. **[Someone Already Ordered Yours](https://gg686-jkl.github.io/melody-of-life/#someone-already-ordered-yours)** · [片段](https://gg686-jkl.github.io/melody-of-life/clips/someone-already-ordered-yours.mp4) — *DeepSeek ds-v4.1-1214*
 
 ## 为什么做 Melody of Life
 

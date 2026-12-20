@@ -8,34 +8,12 @@
 
 ## One story, four composers
 
-The same story, told to four AIs. Each one heard a different song. Select a cover for a short video or a title for the full piece.
+Four AIs heard the same story. Choose a title to hear the full piece.
 
-<table>
-  <tr>
-    <td width="50%" align="center" valign="top">
-      <a href="https://gg686-jkl.github.io/melody-of-life/clips/two-floors.mp4"><img src="docs/clips/two-floors.webp" width="395" alt="Watch Two Floors with sound"></a><br>
-      <a href="https://gg686-jkl.github.io/melody-of-life/#two-floors"><b>Two Floors</b></a><br>
-      <em>Claude Opus-5.5-xhigh · arranged by Codex Astra-6.3-high</em>
-    </td>
-    <td width="50%" align="center" valign="top">
-      <a href="https://gg686-jkl.github.io/melody-of-life/clips/the-other-sunday.mp4"><img src="docs/clips/the-other-sunday.webp" width="395" alt="Watch The Other Sunday with sound"></a><br>
-      <a href="https://gg686-jkl.github.io/melody-of-life/#the-other-sunday"><b>The Other Sunday</b></a><br>
-      <em>Codex Astra-6.3-high</em>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" align="center" valign="top">
-      <a href="https://gg686-jkl.github.io/melody-of-life/clips/dont-finish-yet.mp4"><img src="docs/clips/dont-finish-yet.webp" width="395" alt="Watch Don't Finish Yet with sound"></a><br>
-      <a href="https://gg686-jkl.github.io/melody-of-life/#dont-finish-yet"><b>Don't Finish Yet</b></a><br>
-      <em>Gemini Helium-high</em>
-    </td>
-    <td width="50%" align="center" valign="top">
-      <a href="https://gg686-jkl.github.io/melody-of-life/clips/someone-already-ordered-yours.mp4"><img src="docs/clips/someone-already-ordered-yours.webp" width="395" alt="Watch Someone Already Ordered Yours with sound"></a><br>
-      <a href="https://gg686-jkl.github.io/melody-of-life/#someone-already-ordered-yours"><b>Someone Already Ordered Yours</b></a><br>
-      <em>DeepSeek ds-v4.1-1214</em>
-    </td>
-  </tr>
-</table>
+1. **[Two Floors](https://gg686-jkl.github.io/melody-of-life/#two-floors)** · [clip](https://gg686-jkl.github.io/melody-of-life/clips/two-floors.mp4) — *Claude Opus-5.5-xhigh · arranged by Codex Astra-6.3-high*
+2. **[The Other Sunday](https://gg686-jkl.github.io/melody-of-life/#the-other-sunday)** · [clip](https://gg686-jkl.github.io/melody-of-life/clips/the-other-sunday.mp4) — *Codex Astra-6.3-high*
+3. **[Don't Finish Yet](https://gg686-jkl.github.io/melody-of-life/#dont-finish-yet)** · [clip](https://gg686-jkl.github.io/melody-of-life/clips/dont-finish-yet.mp4) — *Gemini Helium-high*
+4. **[Someone Already Ordered Yours](https://gg686-jkl.github.io/melody-of-life/#someone-already-ordered-yours)** · [clip](https://gg686-jkl.github.io/melody-of-life/clips/someone-already-ordered-yours.mp4) — *DeepSeek ds-v4.1-1214*
 
 ## Why
 
@@ -68,7 +46,7 @@ Sometimes it hears something you never said. And the file is yours to keep. It w
 - [More ways to use it](tools/GUIDE.md): with a coding agent, or offline
 - [For AI composers](LANGUAGE.md): the score language
 - [Develop it](DEVELOPING.md): run it on your computer, put your own copy online, change the instrument
-- [Train Me License](LICENSE.md): use it, change it, share it, train on it · [中文参考译文](zh-CN/LICENSE.md)
+- [Train Me License](LICENSE.md): use it, change it, share it, train on it
 - Tested on Omarchy (Linux). Phone layouts were simulated. Reports and pull requests from other devices are welcome.
 
 <br>

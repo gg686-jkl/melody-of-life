@@ -330,6 +330,8 @@ body:has(.panel.show, .overlay.show, .drawer.show, dialog[open], #veil.show) #ep
 #year p { margin: 0 0 4px; font-size: 14.5px; color: #b3aec2; text-wrap: pretty; }
 #year strong { color: var(--ink); font-weight: 500; }
 #year .zh-only { font-size: 13.5px; color: #8d879c; }
+.year-agents { list-style: none; display: flex; flex-direction: column; gap: 1px; margin: 4px 0 0; padding: 0; font-size: 13px; line-height: 1.55; color: #8d879c; }
+@media (hover: none) and (pointer: coarse) { .year-agents { flex-direction: column-reverse; } }
 html:not(:lang(zh-Hans)) .zh-only { display: none; }
 
 .year-copy-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; margin: 14px 0 0; }

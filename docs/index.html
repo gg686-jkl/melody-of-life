@@ -385,6 +385,8 @@ body:has(.panel.show, .overlay.show, .drawer.show, dialog[open], #veil.show) #ep
 #year p { margin: 0 0 4px; font-size: 14.5px; color: #b3aec2; text-wrap: pretty; }
 #year strong { color: var(--ink); font-weight: 500; }
 #year .zh-only { font-size: 13.5px; color: #8d879c; }
+.year-agents { list-style: none; display: flex; flex-direction: column; gap: 1px; margin: 4px 0 0; padding: 0; font-size: 13px; line-height: 1.55; color: #8d879c; }
+@media (hover: none) and (pointer: coarse) { .year-agents { flex-direction: column-reverse; } }
 html:not(:lang(zh-Hans)) .zh-only { display: none; }
 
 .year-copy-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; margin: 14px 0 0; }
@@ -497,8 +499,12 @@ input[type=checkbox]:focus-visible { outline: 1px solid #ffd3a199; outline-offse
   <ol class="year-steps">
     <li>
       <h4 data-i18n>Copy the prompt</h4>
-      <p class="for-year" data-i18n>Send it to an AI that knows you, in agent mode, like ChatGPT Work, Claude Cowork or Gemini agent. With a computer of its own, it can hear its drafts and fix them.</p>
-      <p class="for-story" data-i18n>Send it to an AI agent, like Codex, Claude Cowork or Gemini agent, then tell it your story. With a computer of its own, it can hear its drafts and fix them.</p>
+      <p class="for-year" data-i18n>Send it to an AI agent that knows you. With a computer of its own, it can hear its drafts and fix them.</p>
+      <p class="for-story" data-i18n>Send it to an AI agent, then tell it your story. With a computer of its own, it can hear its drafts and fix them.</p>
+      <ul class="year-agents">
+        <li data-i18n>On a computer: Claude Code, Codex or OpenCode</li>
+        <li class="phone" data-i18n>On a phone: ChatGPT Work, Claude Cowork or Gemini agent</li>
+      </ul>
       <p class="zh-only" data-i18n>The prompt is in English. Tell your story in any language.</p>
       <div class="year-copy-row">
         <button class="year-action" id="year-copy" data-i18n>Copy prompt</button>
@@ -2291,8 +2297,10 @@ const ZH = {
   'What did your 2026 sound like?': '你的 2026，听起来是什么样？',
   'Copy the prompt': '复制提示词',
   'The prompt is in English. Tell your story in any language.': '提示词是英文的，故事用中文讲就好。',
-  'Send it to an AI that knows you, in agent mode, like ChatGPT Work, Claude Cowork or Gemini agent. With a computer of its own, it can hear its drafts and fix them.': '发给一个了解你的 AI，用它的智能体模式，比如 ChatGPT Work、Claude Cowork 或 Gemini agent。有了自己的电脑，它能听见自己的草稿，再改好。',
-  'Send it to an AI agent, like Codex, Claude Cowork or Gemini agent, then tell it your story. With a computer of its own, it can hear its drafts and fix them.': '发给一个 AI 智能体，比如 Codex、Claude Cowork 或 Gemini agent，再把你的故事讲给它听。有了自己的电脑，它能听见自己的草稿，再改好。',
+  'Send it to an AI agent that knows you. With a computer of its own, it can hear its drafts and fix them.': '发给一个了解你的 AI 智能体。有了自己的电脑，它能听见自己的草稿，再改好。',
+  'On a computer: Claude Code, Codex or OpenCode': '在电脑上：Claude Code、Codex 或 OpenCode',
+  'On a phone: ChatGPT Work, Claude Cowork or Gemini agent': '在手机上：ChatGPT Work、Claude Cowork 或 Gemini agent',
+  'Send it to an AI agent, then tell it your story. With a computer of its own, it can hear its drafts and fix them.': '发给一个 AI 智能体，再把你的故事讲给它听。有了自己的电脑，它能听见自己的草稿，再改好。',
   'Notes in': '笔记用',
   'Paste the whole score here. It starts with melody: 1': '把整份乐谱粘贴到这里，它以 melody: 1 开头',
   'Copy prompt': '复制提示词',

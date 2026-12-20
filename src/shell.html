@@ -41,10 +41,11 @@
 
 <dialog id="year" class="sheet" aria-labelledby="year-title">
   <div class="year-top">
+    <span class="year-eyebrow">Melody of Life</span>
     <button class="lang-switch" type="button">中文</button>
     <form method="dialog"><button class="close" aria-label="Close" data-i18n-attr="aria-label">×</button></form>
   </div>
-  <h2 id="year-title">What did your 2026 sound like?</h2>
+  <h2 id="year-title" tabindex="-1" autofocus>What did your 2026 sound like?</h2>
   <div class="year-modes" role="group" aria-label="What to write from" data-i18n-attr="aria-label">
     <button type="button" class="year-mode" data-mode="year" aria-pressed="true" data-i18n>Your 2026</button>
     <button type="button" class="year-mode" data-mode="story" aria-pressed="false" data-i18n>Your story</button>
@@ -55,29 +56,31 @@
       <p class="for-year" data-i18n>Paste it into an AI that remembers you, like ChatGPT, Claude or Gemini with memory on. It writes the melody of your year from what it knows.</p>
       <p class="for-story" data-i18n>Paste it into ChatGPT, Claude, Gemini or any AI you trust. Then tell it your story.</p>
       <p class="zh-only" data-i18n>The prompt is in English. Tell your story in any language.</p>
-      <label class="year-lang"><span data-i18n>The composer’s notes in</span>
-        <select id="year-notes-lang">
-          <option value="English">English</option>
-          <option value="Chinese">中文</option>
-          <option value="Spanish">Español</option>
-          <option value="French">Français</option>
-          <option value="German">Deutsch</option>
-          <option value="Portuguese">Português</option>
-          <option value="Italian">Italiano</option>
-          <option value="Japanese">日本語</option>
-          <option value="Korean">한국어</option>
-          <option value="Russian">Русский</option>
-          <option value="Arabic">العربية</option>
-          <option value="Hindi">हिन्दी</option>
-          <option value="Indonesian">Bahasa Indonesia</option>
-          <option value="Turkish">Türkçe</option>
-          <option value="Vietnamese">Tiếng Việt</option>
-          <option value="Dutch">Nederlands</option>
-          <option value="Polish">Polski</option>
-          <option value="Ukrainian">Українська</option>
-        </select>
-      </label>
-      <button class="year-action" id="year-copy" data-i18n>Copy prompt</button>
+      <div class="year-copy-row">
+        <button class="year-action" id="year-copy" data-i18n>Copy prompt</button>
+        <label class="year-lang"><span data-i18n>The composer’s notes in</span>
+          <select id="year-notes-lang">
+            <option value="English">English</option>
+            <option value="Chinese">中文</option>
+            <option value="Spanish">Español</option>
+            <option value="French">Français</option>
+            <option value="German">Deutsch</option>
+            <option value="Portuguese">Português</option>
+            <option value="Italian">Italiano</option>
+            <option value="Japanese">日本語</option>
+            <option value="Korean">한국어</option>
+            <option value="Russian">Русский</option>
+            <option value="Arabic">العربية</option>
+            <option value="Hindi">हिन्दी</option>
+            <option value="Indonesian">Bahasa Indonesia</option>
+            <option value="Turkish">Türkçe</option>
+            <option value="Vietnamese">Tiếng Việt</option>
+            <option value="Dutch">Nederlands</option>
+            <option value="Polish">Polski</option>
+            <option value="Ukrainian">Українська</option>
+          </select>
+        </label>
+      </div>
       <label class="year-check"><input type="checkbox" id="year-format"> <span data-i18n>Include the whole guide, for an AI that can’t open links</span></label>
       <p id="year-status" role="status"></p>
       <textarea id="year-manual" hidden readonly rows="3" aria-label="Copy prompt manually"></textarea>
@@ -92,8 +95,8 @@
       <div class="year-actions"><button class="year-action" id="year-play" data-i18n>Load score</button><button class="year-action" id="year-file" data-i18n>Open .mld file</button></div>
     </li>
   </ol>
-  <button id="year-try" data-i18n>No AI? Edit a short example</button>
   <p id="year-error" role="alert"></p>
+  <div class="year-foot"><button id="year-try" data-i18n>No AI? Edit a short example</button></div>
 </dialog>
 <div id="margin"></div>
 <div id="toast" role="status" aria-live="polite"></div>

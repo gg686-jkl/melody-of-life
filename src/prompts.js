@@ -18,7 +18,7 @@ function create({ manual, recap = false, notesIn = '', story = '' } = {}) {
       '\nIf inaccessible or incomplete, try both URLs via permitted curl or browser. Only if all fail, request “Include the whole guide” and wait.';
   const material = recap ? '' : '\n\nMy story:\n\n' + (String(story).trim() || '(your story)');
   const task = recap
-    ? 'Write down my 2026 from memory in detail. Ask for corrections.'
+    ? 'Write what stayed from my 2026, not a timeline. Ask about feeling, not dates.'
     : 'Read my story. Ask only if something essential is missing.';
   const gate = recap
     ? 'First reply: story and questions only. Stop and wait for my reply. No score this turn.'

@@ -44,7 +44,7 @@ for (const recap of [false, true]) for (const inline of [false, true]) {
   assert(text.includes('Make it real. And leave some room for accidents.\n\nSurprise me.'));
   assert(text.includes('any way you like'), 'The composer chooses freely');
   if (recap) {
-    assert(text.includes('Write down my 2026 from memory in detail. Ask for corrections. Only after my reply,'));
+    assert(text.includes('Write what stayed from my 2026, not a timeline. Ask about feeling, not dates. Only after my reply,'));
     assert(text.endsWith('Stop and wait for my reply. No score this turn.'));
   } else {
     assert(text.endsWith('If you ask, stop and wait for my reply. Otherwise proceed.'));
@@ -78,6 +78,7 @@ assert(!published.includes('write it in one go'));
 assert(/In `notes:`, tell the listener[^.]*: what you heard, what you tried and what surprised you/.test(published), 'The guide asks for notes');
 assert(!published.includes('Melody-of-Life-Composer'), 'Guide does not override sandbox User-Agent');
 assert(!manual.includes('Melody-of-Life-Composer'), 'Local manual does not override sandbox User-Agent');
+assert(published.includes('never ask to verify dates, exact order, or trivia'), 'Guide steers year recap away from dates and trivia');
 assert(published.includes('arbitrary integer unrelated to personal dates'), 'Guide reminds not to put dates in seed:');
 assert(published.includes('Pick an arbitrary integer for `seed:`, not a date or year.'), 'Privacy note warns about seed:');
 assert(published.includes('--quick'), 'Guide documents fast-draft mode');

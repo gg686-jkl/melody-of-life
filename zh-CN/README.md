@@ -8,12 +8,16 @@
 
 ## 一个故事，四位作曲者
 
-同一个故事，四首不同的曲子。点曲名听全曲。
+同一个故事，四首不同的曲子。点卡片听全曲。
 
-1. **[Two Floors](https://gg686-jkl.github.io/melody-of-life/#two-floors)** · [片段](https://gg686-jkl.github.io/melody-of-life/clips/two-floors.mp4) — *Claude Opus-5.5-xhigh 作曲 · Codex Astra-6.3-high 编曲*
-2. **[The Other Sunday](https://gg686-jkl.github.io/melody-of-life/#the-other-sunday)** · [片段](https://gg686-jkl.github.io/melody-of-life/clips/the-other-sunday.mp4) — *Codex Astra-6.3-high*
-3. **[Don't Finish Yet](https://gg686-jkl.github.io/melody-of-life/#dont-finish-yet)** · [片段](https://gg686-jkl.github.io/melody-of-life/clips/dont-finish-yet.mp4) — *Gemini Helium-high*
-4. **[Someone Already Ordered Yours](https://gg686-jkl.github.io/melody-of-life/#someone-already-ordered-yours)** · [片段](https://gg686-jkl.github.io/melody-of-life/clips/someone-already-ordered-yours.mp4) — *DeepSeek ds-v4.1-1214*
+<p align="center">
+  <a href="https://gg686-jkl.github.io/melody-of-life/#two-floors"><img src="../docs/clips/track-two-floors.svg" width="372" height="114" alt="01. Two Floors (4:17) — Claude Opus-5.5-xhigh · arranged by Codex Astra-6.3-high"></a>&nbsp;&nbsp;<a href="https://gg686-jkl.github.io/melody-of-life/#the-other-sunday"><img src="../docs/clips/track-the-other-sunday.svg" width="372" height="114" alt="02. The Other Sunday (3:31) — Codex Astra-6.3-high"></a><br>
+  <a href="https://gg686-jkl.github.io/melody-of-life/#dont-finish-yet"><img src="../docs/clips/track-dont-finish-yet.svg" width="372" height="114" alt="03. Don't Finish Yet (3:07) — Gemini Helium-high"></a>&nbsp;&nbsp;<a href="https://gg686-jkl.github.io/melody-of-life/#someone-already-ordered-yours"><img src="../docs/clips/track-someone-already-ordered-yours.svg" width="372" height="114" alt="04. Someone Already Ordered Yours (3:06) — DeepSeek ds-v4.1-1214"></a>
+</p>
+
+<p align="center">
+  <sub>有声片段：<a href="https://gg686-jkl.github.io/melody-of-life/clips/two-floors.mp4">Two Floors</a> · <a href="https://gg686-jkl.github.io/melody-of-life/clips/the-other-sunday.mp4">The Other Sunday</a> · <a href="https://gg686-jkl.github.io/melody-of-life/clips/dont-finish-yet.mp4">Don't Finish Yet</a> · <a href="https://gg686-jkl.github.io/melody-of-life/clips/someone-already-ordered-yours.mp4">Someone Already Ordered Yours</a></sub>
+</p>
 
 ## 为什么做 Melody of Life
 
@@ -27,7 +31,7 @@
 
 ## 试试看
 
-**[听听你的 2026](https://gg686-jkl.github.io/melody-of-life/#2026)**，让了解你的 AI 先写下它记得的这一年。等你补充或纠正后，它再作曲。也可以直接**[写下你的故事](https://gg686-jkl.github.io/melody-of-life/#compose)**，从生活里的任何一刻开始。
+**[听听你的 2026](https://gg686-jkl.github.io/melody-of-life/#2026)**，让了解你的 AI 先写下这一年留下的感觉与转折，而不是年表。等你回复后，它再作曲。也可以直接**[写下你的故事](https://gg686-jkl.github.io/melody-of-life/#compose)**，从生活里的任何一刻开始。
 
 1. 在网页上复制提示词，发给你信任的 AI 智能体。
 2. 把它写好的乐谱粘贴回来，点「载入乐谱」，再点「聆听」。

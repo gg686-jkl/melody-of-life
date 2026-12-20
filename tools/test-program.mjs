@@ -17,8 +17,8 @@ for (const [page, target] of [[readme, 'zh-CN/README.md'], [read('zh-CN/README.m
   assert.deepEqual(links.map(m => m[1]), ['https://gg686-jkl.github.io/melody-of-life/#2026', 'https://gg686-jkl.github.io/melody-of-life/', target]);
   assert(links.reduce((width, m) => width + Number(m[3]), 16) <= 324);
   for (const [, , icon] of links) assert(read(icon.replace(/^\.\.\//, '')).startsWith('<svg'));
-  assert(!/\.webp|<table/i.test(page), 'Keep the track list compact');
-  assert.equal(page.split('\n').filter(line => line.includes('.mp4)')).length, 4);
+  assert(!/\.webp|<table/i.test(page), 'Keep the track list compact without tables or heavy WebP covers');
+  assert.equal((page.match(/clips\/[a-z-]+\.mp4/g) || []).length, 4);
 }
 assert(!readme.includes('](zh-CN/LICENSE.md)'));
 const program = JSON.parse(read('tools/program.json'));
@@ -35,10 +35,14 @@ for (const [i, name] of Object.keys(program).entries()) {
   const { meta, margins, warnings, scenes } = L.compile(text);
   assert.equal(piece.title, meta.title);
   for (const page of [readme, read('zh-CN/README.md')]) {
-    const track = page.split('\n').find(line => line.startsWith((i + 1) + '. **[' + piece.title + '](https://gg686-jkl.github.io/melody-of-life/#' + piece.id + ')**'));
-    assert(track && track.includes('](https://gg686-jkl.github.io/melody-of-life/clips/' + piece.id + '.mp4)'), 'Missing track or clip for ' + piece.id);
-    for (const name of meta.by.split(' · arranged by ')) assert(track.includes(name), 'Missing credit for ' + name);
+    const num = String(i + 1).padStart(2, '0');
+    assert(page.includes('href="https://gg686-jkl.github.io/melody-of-life/#' + piece.id + '"><img src="'), 'Missing track card for ' + piece.id);
+    assert(page.includes('track-' + piece.id + '.svg'), 'Missing SVG card for ' + piece.id);
+    assert(page.includes('/clips/' + piece.id + '.mp4'), 'Missing clip link for ' + piece.id);
+    assert(page.includes(num + '. ' + piece.title), 'Missing numbered title for ' + piece.id);
+    for (const name of meta.by.split(' · arranged by ')) assert(page.includes(name), 'Missing credit for ' + name);
   }
+  assert(read('docs/clips/track-' + piece.id + '.svg').startsWith('<svg'));
   for (const ext of ['mp4', 'webp']) assert(existsSync(new URL('../docs/clips/' + piece.id + '.' + ext, import.meta.url)));
   assert.equal(piece.line, meta.by);
   assert(!meta.story && !meta.subtitle && !meta.wish && !meta.notes && !meta.date);

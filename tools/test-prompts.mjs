@@ -31,20 +31,20 @@ for (const recap of [false, true]) for (const inline of [false, true]) {
   assert.equal(text.includes(guide), !inline);
   assert.equal(text.includes(manual.trim()), inline);
   assert.match(text, /^Be my composer\./);
-  assert(text.endsWith('\n\nSurprise me.'));
+  assert(text.endsWith('\n\nMake it real. And leave some room for accidents.\n\nSurprise me.'), 'The prompt ends with the line, then Surprise me');
   assert(text.includes('any way you like'), 'The composer chooses freely');
   if (recap) {
     assert(text.includes('First write down the story of my 2026') && text.includes('in as much detail as you can'), 'The year is written down first');
     assert(text.indexOf('First write') < text.indexOf('Then compose'), 'Story before music');
   } else {
     assert(text.startsWith('Be my composer. Below is a story from my life, written down.'), 'The listener’s story comes written down');
-    assert(text.endsWith('\n\nMy story:\n\n(your story)\n\nSurprise me.'), 'An empty story shows where it goes');
+    assert(text.includes('\n\nMy story:\n\n(your story)\n\nMake it real.'), 'An empty story shows where it goes');
   }
   if (!inline) assert(text.split(/\s+/).length <= 70, 'The prompt stays short: ' + text.split(/\s+/).length + ' words');
 }
 // The written story travels with the prompt, whole.
 const written = 'The kettle was on.\n\nNobody said a word, and then: “Stay.”';
-assert(prompts.create({ story: '  ' + written + '\n' }).endsWith('\n\nMy story:\n\n' + written + '\n\nSurprise me.'));
+assert(prompts.create({ story: '  ' + written + '\n' }).includes('\n\nMy story:\n\n' + written + '\n\nMake it real.'));
 assert(!prompts.create({ recap: true, story: written }).includes(written), 'The year prompt is built from memory');
 // What the prompt leaves out, the guide says.
 assert(published.includes('**The story comes first, written down.**'), 'The guide asks for the story first');

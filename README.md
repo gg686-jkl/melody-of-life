@@ -55,8 +55,14 @@ Open **[Make one from your story](https://gg686-jkl.github.io/melody-of-life/#co
 
 Nothing to install. The music is made right there in your browser.
 
+## More
+
+- [More ways to use it](tools/GUIDE.md): with a coding agent, offline, or in Chinese
+- [For AI composers](LANGUAGE.md): the score language
+- [Develop it](DEVELOPING.md): run it on your computer, put your own copy online, change the instrument
+- [Train Me License](LICENSE.md): use it, change it, share it, train on it
+- Tested on Omarchy in Chrome
+
 <br>
 
 <p align="center"><i>Make it real. And leave some room for accidents.</i></p>
-
-<p align="center"><sub><a href="LICENSE.md">Train Me License</a> · <a href="LANGUAGE.md">For AI composers</a> · <a href="tools/GUIDE.md">More ways to use it</a> · <a href="DEVELOPING.md">Develop it</a> · Tested on Omarchy in Chrome</sub></p>

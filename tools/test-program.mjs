@@ -37,7 +37,7 @@ console.log('Verified the embedded program and privacy checks for ' + data.piece
 
 assert.equal(data.pieces.length, 4);
 // The README stays short: one way in, the website. Everything else lives in other files.
-assert(readme.includes('/#compose') && readme.includes('href="tools/GUIDE.md"') && readme.includes('href="DEVELOPING.md"'));
+assert(readme.includes('/#compose') && readme.includes('](tools/GUIDE.md)') && readme.includes('](DEVELOPING.md)'));
 assert(read('tools/GUIDE.md').includes('(../story/README.md)'));
 if (process.argv.includes('--pages')) {
   assert(read('story/README.md').includes('story/mine.md'));
@@ -47,7 +47,7 @@ assert(!('readme' in data));
 const license = read(existsSync(new URL('../LICENSE.md', import.meta.url)) ? 'LICENSE.md' : 'tools/release/LICENSE.md');
 assert(license.startsWith('# Train Me License') && /^Training\. /m.test(license));
 assert(html.includes(license));
-assert(readme.includes('<a href="LICENSE.md">Train Me License</a>'));
+assert(readme.includes('[Train Me License](LICENSE.md)'));
 assert(!html.includes('id="year-open">What did your 2026'));
 assert(html.includes("location.hash === '#compose'"));
 assert.equal(data.language, read('LANGUAGE.md'));

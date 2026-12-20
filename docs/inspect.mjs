@@ -1221,6 +1221,7 @@ function buildSounds(events, voice, fam, inst, env, peds) {
       if (!group) {
         group = { v: voice.index, inst: eInst, fam: eFam, t: e.t, shift, d: 0, pts: [[0, m, 0]], amp: [], vel: e.vel,
           acc: !!e.art.accent, short: !!e.art.short, words: e.shape ? e.shape.words : {}, vibShape: e.shape && e.shape.vib, line: e.line };
+        if (e.via) group.via = e.via;
       } else {
         const prev = events[i - 1];
         const g = prev.art.glide ? Math.min(prev.glideTime != null ? prev.glideTime : 0.16, prev.d * 0.45, e.d * 0.6) : 0.035;
@@ -1259,8 +1260,10 @@ function buildSounds(events, voice, fam, inst, env, peds) {
       const levels = shapeLevels(e.shape, e.vel);
       const amp = levels ? levels.map((lv, j) => [levels.length === 1 ? 0 : (e.d * j) / (levels.length - 1), lv])
         : [[0, e.vel], [Math.max(0.01, d), e.vel2 != null ? e.vel2 : e.vel]];
-      sounds.push({ v: voice.index, inst: eInst, fam: eFam, t, d, pts: [[0, m, 0]], amp, vel: e.vel * (k ? 0.92 : 1),
-        acc: !!e.art.accent, short: !!e.art.short, ped: e.ped != null, words: e.shape ? e.shape.words : {}, line: e.line });
+      const snd = { v: voice.index, inst: eInst, fam: eFam, t, d, pts: [[0, m, 0]], amp, vel: e.vel * (k ? 0.92 : 1),
+        acc: !!e.art.accent, short: !!e.art.short, ped: e.ped != null, words: e.shape ? e.shape.words : {}, line: e.line };
+      if (e.via) snd.via = e.via;
+      sounds.push(snd);
     });
   }
   flush();
@@ -1356,6 +1359,7 @@ function compile(text, takeIn) {
   const marks = [];
   const scenes = [];
   const chance = [];
+  const rolls = [];   // { v, scene }: a voice whose notes in that scene depend on the seed
 
   if (!doc.scenes.length || !doc.scenes.some((s) => s.parts.length)) {
     warn(0, 'there is nothing to play yet: write a voice line, like "piano: C4 E4 G4:2"');
@@ -1459,7 +1463,8 @@ function compile(text, takeIn) {
           else if (!sc.partByVoice[pi.echo.source]) { warn(pi.p.line, `echo: "${pi.echo.source}" doesn't play in this scene`); pendingEcho.splice(k, 1); }
           continue;
         }
-        const res = makeEcho(src, pi.echo, voices[pi.voice.index], { seed: meta.seed, sceneIndex: si, start, vary: take.vary }, sceneEnd);
+        const res = makeEcho(src, pi.echo, voices[pi.voice.index], { seed: meta.seed, sceneIndex: si, start, vary: take.vary, line: pi.p.line }, sceneEnd);
+        if (pi.echo.keep < 1) res.rolled = true;
         if (pi.pre && pi.pre.length) {
           const pre = performPart(pi.pre, envFor(pi, sceneEnd));
           res.params = pre.params; res.looks = pre.looks;
@@ -1494,6 +1499,7 @@ function compile(text, takeIn) {
       for (const mg of res.margins) margins.push({ t: start + mg.t, text: mg.text, v: v.index });
       for (const mk of res.marks) if (mk < sceneEnd) marks.push(start + mk);
       for (const c of res.chance) chance.push(c);
+      if (res.chance.length || res.rolled) rolls.push({ v: v.index, scene: si });
     }
     marks.push(start);
     scenes.push({ name: sc.name, t: start, end: start + sceneEnd, tempo, key: key.name, index: si, lead: [...lead], stay: o.stay === true && length !== Infinity, open: length === Infinity });
@@ -1526,7 +1532,7 @@ function compile(text, takeIn) {
   const duration = meta.open ? Infinity : Math.max(prevEnd, Math.min(tail, prevEnd + 6));
 
   return {
-    language: LANGUAGE_VERSION, meta, voices, sounds, params, looks, margins, marks: markList, scenes, chance: chanceList,
+    language: LANGUAGE_VERSION, meta, voices, sounds, params, looks, margins, marks: markList, scenes, chance: chanceList, rolls,
     hasLead: sounds.some(s => s.lead), take, duration, range: [lo, hi], warnings, hash: fnv(String(text)).toString(36),
   };
 }
@@ -1572,7 +1578,8 @@ function makeEcho(src, spec, voice, env, sceneEnd) {
     if (spec.keep < 1 && randAt(env.start + t) >= spec.keep) continue;
     const vel = e.vel != null ? e.vel : DYN.mp;
     const ne = Object.assign({}, e, { t, midis: e.midis.map((m) => m + spec.transpose), inst: voice.written, ped: e.ped,
-      slur: e.slur != null ? (slurMap[e.slur] = slurMap[e.slur] || 1000 + e.slur) : null });
+      slur: e.slur != null ? (slurMap[e.slur] = slurMap[e.slur] || 1000 + e.slur) : null,
+      via: { echo: spec.source, transpose: spec.transpose, line: env.line } });
     ne.vel = clamp((e.vel != null ? e.vel : vel) * spec.soft, 0.02, 1);
     ne.vel2 = clamp((e.vel2 != null ? e.vel2 : vel) * spec.soft, 0.02, 1);
     events.push(ne);
@@ -1652,25 +1659,17 @@ export function inspect(L, roots, args = process.argv.slice(2)) {
     return;
   }
   const c = L.compile(fs.readFileSync(file, 'utf8'));
-  console.log(`${c.meta.title}: ${L.clock(c.duration, true)}  ${c.sounds.length} sounds  ${c.warnings.length} warnings  chance at ${c.chance.length} points`);
-  for (const w of c.warnings) console.log(`  ! line ${w.line}: ${w.msg}`);
-  for (const s of c.scenes) console.log(`  scene ${String(s.index + 1).padStart(2)} ${L.clock(s.t, true).padStart(8)} → ${L.clock(s.end, true).padStart(8)}  ${s.name}${c.hasLead ? '  ·  ' + (s.lead.join(' + ') || 'melody rests') : ''}`);
   const by = {};
   for (const s of c.sounds) (by[c.voices[s.v].name] = by[c.voices[s.v].name] || []).push(s);
+  const silenceHints = [], rangeHints = [];
   // Say when a whole scene goes quiet before it ends: sometimes meant, sometimes a part that ran out early.
   for (const sc of c.scenes) {
     const audible = c.sounds.filter((x) => !x.muted && x.t < sc.end - 0.01);
     const quiet = audible.length ? Math.max(...audible.map((x) => x.t + x.d)) : sc.t;
     if (sc.end - quiet >= 1.5 && quiet >= sc.t - 0.01) {
       const fromNow = L.clock(Math.max(quiet, sc.t), true);
-      console.log(`  ~ scene ${sc.index + 1} "${sc.name}": every voice stops at ${fromNow}, ${(sc.end - Math.max(quiet, sc.t)).toFixed(1)}s before the scene ends. Meant as a silence? Then keep it.`);
+      silenceHints.push(`  ~ scene ${sc.index + 1} "${sc.name}": every voice stops at ${fromNow}, ${(sc.end - Math.max(quiet, sc.t)).toFixed(1)}s before the scene ends. Meant as a silence? Then keep it.`);
     }
-  }
-  const AMBIENT = new Set(['room', 'tick']);
-  for (const v of c.voices) {
-    const list = by[v.name] || [];
-    const plays = v.sample ? `${v.inst} ${v.sample}` : AMBIENT.has(v.inst) ? `${v.inst} (ambient)` : `${v.inst} (synthesized)`;
-    console.log(`  ${v.name.padEnd(9)} ${plays.padEnd(22)} ${String(list.length).padStart(4)} sounds  first ${list[0] ? L.clock(list[0].t, true) : '-'}  last ends ${list.length ? L.clock(Math.max(...list.map((s) => s.t + s.d)), true) : '-'}`);
   }
   // A note far from every recording is that recording stretched; count them.
   const lowest = { upright: 21, solo: 55, violins: 55, violas: 48, cellos: 36, bass: 28, pizz: 28, ensemble: 28, flute: 60, harp: 28, glock: 60 };
@@ -1689,7 +1688,11 @@ export function inspect(L, roots, args = process.argv.slice(2)) {
       const parts = [];
       if (h.scene != null) parts.push(`scene ${h.scene}`);
       parts.push(`@ ${L.clock(h.t, true)} ${L.midiName(h.midi)}`);
-      if (h.line != null) parts.push(`(line ${h.line})`);
+      if (h.via) {
+        // An echo moved this note: name the written pitch and the echo that moved it.
+        const tr = h.via.transpose, by = tr > 0 ? `raised by echo +${tr}` : tr < 0 ? `lowered by echo ${tr}` : 'echoed';
+        parts.push(`(from ${h.via.echo} ${L.midiName(h.midi - tr)}${h.line != null ? ', line ' + h.line : ''}, ${by}${h.via.line != null ? ', line ' + h.via.line : ''})`);
+      } else if (h.line != null) parts.push(`(line ${h.line})`);
       return parts.join(' ');
     };
     const detail = (hits) => {
@@ -1703,21 +1706,55 @@ export function inspect(L, roots, args = process.argv.slice(2)) {
       if (pt[1] < lo) {
         const dist = Math.round(first - pt[1]);
         down = Math.max(down, dist);
-        below.push({ t, midi: pt[1], dist, scene: sceneAt(t), line: s.line });
+        below.push({ t, midi: pt[1], dist, scene: sceneAt(t), line: s.line, via: s.via });
       } else if (pt[1] > hi) {
         const dist = Math.round(pt[1] - last);
         up = Math.max(up, dist);
-        above.push({ t, midi: pt[1], dist, scene: sceneAt(t), line: s.line });
+        above.push({ t, midi: pt[1], dist, scene: sceneAt(t), line: s.line, via: s.via });
       }
     }
     const n = (k) => k + (k === 1 ? ' note' : ' notes');
     if (below.length) {
-      console.log(`  ~ ${v.name}: ${n(below.length)} below ${L.midiName(lo)}, up to ${down} semitones under the lowest recording (${L.midiName(first)}). Listen to them.`);
-      console.log(`      ${detail(below)}`);
+      rangeHints.push(`  ~ ${v.name}: ${n(below.length)} below ${L.midiName(lo)}, up to ${down} semitones under the lowest recording (${L.midiName(first)}). Listen to them.`);
+      rangeHints.push(`      ${detail(below)}`);
     }
     if (above.length) {
-      console.log(`  ~ ${v.name}: ${n(above.length)} above ${L.midiName(hi)}, up to ${up} semitones over the highest recording (${L.midiName(last)}). Listen to them.`);
-      console.log(`      ${detail(above)}`);
+      rangeHints.push(`  ~ ${v.name}: ${n(above.length)} above ${L.midiName(hi)}, up to ${up} semitones over the highest recording (${L.midiName(last)}). Listen to them.`);
+      rangeHints.push(`      ${detail(above)}`);
+    }
+  }
+
+  const count = (k, word) => `${k} ${word}${k === 1 ? '' : 's'}`;
+  const nRange = rangeHints.filter((l) => l.startsWith('  ~')).length;
+  console.log(`${c.meta.title}: ${L.clock(c.duration, true)}  ${c.sounds.length} sounds  ${count(c.warnings.length, 'warning')} · ${count(nRange, 'range hint')} · ${count(silenceHints.length, 'silence hint')}  chance at ${c.chance.length} points`);
+  for (const w of c.warnings) console.log(`  ! line ${w.line}: ${w.msg}`);
+  for (const s of c.scenes) console.log(`  scene ${String(s.index + 1).padStart(2)} ${L.clock(s.t, true).padStart(8)} → ${L.clock(s.end, true).padStart(8)}  ${s.name}${c.hasLead ? '  ·  ' + (s.lead.join(' + ') || 'melody rests') : ''}`);
+  for (const l of silenceHints) console.log(l);
+  const AMBIENT = new Set(['room', 'tick']);
+  for (const v of c.voices) {
+    const list = by[v.name] || [];
+    const plays = v.sample ? `${v.inst} ${v.sample}` : AMBIENT.has(v.inst) ? `${v.inst} (ambient)` : `${v.inst} (synthesized)`;
+    console.log(`  ${v.name.padEnd(9)} ${plays.padEnd(22)} ${String(list.length).padStart(4)} sounds  first ${list[0] ? L.clock(list[0].t, true) : '-'}  last ends ${list.length ? L.clock(Math.max(...list.map((s) => s.t + s.d)), true) : '-'}`);
+  }
+  for (const l of rangeHints) console.log(l);
+
+  // What chance actually chose: the notes this seed resolved, for every part that rolled (wander, vary, { | }, ?, echo keep).
+  if (c.rolls && c.rolls.length) {
+    console.log(`  chance, as seed ${c.meta.seed} rolled it (change seed: to hear another take):`);
+    const LIMIT = 24;
+    for (const r of c.rolls) {
+      const sc = c.scenes[r.scene], v = c.voices[r.v];
+      const mine = c.sounds.filter((x) => x.v === r.v && x.t >= sc.t - 1e-6 && x.t < sc.end - 1e-6);
+      const steps = [];
+      for (const x of mine) {
+        const names = x.pts.filter((p, j) => !j || p[1] !== x.pts[j - 1][1]).map((p) => L.midiName(p[1]));
+        const last = steps[steps.length - 1];
+        if (last && Math.abs(last.t - x.t) < 0.02 && names.length === 1) last.names.push(names[0]);   // a chord
+        else steps.push({ t: x.t, names: names.length > 1 ? [names.join('~')] : names, muted: x.muted });
+      }
+      const shown = steps.slice(0, LIMIT).map((st) => st.names.join('+') + (st.muted ? '(muted)' : '')).join(' ');
+      const more = steps.length > LIMIT ? ` … +${steps.length - LIMIT} more (inspect ${v.name} ${sc.t.toFixed(1)} ${sc.end.toFixed(1)} for times)` : '';
+      console.log(`    ${v.name} · scene ${sc.index + 1} "${sc.name}" ${L.clock(sc.t, true)}: ${shown || '(every note left out)'}${more}`);
     }
   }
   if (voice) {

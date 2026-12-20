@@ -287,6 +287,7 @@ check('an empty file is fine', (() => { try { L.compile(''); return true; } catc
     check('out-of-range hint reports scene, timestamp, pitch, and line',
       /~ low: 1 note below F2, up to 7 semitones under the lowest recording \(G2\)/.test(out) &&
       /at scene 2 @ 0:04\.00 C2 \(line 6\)/.test(out), out);
+    check('the summary line counts range and silence hints, not only warnings', /0 warnings · 1 range hint · 0 silence hints/.test(out), out.split('\n')[0]);
     check('room and tick are labeled (ambient), not (synthesized)',
       /room \(ambient\)/.test(out) && /tick \(ambient\)/.test(out) && !/room \(synthesized\)/.test(out) && !/tick \(synthesized\)/.test(out), out);
   } finally {
@@ -374,6 +375,63 @@ check('an empty file is fine', (() => { try { L.compile(''); return true; } catc
   } finally {
     globalThis.document = had.document;
     globalThis.MelodyLanguage = had.MelodyLanguage;
+  }
+}
+
+// Echoed notes name their echo in range hints, and inspect prints what chance actually chose.
+{
+  const { inspect } = await import('./inspect-core.mjs');
+  const os = await import('node:os');
+  const path = await import('node:path');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mol-inspect-'));
+  const scoreFile = path.join(tmp, 'chance.mld');
+  fs.writeFileSync(scoreFile, ['melody: 1', 'title: Probe', 'seed: 7', 'voice keys: piano sample=upright', 'voice shadow: violin sample=violins',
+    'scene "one" tempo=90', '  keys: C4:1 { E4 | G4 }:1 A4? B4:1 C5:1', '  shadow: echo keys late 1.5 +24',
+    'scene "two"', '  keys: D4:1 E4:1'].join('\n'));
+  const lines = [];
+  const oldLog = console.log;
+  console.log = (...a) => lines.push(a.join(' '));
+  try {
+    inspect(L, { violins: [55, 60, 67] }, [scoreFile]);
+  } finally {
+    console.log = oldLog;
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+  const out = lines.join('\n');
+  check('a range hint on an echoed note names the written note and the echo that moved it',
+    /C6 \(from keys C4, line 7, raised by echo \+24, line 8\)/.test(out), out);
+  const rolled = out.split('\n').filter((l) => /^ {4}keys · scene/.test(l));
+  check('inspect shows the notes chance chose, only for the scene that rolled', /chance, as seed 7 rolled it/.test(out)
+    && rolled.length === 1 && /scene 1 "one" 0:00\.00: C4 (E4|G4)( A4)? B4 C5$/.test(rolled[0]), out);
+  const c = L.compile('melody: 1\nseed: 7\nvoice keys: piano\nvoice shadow: violin\nscene "one" tempo=90\n  keys: C4:1 { E4 | G4 }:1\n  shadow: echo keys late 1.5 +12\n');
+  check('echoed sounds remember their echo; written ones carry nothing extra',
+    c.sounds.filter((x) => x.via).every((x) => x.via.echo === 'keys' && x.via.transpose === 12) && c.sounds.some((x) => x.via) && c.sounds.some((x) => !('via' in x)));
+}
+
+// feel says when a render ends in a long silence, and says nothing alarming when it doesn't.
+{
+  const os = await import('node:os');
+  const path = await import('node:path');
+  const { execFileSync } = await import('node:child_process');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mol-feel-'));
+  const wavOf = (soundSec, silentSec) => {
+    const sr = 22050, n = Math.round((soundSec + silentSec) * sr), b = Buffer.alloc(44 + n * 2);
+    b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22);
+    b.writeUInt32LE(sr, 24); b.writeUInt32LE(sr * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40);
+    for (let i = 0; i < Math.round(soundSec * sr); i++) b.writeInt16LE(Math.round(9000 * Math.sin(2 * Math.PI * (220 + 110 * Math.floor(i / sr)) * i / sr)), 44 + i * 2);
+    return b;
+  };
+  const feelOf = (soundSec, silentSec) => {
+    const file = path.join(tmp, `t${soundSec}-${silentSec}.wav`);
+    fs.writeFileSync(file, wavOf(soundSec, silentSec));
+    return execFileSync(process.execPath, [path.join(root, 'tools/feel.mjs'), file], { encoding: 'utf8' });
+  };
+  try {
+    const long = feelOf(6, 9), short = feelOf(6, 1.5);
+    check('feel flags a long silence at the very end', /Ends in silence:\*\* the last (8\.\d|9\.\d)s \(from 0:06/.test(long), long);
+    check('feel only notes a short ending tail', !/Ends in silence/.test(short) && /The ending: sound until 0:06/.test(short), short);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
   }
 }
 

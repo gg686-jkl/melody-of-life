@@ -1186,6 +1186,7 @@ function buildSounds(events, voice, fam, inst, env, peds) {
       if (!group) {
         group = { v: voice.index, inst: eInst, fam: eFam, t: e.t, shift, d: 0, pts: [[0, m, 0]], amp: [], vel: e.vel,
           acc: !!e.art.accent, short: !!e.art.short, words: e.shape ? e.shape.words : {}, vibShape: e.shape && e.shape.vib, line: e.line };
+        if (e.via) group.via = e.via;
       } else {
         const prev = events[i - 1];
         const g = prev.art.glide ? Math.min(prev.glideTime != null ? prev.glideTime : 0.16, prev.d * 0.45, e.d * 0.6) : 0.035;
@@ -1224,8 +1225,10 @@ function buildSounds(events, voice, fam, inst, env, peds) {
       const levels = shapeLevels(e.shape, e.vel);
       const amp = levels ? levels.map((lv, j) => [levels.length === 1 ? 0 : (e.d * j) / (levels.length - 1), lv])
         : [[0, e.vel], [Math.max(0.01, d), e.vel2 != null ? e.vel2 : e.vel]];
-      sounds.push({ v: voice.index, inst: eInst, fam: eFam, t, d, pts: [[0, m, 0]], amp, vel: e.vel * (k ? 0.92 : 1),
-        acc: !!e.art.accent, short: !!e.art.short, ped: e.ped != null, words: e.shape ? e.shape.words : {}, line: e.line });
+      const snd = { v: voice.index, inst: eInst, fam: eFam, t, d, pts: [[0, m, 0]], amp, vel: e.vel * (k ? 0.92 : 1),
+        acc: !!e.art.accent, short: !!e.art.short, ped: e.ped != null, words: e.shape ? e.shape.words : {}, line: e.line };
+      if (e.via) snd.via = e.via;
+      sounds.push(snd);
     });
   }
   flush();
@@ -1321,6 +1324,7 @@ function compile(text, takeIn) {
   const marks = [];
   const scenes = [];
   const chance = [];
+  const rolls = [];   // { v, scene }: a voice whose notes in that scene depend on the seed
 
   if (!doc.scenes.length || !doc.scenes.some((s) => s.parts.length)) {
     warn(0, 'there is nothing to play yet: write a voice line, like "piano: C4 E4 G4:2"');
@@ -1424,7 +1428,8 @@ function compile(text, takeIn) {
           else if (!sc.partByVoice[pi.echo.source]) { warn(pi.p.line, `echo: "${pi.echo.source}" doesn't play in this scene`); pendingEcho.splice(k, 1); }
           continue;
         }
-        const res = makeEcho(src, pi.echo, voices[pi.voice.index], { seed: meta.seed, sceneIndex: si, start, vary: take.vary }, sceneEnd);
+        const res = makeEcho(src, pi.echo, voices[pi.voice.index], { seed: meta.seed, sceneIndex: si, start, vary: take.vary, line: pi.p.line }, sceneEnd);
+        if (pi.echo.keep < 1) res.rolled = true;
         if (pi.pre && pi.pre.length) {
           const pre = performPart(pi.pre, envFor(pi, sceneEnd));
           res.params = pre.params; res.looks = pre.looks;
@@ -1459,6 +1464,7 @@ function compile(text, takeIn) {
       for (const mg of res.margins) margins.push({ t: start + mg.t, text: mg.text, v: v.index });
       for (const mk of res.marks) if (mk < sceneEnd) marks.push(start + mk);
       for (const c of res.chance) chance.push(c);
+      if (res.chance.length || res.rolled) rolls.push({ v: v.index, scene: si });
     }
     marks.push(start);
     scenes.push({ name: sc.name, t: start, end: start + sceneEnd, tempo, key: key.name, index: si, lead: [...lead], stay: o.stay === true && length !== Infinity, open: length === Infinity });
@@ -1491,7 +1497,7 @@ function compile(text, takeIn) {
   const duration = meta.open ? Infinity : Math.max(prevEnd, Math.min(tail, prevEnd + 6));
 
   return {
-    language: LANGUAGE_VERSION, meta, voices, sounds, params, looks, margins, marks: markList, scenes, chance: chanceList,
+    language: LANGUAGE_VERSION, meta, voices, sounds, params, looks, margins, marks: markList, scenes, chance: chanceList, rolls,
     hasLead: sounds.some(s => s.lead), take, duration, range: [lo, hi], warnings, hash: fnv(String(text)).toString(36),
   };
 }
@@ -1537,7 +1543,8 @@ function makeEcho(src, spec, voice, env, sceneEnd) {
     if (spec.keep < 1 && randAt(env.start + t) >= spec.keep) continue;
     const vel = e.vel != null ? e.vel : DYN.mp;
     const ne = Object.assign({}, e, { t, midis: e.midis.map((m) => m + spec.transpose), inst: voice.written, ped: e.ped,
-      slur: e.slur != null ? (slurMap[e.slur] = slurMap[e.slur] || 1000 + e.slur) : null });
+      slur: e.slur != null ? (slurMap[e.slur] = slurMap[e.slur] || 1000 + e.slur) : null,
+      via: { echo: spec.source, transpose: spec.transpose, line: env.line } });
     ne.vel = clamp((e.vel != null ? e.vel : vel) * spec.soft, 0.02, 1);
     ne.vel2 = clamp((e.vel2 != null ? e.vel2 : vel) * spec.soft, 0.02, 1);
     events.push(ne);

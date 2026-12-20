@@ -187,6 +187,8 @@ async function main() {
     // Focus on the first sustained masking event, otherwise the fullest moment.
     // Use a bounded window even for open-ended pieces.
     const feel = readLog('feel');
+    const tailHit = feel.match(/Ends in silence:\*\* the last ([\d.]+)s \(from ([\d:.]+)\)/);
+    if (tailHit) say(`ends in silence · the last ${tailHit[1]}s from ${tailHit[2]} are below -80 dB (see feel.txt)`);
     const maskHit = feel.match(/Backing ahead of lead \*\*(\d+):(\d+\.\d+)/);
     const peakHit = feel.match(/Fullest moment: \*\*(\d+):(\d+\.\d+)/);
     const focus = maskHit || peakHit;

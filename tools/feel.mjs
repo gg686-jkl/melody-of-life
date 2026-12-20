@@ -230,6 +230,15 @@ function main() {
   console.log(`\n## Breaths & silences`);
   if (!pauses.length) console.log(`- No hush longer than 0.6s inside this window.`);
   else for (const p of pauses.slice(0, 12)) console.log(`- **${clock(p.start)}–${clock(p.end)}** (${p.dur.toFixed(1)}s) — ${describeSilence(p.dur)}`);
+  // How it ends: a long run of silence at the very end usually means the score outlasts its music.
+  if (Math.abs(end - wav.duration) < 0.3) {
+    let k = F.length - 1;
+    while (k >= 0 && F[k].db < -80) k--;
+    const lastSound = k >= 0 ? Math.min(end, F[k].t + HOP_SEC) : from;
+    const tailSil = end - lastSound;
+    if (tailSil >= 4) console.log(`- **Ends in silence:** the last ${tailSil.toFixed(1)}s (from ${clock(lastSound)}) are below -80 dB. A full render adds about 4s of reverb tail, so this much silence usually means the last scene runs on after the music stops. If the piece is over by then, end it sooner.`);
+    else console.log(`- The ending: sound until ${clock(lastSound)}, then ${tailSil.toFixed(1)}s below -80 dB.`);
+  }
 
   // 3 · Biggest harmonic / color turns (local chroma novelty over 2.4s before vs 2.4s after)
   const winN = Math.round(2.4 / HOP_SEC);

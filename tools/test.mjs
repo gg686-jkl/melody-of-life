@@ -190,5 +190,22 @@ for (let i = 0; i < 240; i++) {
 }
 check('an empty file is fine', (() => { try { L.compile(''); return true; } catch (e) { return false; } })());
 
+// Things a composer tripped over, answered plainly.
+{
+  const H = 'melody: 1\n';
+  const one = (src) => L.compile(H + src);
+  const chord = one('voice a: strings sample=ensemble\nscene "x"\n  a: p [C3 G3 E4]:4(pp<f>p) [D3 A3]:2(cut)\n');
+  check('a chord takes a shape', !chord.warnings.length && chord.sounds.filter((s) => s.amp.length === 3).length === 3,
+    chord.warnings.map((w) => w.msg).join(' | '));
+  check('every note of a chord gets the cut', chord.sounds.filter((s) => s.words && s.words.cut).length === 2);
+  const named = one('voice a: flute sample=flute\nphrase f_home: A4:1 B4\nscene "x"\n  a: f_home f_home(+2 last 3) A4\n');
+  check('a phrase name that reads as a note says why, once', named.warnings.length === 1 && /starts like the note F/.test(named.warnings[0].msg),
+    named.warnings.map((w) => w.msg).join(' | '));
+  const echo = one('voice a: flute sample=flute\nvoice second: muffle=0.58 echo a late 2\nscene "x"\n  a: A4:1\n');
+  check('a voice line without its instrument says so', /starts with its instrument/.test(echo.warnings[0].msg) && /inside a scene/.test(echo.warnings[0].msg));
+  const odd = one('voice a: oboe\nscene "x"\n  a: A4:1\n');
+  check('an unknown instrument names only the recordings', /piano, violin, viola, cello, bass, strings, flute, harp and glass/.test(odd.warnings[0].msg) && !/marimba/.test(odd.warnings[0].msg));
+}
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

@@ -234,8 +234,19 @@ function tokenize(text, line, warn) {
       let j = matchClose(text, i, '[', ']');
       if (j < 0) { warn(line, 'a chord "[" is never closed'); j = n; }
       const inner = text.slice(i + 1, j);
-      const k = readTail(text, j + 1);
-      out.push({ kind: 'chord', inner, tail: text.slice(j + 1, k), line });
+      let k = readTail(text, j + 1);
+      let tail = text.slice(j + 1, k), args = null;
+      if (text[k] === '(' && j < n) {
+        const e = matchClose(text, k, '(', ')');
+        if (e < 0) { warn(line, `"[${inner}]${tail}(" is never closed`); args = text.slice(k + 1); k = n; }
+        else {
+          args = text.slice(k + 1, e);
+          const k2 = readTail(text, e + 1);
+          tail += text.slice(e + 1, k2);
+          k = k2;
+        }
+      }
+      out.push({ kind: 'chord', inner, tail, args, line });
       i = k;
       continue;
     }
@@ -382,7 +393,7 @@ function parseTransforms(args, line, warn) {
   return tr;
 }
 
-function parseItems(tokens, phrases, warn) {
+function parseItems(tokens, phrases, warn, rejected) {
   let pos = 0;
   function seq(until) {
     // returns { options: [items...] } where options splits on "|" only inside {}
@@ -429,7 +440,7 @@ function parseItems(tokens, phrases, warn) {
           midis.push(nc.pc + 12 * ((nc.oct != null ? nc.oct : lastOct) + 1) + (nc.cents || 0) / 100);
         }
         const tail = parseTail(tk.tail || '', tk.line, warn, '[' + tk.inner + ']' + (tk.tail || ''));
-        if (midis.length) cur.push({ type: 'chord', midis, dur: tail.dur, art: tail.art, maybe: tail.maybe, line: tk.line });
+        if (midis.length) cur.push({ type: 'chord', midis, dur: tail.dur, art: tail.art, maybe: tail.maybe, shape: tk.args != null ? parseShape(tk.args, tk.line, warn) : undefined, line: tk.line });
         continue;
       }
       // words
@@ -442,6 +453,8 @@ function parseItems(tokens, phrases, warn) {
         cur.push({ type: 'rest', dur: tail.dur, line: tk.line });
         continue;
       }
+      const base = (/^[a-z][\w-]*/i.exec(w) || [''])[0].toLowerCase();
+      if (rejected && rejected.has(base) && !(noteCore(base) && noteCore(base).len === base.length)) continue; // already explained where it was defined
       const nc = noteCore(w);
       if (nc) {
         const tail = parseTail(w.slice(nc.len), tk.line, warn, w);
@@ -526,7 +539,7 @@ function parseOptions(str, line, warn) {
 
 function readFile(text, warn) {
   const lines = String(text).replace(/\r\n?/g, '\n').split('\n');
-  const doc = { header: {}, voices: [], voiceByName: {}, phrases: {}, scenes: [], take: { vary: [], swap: {}, mute: {}, moments: [] } };
+  const doc = { header: {}, voices: [], voiceByName: {}, phrases: {}, rejected: new Set(), scenes: [], take: { vary: [], swap: {}, mute: {}, moments: [] } };
 
   // first pass: names of voices, so part lines can be recognized wherever they are
   const declared = new Set();
@@ -544,7 +557,7 @@ function readFile(text, warn) {
   };
   const declareVoice = (name, inst, opts, ln) => {
     name = name.toLowerCase();
-    if (RESERVED.has(name)) { warn(ln, `"${name}" can't be a voice name`); return null; }
+    if (RESERVED.has(name)) { warn(ln, `"${name}" can't be a voice name: the score already uses that word. Rename the voice, for example to "${name}-1". Words to avoid: voice, phrase, scene, echo, and the header words (${[...HEADER_KEYS].join(', ')}).`); return null; }
     if (doc.voiceByName[name]) { warn(ln, `the voice "${name}" is declared twice; I'll keep the first`); return doc.voiceByName[name]; }
     const v = { name, inst, opts: opts || {}, index: doc.voices.length, line: ln };
     doc.voices.push(v);
@@ -591,7 +604,8 @@ function readFile(text, warn) {
     }
     if ((m = /^voice\s+([A-Za-z][\w-]*)\s*[:=]\s*(\S+)?(.*)$/i.exec(s))) {
       const inst = instName(m[2]);
-      if (!inst) warn(ln, `I don't have an instrument called "${m[2] || ''}". I have: ${Object.keys(INSTRUMENTS).join(', ')}. Using piano.`);
+      if (!inst && /=|^echo$/i.test(m[2] || '')) warn(ln, `a voice line starts with its instrument: "voice ${m[1]}: piano sample=upright ${(m[2] || '') + (m[3] || '')}".`.replace(/ echo .*"\.$/, '".') + (/echo/i.test(s) ? ` An echo goes inside a scene, on the voice's own line: "${m[1]}: echo other-voice late 2".` : '') + ' Using piano.');
+      else if (!inst) warn(ln, `I don't have an instrument called "${m[2] || ''}". The recorded ones are piano, violin, viola, cello, bass, strings, flute, harp and glass, each with its sample= (see the instruments), plus room and tick. Using piano.`);
       declareVoice(m[1], inst || 'piano', parseOptions(m[3] || '', ln, warn), ln);
       target = null;
       continue;
@@ -599,7 +613,11 @@ function readFile(text, warn) {
     if ((m = /^phrase\s+([A-Za-z][\w-]*)\s*[:=]\s*(.*)$/i.exec(s))) {
       const name = m[1].toLowerCase();
       if (DYN[name] != null || RESERVED.has(name) || /^rest\b/i.test(name) || noteCore(name) || instName(name)) {
-        warn(ln, `"${m[1]}" can't be a phrase name (it looks like a note, a dynamic, an instrument or a keyword)`);
+        const whole = DYN[name] != null || name === 'echo' || /^rest\b/i.test(name) || (noteCore(name) && noteCore(name).len === name.length);
+        const why = DYN[name] != null ? 'it is a dynamic' : RESERVED.has(name) ? 'it is a keyword' : /^rest\b/i.test(name) ? 'it reads as a rest'
+          : noteCore(name) ? `it ${whole ? 'is' : 'starts like'} the note ${m[1][0].toUpperCase()}${whole ? m[1].slice(1) : ''}` : 'it is an instrument name';
+        warn(ln, `"${m[1]}" can't be a phrase name: ${why}, so ${whole ? `"${m[1]}" in a line keeps that meaning` : 'I skip it and every call to it'}. Rename it, for example to "line-${m[1]}".`);
+        if (!whole) doc.rejected.add(name);
         target = null;
         continue;
       }
@@ -697,7 +715,7 @@ function* expandItem(it, ctx) {
     case 'chord': {
       const ms = it.midis.map((m) => transformMidi(m, Object.assign({}, ctx, { vary: 0 })));
       if (it.maybe != null && ctx.rand() >= it.maybe) { yield { k: 'r', dur: it.dur, scale: ctx.scale, line: it.line }; return; }
-      yield { k: 'n', midis: ms, dur: it.dur, scale: ctx.scale, art: it.art, chord: true, line: it.line };
+      yield { k: 'n', midis: ms, dur: it.dur, scale: ctx.scale, art: it.art, shape: it.shape, chord: true, line: it.line };
       return;
     }
     case 'rest': yield { k: 'r', dur: it.dur, scale: ctx.scale, line: it.line }; return;
@@ -1265,7 +1283,7 @@ function compile(text, takeIn) {
   for (const ph of Object.values(doc.phrases)) {
     const toks = [];
     for (const ch of ph.chunks) toks.push(...tokenize(ch.text, ch.line, warn));
-    ph.items = parseItems(toks, doc.phrases, warn);
+    ph.items = parseItems(toks, doc.phrases, warn, doc.rejected);
   }
 
   // voices
@@ -1329,9 +1347,9 @@ function compile(text, takeIn) {
       const voice = doc.voiceByName[p.voice];
       const ei = toks.findIndex((t) => t.kind === 'word' && t.s.toLowerCase() === 'echo');
       if (ei >= 0 && toks.slice(0, ei).every((t) => t.kind === 'word' && /=/.test(t.s))) {
-        return { p, voice, echo: parseEcho(toks.slice(ei + 1), p.line, warn, tempo), pre: parseItems(toks.slice(0, ei), doc.phrases, warn) };
+        return { p, voice, echo: parseEcho(toks.slice(ei + 1), p.line, warn, tempo), pre: parseItems(toks.slice(0, ei), doc.phrases, warn, doc.rejected) };
       }
-      return { p, voice, items: parseItems(toks, doc.phrases, warn) };
+      return { p, voice, items: parseItems(toks, doc.phrases, warn, doc.rejected) };
     });
     const envFor = (pi, sceneEnd) => {
       const v = voices[pi.voice.index];

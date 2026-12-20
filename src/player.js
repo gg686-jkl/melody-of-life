@@ -321,9 +321,21 @@ async function render(c, from, to, opts = {}) {
   const tail = opts.tail != null ? opts.tail : 4;
   const len = Math.max(0.5, to - from) + tail;
   const OAC = root.OfflineAudioContext || root.webkitOfflineAudioContext;
-  const ctx = new OAC(2, Math.ceil(len * sr), sr);
+  // stems: each voice alone on its own channel, after its volume, before the room
+  const stems = opts.stems ? Math.max(1, Math.min(32, c.voices.length)) : 0;
+  const ctx = new OAC(stems || 2, Math.ceil(len * sr), sr);
   await A.prepare(ctx, c);
-  const E = new A.Engine(ctx, c);
+  const E = new A.Engine(ctx, c, stems ? { destination: ctx.createGain() } : undefined);
+  if (stems) {
+    const merger = ctx.createChannelMerger(stems);
+    E.channels.slice(0, stems).forEach((ch, i) => {
+      // roughly how the ear weighs it (the K curve loudness meters use)
+      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 38; hp.Q.value = 0.5;
+      const shelf = ctx.createBiquadFilter(); shelf.type = 'highshelf'; shelf.frequency.value = 1681; shelf.gain.value = 4;
+      ch.mute.connect(hp); hp.connect(shelf); shelf.connect(merger, 0, i);
+    });
+    merger.connect(ctx.destination);
+  }
   if (opts.mix && c.hasLead) E.setMix(opts.mix, true);
   E.settle(from, 0);
   for (const p of c.params) if (p.t >= from && p.t < to) E.automate(p, p.t - from);
@@ -369,5 +381,42 @@ async function render(c, from, to, opts = {}) {
   return buf;
 }
 
-root.MelodyPlayer = { Player, render, lowerBound };
+// How loud each voice is in each scene, while it plays, and how often a
+// backing voice is louder than the lead it should be under.
+async function measure(c, opts = {}) {
+  const dur = isFinite(c.duration) ? c.duration : 600;
+  const sr = opts.sampleRate || 22050;
+  const buf = await render(c, 0, dur, { sampleRate: sr, tail: 0, stems: true });
+  const V = buf.numberOfChannels, step = 0.1, block = Math.round(sr * step);
+  const nb = Math.floor(buf.length / block), quiet = 1e-7;
+  const power = [];
+  for (let v = 0; v < V; v++) {
+    const d = buf.getChannelData(v), p = new Float32Array(nb);
+    for (let b = 0; b < nb; b++) { let sum = 0; for (let i = b * block, e = i + block; i < e; i++) sum += d[i] * d[i]; p[b] = sum / block; }
+    power.push(p);
+  }
+  const scenes = c.scenes.map((sc) => {
+    const b0 = Math.max(0, Math.floor(sc.t / step)), b1 = Math.min(nb, Math.ceil(sc.end / step));
+    const lead = (sc.lead || []).map((n) => c.voices.findIndex((v) => v.name === n)).filter((i) => i >= 0 && i < V);
+    const voices = [];
+    for (let v = 0; v < V; v++) {
+      let sum = 0, n = 0, both = 0, over = 0;
+      for (let b = b0; b < b1; b++) {
+        const pv = power[v][b];
+        if (pv < quiet) continue;
+        sum += pv; n++;
+        if (lead.length && !lead.includes(v)) {
+          let pl = 0; for (const i of lead) pl = Math.max(pl, power[i][b]);
+          if (pl >= quiet) { both++; if (pv > pl) over++; }
+        }
+      }
+      if (n) voices.push({ name: c.voices[v].name, db: +(10 * Math.log10(sum / n)).toFixed(1), playing: +(n / Math.max(1, b1 - b0)).toFixed(2),
+        lead: lead.includes(v), over: both >= 5 ? +(over / both).toFixed(2) : null });
+    }
+    return { index: sc.index, name: sc.name, t: sc.t, end: sc.end, lead: lead.map((i) => c.voices[i].name), voices };
+  });
+  return { title: c.meta.title, scenes, left: c.voices.slice(32).map((v) => v.name) };
+}
+
+root.MelodyPlayer = { Player, render, measure, lowerBound };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

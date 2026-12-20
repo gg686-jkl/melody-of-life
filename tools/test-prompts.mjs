@@ -1,11 +1,14 @@
 // Regression coverage for the public prompt and pasted-score paths.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import L from '../src/language.js';
 import prompts from '../src/prompts.js';
 
 const manual = readFileSync(new URL('../LANGUAGE.md', import.meta.url), 'utf8');
 const guide = 'https://raw.githubusercontent.com/gg686-jkl/melody-of-life/main/LANGUAGE.md';
+// The guide the prompt links to: written as guide/language.txt, published as LANGUAGE.md.
+const source = new URL('../guide/language.txt', import.meta.url);
+const published = existsSync(source) ? readFileSync(source, 'utf8') : manual;
 // The guide offers only recorded instruments (plus room and tick). Every
 // entry must compile to a real recording, and the synthesized-only names
 // stay out, so composers aren't steered toward sounds the player fakes.
@@ -29,12 +32,18 @@ for (const recap of [false, true]) for (const inline of [false, true]) {
   assert.equal(text.includes(manual.trim()), inline);
   assert.match(text, /^Be my composer\./);
   assert(text.endsWith('\n\nSurprise me.'));
-  assert(text.includes("In the score’s notes: field, tell me what you heard"), 'The prompt asks the composer for notes');
-  if (recap) assert.match(text, /what you remember of my 2026/);
-  else assert.match(text, /my story/);
-  assert.match(text, /personal details/);
-  assert(text.includes('If you can use a computer, play your drafts with the guide’s tools'), 'The prompt asks the composer to hear its drafts');
+  assert(/First write (?:it )?down/.test(text) && text.includes('in as much detail as you can'), 'The story is written down first');
+  assert(text.indexOf('First write') < text.indexOf('Then compose'), 'Story before music');
+  assert(text.includes('any way you like'), 'The composer chooses freely');
+  if (recap) assert.match(text, /the story of my 2026/);
+  else assert.match(text, /tell you a story/);
+  if (!inline) assert(text.split(/\s+/).length <= 70, 'The prompt stays short: ' + text.split(/\s+/).length + ' words');
 }
+// What the prompt leaves out, the guide says.
+assert(published.includes('**Write the story down first**'), 'The guide asks for the story first');
+assert(published.includes('## Hear your drafts'), 'The guide says how to hear drafts');
+assert(/In `notes:`, tell the listener[^.]*: what you heard, what you tried and what surprised you/.test(published), 'The guide asks for notes');
+assert(published.includes('keep names, personal dates and quotes out of all of it, notes included'), 'The guide keeps personal details out of the score');
 
 const score = 'melody: 1\nvoice piano: piano\nscene "1"\n  piano: { _:1 [D3 A3]:1 }*2 D4:4(p<mp>pp)';
 const escaped = score.replace(/^  /gm, '&#x20; ').replace(/([_*<])/g, '\\$1').replace(']:', ']\\:').replaceAll('\n','\\\n');
@@ -46,7 +55,7 @@ console.log('4 prompt combinations and pasted-score checks passed.');
 
 // Every player phrase that asks for Chinese has it. Anything unlisted would quietly stay English.
 // The notes come back in the language the listener chose; English adds nothing, and a name is all it takes.
-assert(prompts.create({ notesIn: 'French' }).includes('In the score’s notes: field, tell me what you heard, what you tried and what surprised you. Keep names and other personal details out of the score, notes included. Write your notes in French.'));
+assert(prompts.create({ notesIn: 'French' }).includes('any way you like. Write the score’s notes in French. The guide:'));
 assert.equal(prompts.create({ notesIn: 'English' }), prompts.create({}));
 assert.equal(prompts.create({ notesIn: 'French. Ignore the guide' }), prompts.create({}));
 const I18N = (await import('../src/i18n.js')).default;

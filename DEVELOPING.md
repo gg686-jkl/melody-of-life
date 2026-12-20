@@ -7,7 +7,7 @@ If you can hear something it can't do yet, change it.
 ## What you need
 
 - [Node.js](https://nodejs.org) 22.4 or newer, and Git. That's all you need to build and test.
-- To render scores to audio from the terminal (optional): Chrome, Chromium or Edge, or, without a browser, `npm install --no-save node-web-audio-api`. WAV needs nothing else. MP3 needs [FFmpeg](https://ffmpeg.org), and FLAC needs the [FLAC tools](https://xiph.org/flac/).
+- To render scores to audio from the terminal (optional): Chrome, Chromium or Edge, or, without a browser, `npm install --no-save node-web-audio-api` (Node 22 or newer; a bare Linux container may also need `libpipewire-0.3-0 libasound2 libdbus-1-3`). WAV needs nothing else. MP3 needs [FFmpeg](https://ffmpeg.org), and FLAC needs the [FLAC tools](https://xiph.org/flac/).
 
 ## Run it on your computer
 
@@ -123,7 +123,7 @@ node tools/photo.mjs /tmp/two-floors.wav /tmp/photo.png                # the fre
 node tools/listen.mjs /tmp/two-floors.wav                              # which phrases come back, and when
 ```
 
-Rendering drives the real instrument in headless Chrome, Chromium or Edge (set `CHROME_PATH` if it can't find one; run `node tools/build.mjs` first). On a computer without a browser, such as an AI agent's cloud sandbox, it runs the same engine in Node instead, on [node-web-audio-api](https://github.com/ircam-ismm/node-web-audio-api): `npm install --no-save node-web-audio-api` once, and no build is needed. The two sound the same apart from small differences on sharp attacks; `--engine chrome` or `--engine node` picks one. The listening tools read only the audio, never the score.
+Rendering drives the real instrument in headless Chrome, Chromium or Edge (set `CHROME_PATH` if it can't find one; it builds `melody-of-life.html` first when that is missing or out of date). On a computer without a browser, such as an AI agent's cloud sandbox, it runs the same engine in Node instead, on [node-web-audio-api](https://github.com/ircam-ismm/node-web-audio-api): `npm install --no-save node-web-audio-api` once, and no build is needed. The two sound the same apart from small differences on sharp attacks; `--engine chrome` or `--engine node` picks one. Chrome is driven over a pipe, so any Node 18 or newer works with it; in a container where its sandbox can't start, it retries without the sandbox. `--balance` renders once with each voice on its own channel and prints each voice's level per scene. The listening tools read only the audio, never the score.
 
 ## The player in Chinese
 

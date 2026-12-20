@@ -55,6 +55,12 @@ Or **[tell it a story](https://gg686-jkl.github.io/melody-of-life/#compose)** in
 
 When it has played, **about this piece** shows what the AI heard. Nothing to install, on your phone or computer. The music is made right there in your browser.
 
+## For a better melody
+
+1. **Tell it more.** The more detail in the story, and the more of your stories it knows, the more the melody is yours.
+2. **Write the story down first.** Before a single note, the composer writes your story out. Without it, there is no direction.
+3. **Let it choose.** A short prompt and a free hand. The four pieces above came from one written story and a few lines.
+
 ## More
 
 - [More ways to use it](tools/GUIDE.md): with a coding agent, or offline

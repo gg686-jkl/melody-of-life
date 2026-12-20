@@ -8,7 +8,9 @@ The examples teach the notation. Start your piece from the listener’s story. T
 
 ## Working with the listener
 
-If the listener asks you to remember their year, use only what they have let you remember. If you don’t remember enough, ask a few questions instead of guessing. The listener can keep the story private.
+**Write the story down first**, before a single note. Write it in full: what the listener told you, or, if they asked you to remember their year, what you remember, using only what they have let you remember. Put in as much detail as you can: what happened and in what order, what led up to it, who was there (without names), what was said, what it felt like. Ask about what you don’t know instead of guessing. The written story gives the music its direction. Show it to the listener if they’d like to read it; on a computer, keep it in `story/mine.md`, which Git ignores. It stays out of the score unless the listener asks to keep it with the piece.
+
+Then compose, any way you like, and hear your drafts if you can (below).
 
 For a composition, return **one complete plain-text .mld score** in one fenced code block labeled **melody**. If you worked on a computer, you can also hand over the `.mld` file; the player opens both. In `notes:`, tell the listener about the piece in your own words: what you heard, what you tried and what surprised you. The player shows them under **about this piece**. The score may be shared, so keep names, personal dates and quotes out of all of it, notes included. Use a title without personal details, musical identifiers and numbered scenes. Add `story:` only if the listener asks to keep their story with the piece.
 
@@ -19,15 +21,18 @@ A score you haven’t heard is a guess. If you can use a computer (agent mode, a
 ```sh
 git clone --depth 1 https://github.com/gg686-jkl/melody-of-life
 cd melody-of-life
-npm install --no-save node-web-audio-api       # the sound engine, if there's no Chrome
+npm install --no-save node-web-audio-api       # the sound engine, if there's no Chrome (Node 22 or newer)
 node tools/inspect.mjs draft.mld                # length, scenes, voices, warnings
 node tools/render.mjs draft.mld /tmp/draft.wav
+node tools/render.mjs draft.mld --balance       # how loud each voice is, scene by scene
 node tools/feel.mjs /tmp/draft.wav              # breaths, color turns, bass weight, held notes
 node tools/photo.mjs /tmp/draft.wav /tmp/draft.png   # a frequency photo to look at
 node tools/listen.mjs /tmp/draft.wav            # what comes back, and where
 ```
 
-To hear whether the melody gets lost, render it alone and the rest alone, then compare: `--mix lead` and `--mix backing` on `render.mjs`, then `feel.mjs /tmp/draft.wav --lead /tmp/lead.wav --backing /tmp/backing.wav`. `--from 1:20 --to 1:45` renders one passage. Each tool explains itself with `--help`.
+To hear whether the melody gets lost, render it alone and the rest alone, then compare: `--mix lead` and `--mix backing` on `render.mjs`, then `feel.mjs /tmp/draft.wav --lead /tmp/lead.wav --backing /tmp/backing.wav`. `--balance` names the voice to change: how loud each voice is in each scene, and which backing voice is louder than the lead. `--from 1:20 --to 1:45` renders one passage. Each tool explains itself with `--help`.
+
+`render.mjs` uses Chrome or Chromium when it finds one, on Node 18 or newer. Without it, it uses the engine above, which needs Node 22 or newer. A bare Linux container may also need its sound libraries: `apt-get install -y libpipewire-0.3-0 libasound2 libdbus-1-3`. If something is missing, `render.mjs` says what.
 
 Listen, look, change what you don’t like and listen again, as many times as you need. Send the score once it sounds like what you heard in the story. Without a computer, write it in one go and the listener will hear it in the player.
 
@@ -52,7 +57,7 @@ scene "2" lead=high
 
 This only shows how to write things down. Here, `lead` marks which voice carries the motif: the harp, then the flute. The handoff and the label are both optional.
 
-- Start with `melody: 1`. Define voices, optional phrases, then scenes. Use short, distinct lowercase identifiers. Avoid reserved words and instrument names as phrase names.
+- Start with `melody: 1`. Define voices, optional phrases, then scenes. Use short, distinct lowercase identifiers. Avoid reserved words and instrument names as phrase names, and names that start like a note (`f_home` reads as F).
 - Write `voice id: instrument`. Inside a scene, write one line per active voice, starting with its id and a colon. Voices play together. Scenes follow one another. Use `lead=id` for the main line, `lead=a+b` for a shared line.
 - `C#4:1/2` is half a beat. Durations carry forward in the same line. `_:2` rests two beats. `[D3 A3]:2` plays two pitches together. `( D4 E4 )` slurs. Use `pp`, `p`, `mp`, `mf`, `f` for dynamics.
 - Check voice identifiers, octaves, instrument ranges and total beats. For an endless piece, see `open` below.
@@ -91,6 +96,8 @@ Each note plays the nearest recording, pitched to fit. Inside the natural range 
 **For one bow**, put a slur around the notes. The first has a bow attack. The others enter partway into the recorded sound. Try `( D5:1 A5:2 ) F#5:6(pp<mf>pp bloom)`. On the solo violin the player follows the original violinist’s pitch movement: `still` quiets its vibrato, `wide` deepens it and `bloom` brings it in late. A `~` gives a short slide into the next note. The sections and the flute keep the vibrato they were recorded with.
 
 Bowed and blown notes can outlast the recording: the player blends back into the body of the note until you let go. The piano, harp, plucked bass and glockenspiel ring and decay on their own.
+
+That changes the balance. At the same dynamic and `vol=`, a held violin, viola, cello, double bass or flute note measures 3 to 5 dB louder than a piano note, which starts strong and fades; a single harp, plucked bass or glockenspiel note is a little quieter than the piano. Under a piano melody, give held parts a softer dynamic or a lower `vol=`. Then check the whole texture with `render.mjs --balance`: many soft notes together can still cover one clear one.
 
 The listener can give any voice to another instrument while listening, so a phrase you wrote for the flute may one day be heard on a violin. Older scores may name instruments from earlier versions; they still play, synthesized, but they aren’t part of this palette.
 
@@ -140,7 +147,7 @@ voice near: cello sample=cellos pan=0.2 space=0.5
 voice far:  piano sample=upright muffle=0.8 vol=0.7 color=#ffd27a
 ```
 
-A voice is one player. Its name is how you refer to it (lowercase, no spaces); its instrument is what it plays. Settings, all optional:
+A voice is one player. Its name is how you refer to it (lowercase, no spaces); its instrument is what it plays. A name can’t be a word the score already uses: `voice`, `phrase`, `scene`, `echo`, or a header word such as `title`, `tempo`, `key`, `room`, `story`, `notes` or `moment`. Settings, all optional:
 
 | setting | range | what it does | default |
 |---|---|---|---|
@@ -203,7 +210,7 @@ Durations are **sticky**: a note without one keeps the last duration written in 
 ### Rests, chords, bars
 
 - `_` is a rest: `_:2`, `_:3s`. Rests are part of the music.
-- `[D3 A3 F#4]:4` is a chord. Notes inside share the duration written after `]`.
+- `[D3 A3 F#4]:4` is a chord. Notes inside share the duration written after `]`, and a shape after that: `[A3 E4]:4(fade)`.
 - `|` is a bar line. It is only for your eyes; it doesn't do anything. Use it to keep track.
 
 
@@ -230,7 +237,8 @@ E5:8(mp bloom)        # on the solo violin: vibrato arrives late, then deepens
 A4:4(still)           # on the solo violin: no vibrato at all, plain, exposed
 F#5:3(wide)           # on the solo violin: a wider, warmer vibrato
 D5:5(swell)  D5:5(fade)  D5:5(grow)  D5:2(sigh)   # shapes relative to the current dynamic
-room: p C4:6s(cut)                                   # stops cleanly in 12 ms with no fade tail (on room, catches a speaker mid-syllable)
+[D3 A3]:3(cut)       # stops dead in about 12 ms, on any instrument; the room rings on unless space=0
+room: p C4:6s(cut)   # on room, it catches a speaker mid-syllable
 ```
 
 The bowed and blown recordings carry their players’ own vibrato and breath. A shape in parentheses changes how loud the note is, and a louder note also sounds brighter.
@@ -306,7 +314,7 @@ Combine: `tune(+12, slow 2, pp)`. Phrases can use other phrases. A mirror or tur
 
 Two players can read one phrase from opposite sides of a table: `tune` in one voice, `tune(turn F#4, -12)` in another, at the same moment. Whether that makes a duet depends on the tune. Choose an axis on a note of the tonic chord, then check each moment where the two lines meet.
 
-A phrase needs a name of its own: not something that already means something (`room`, `piano` and the other instruments, `p`, `mf`, note names like `A4`, and the words `phrase`, `voice`, `scene`, `echo`). If a name is taken, the instrument tells you.
+A phrase needs a name of its own: not something that already means something (`room`, `piano` and the other instruments, `p`, `mf`, note names like `A4`, and the words `phrase`, `voice`, `scene`, `echo`). It can’t start like a note either: `f_home`, `a-theme` and `c2` read as F, A and C. Start with a word: `home`, `theme-a`. If a name is taken, the instrument tells you.
 
 ### Groups, repeats, loops
 
@@ -322,7 +330,20 @@ A voice can follow another voice in the same scene, a little later:
 shadow: echo tune late 1.5 -12 keep 70% soft
 ```
 
-It plays what `tune` plays, 1.5 beats later (or `late 0.8s`), an octave down, keeping about 70% of the notes, softer. `p`, `pp`... set its loudness relative to the original. Settings can come before the word `echo`: `second: muffle=0 space=0.7 echo tune late 2 keep 70% pp`.
+It plays what `tune` plays, 1.5 beats later (or `late 0.8s`), an octave down, keeping about 70% of the notes, softer. `p`, `pp`... set its loudness relative to the original.
+
+The follower is a voice of its own, declared with its instrument like any other. The `echo` goes inside a scene, on the follower’s line:
+
+```melody
+voice tune: flute sample=flute
+voice shadow: harp sample=harp
+
+scene "two of them" lead=tune
+  tune: mp D5:1 E5 F#5:2 A5:1 G5 F#5:2
+  shadow: echo tune late 1.5 -12 keep 70% soft
+```
+
+Settings can come before the word `echo`: `shadow: muffle=0 space=0.7 echo tune late 2 keep 70% pp`.
 
 
 ## Chance

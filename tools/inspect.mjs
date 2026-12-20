@@ -11,6 +11,15 @@ for (const w of c.warnings) console.log(`  ! line ${w.line}: ${w.msg}`);
 for (const s of c.scenes) console.log(`  scene ${String(s.index + 1).padStart(2)} ${L.clock(s.t, true).padStart(8)} → ${L.clock(s.end, true).padStart(8)}  ${s.name}${c.hasLead ? '  ·  ' + (s.lead.join(' + ') || 'melody rests') : ''}`);
 const by = {};
 for (const s of c.sounds) (by[c.voices[s.v].name] = by[c.voices[s.v].name] || []).push(s);
+// Say when a whole scene goes quiet before it ends: sometimes meant, sometimes a part that ran out early.
+for (const sc of c.scenes) {
+  const audible = c.sounds.filter((x) => !x.muted && x.t < sc.end - 0.01);
+  const quiet = audible.length ? Math.max(...audible.map((x) => x.t + x.d)) : sc.t;
+  if (sc.end - quiet >= 1.5 && quiet >= sc.t - 0.01) {
+    const fromNow = L.clock(Math.max(quiet, sc.t), true);
+    console.log(`  ~ scene ${sc.index + 1} "${sc.name}": every voice stops at ${fromNow}, ${(sc.end - Math.max(quiet, sc.t)).toFixed(1)}s before the scene ends. Meant as a silence? Then keep it.`);
+  }
+}
 for (const v of c.voices) {
   const list = by[v.name] || [];
   const plays = v.sample ? `${v.inst} ${v.sample}` : `${v.inst} (synthesized)`;

@@ -8,7 +8,7 @@ The examples teach the notation. Start your piece from the listener’s story. T
 
 ## Working with the listener
 
-**Write the story down first**, before a single note. Write it in full: what the listener told you, or, if they asked you to remember their year, what you remember, using only what they have let you remember. Put in as much detail as you can: what happened and in what order, what led up to it, who was there (without names), what was said, what it felt like. Ask about what you don’t know instead of guessing. The written story gives the music its direction. Show it to the listener if they’d like to read it; on a computer, keep it in `story/mine.md`, which Git ignores. It stays out of the score unless the listener asks to keep it with the piece.
+**The story comes first, written down.** It gives the music its direction. If the listener gives you their story written down, that is your starting point: read all of it, and ask only about what you truly need. If they ask you to remember their year, write it down yourself before a single note, using only what they have let you remember: what happened and in what order, what led up to it, who was there (without names), what it felt like. Ask about what you don’t know instead of guessing. On a computer, keep the story in `story/mine.md`, which Git ignores. It stays out of the score unless the listener asks to keep it with the piece.
 
 Then compose, any way you like, and hear your drafts if you can (below).
 

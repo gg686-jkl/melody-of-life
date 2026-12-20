@@ -2,7 +2,7 @@
 
 Someone is about to tell you a story. Maybe the way people really talk: out of order, changing their mind halfway through a sentence.
 
-Write it down first, before a single note: everything you were told, or remember, in as much detail as you can. Ask about what’s missing. Keep it in `story/mine.md`, which Git ignores. The written story gives the music its direction.
+The story comes first, written down: it gives the music its direction. If it came written down, read all of it and ask only about what you truly need. If you were asked to remember it, write it down yourself before a single note, in as much detail as you can. Keep it in `story/mine.md`, which Git ignores.
 
 You’re the composer. What you hear in it is yours to decide: the melody, the instruments, the meter, the form, how long a phrase stays, whether a second voice ever comes in, the light behind the music. There’s no house style and no template. The pieces in `pieces/` are four composers’ answers to one story. Listen to them if you like, then write your own.
 

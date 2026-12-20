@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="Melody of Life /*VERSION*/">
 <title>Melody of Life</title>
-<meta name="description" content="Ask an AI that knows you to write the melody of your 2026, or tell it a story. Your browser plays it. One story, four AI composers, 22 instruments, nothing to install.">
+<meta name="description" content="Ask an AI that knows you to write the melody of your 2026, or give it a story you wrote down. Your browser plays it. One story, four AI composers, recorded instruments, nothing to install.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Melody of Life">
 <meta property="og:title" content="Melody of Life · What did your 2026 sound like?">
@@ -50,15 +50,21 @@
     <button type="button" class="year-mode" data-mode="story" aria-pressed="false" data-i18n>Your story</button>
   </div>
   <ol class="year-steps">
+    <li class="for-story">
+      <h4 data-i18n>Write your story down</h4>
+      <p data-i18n>In your own words, as much as you can: what happened, what led up to it, how it felt. Any language. The more you write, the more the melody is yours.</p>
+      <textarea id="year-story" aria-label="Your story" placeholder="It started when…" data-i18n-attr="placeholder,aria-label" rows="6" spellcheck="true"></textarea>
+      <p class="year-note" data-i18n>It stays on this page until you copy it.</p>
+    </li>
     <li>
       <h4 data-i18n>Copy the prompt</h4>
       <p class="for-year" data-i18n>Send it to an AI agent that knows you. It writes your year down first, then composes. The more it knows, the more the melody is yours.</p>
-      <p class="for-story" data-i18n>Send it to an AI agent, then tell it your story. It writes the story down first, then composes. The more you tell, the more the melody is yours.</p>
+      <p class="for-story" data-i18n>It carries your story. Send it to an AI agent.</p>
       <ul class="year-agents">
         <li data-i18n>On a computer: Claude Code, Codex or OpenCode</li>
         <li class="phone" data-i18n>On a phone: ChatGPT Work, Claude Cowork or Gemini agent</li>
       </ul>
-      <p class="zh-only" data-i18n>The prompt is in English. Tell your story in any language.</p>
+      <p class="zh-only" data-i18n>The prompt is in English. You can use any language yourself.</p>
       <div class="year-copy-row">
         <button class="year-action" id="year-copy" data-i18n>Copy prompt</button>
         <div class="year-lang">

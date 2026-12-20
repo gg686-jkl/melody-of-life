@@ -821,6 +821,7 @@ function currentPrompt() {
     notesIn: $('year-notes-lang').value,
     recap: composeMode === 'year',
     manual: $('year-format').checked ? DATA.language : '',
+    story: $('year-story').value,
   });
 }
 function refreshPrompts() {
@@ -848,6 +849,7 @@ function openYear(mode) {
 $('year-open').onclick = e => { e.stopPropagation(); openYear('year'); };
 for (const b of document.querySelectorAll('.year-mode')) b.onclick = () => { composeMode = b.dataset.mode; refreshPrompts(); };
 $('year-format').onchange = refreshPrompts;
+$('year-story').oninput = () => { $('year-extra').textContent = currentPrompt(); $('year-status').textContent = ''; };
 $('year-notes-lang').onchange = (e) => { notesChoice = e.target.value; refreshPrompts(); };
 
 // The notes language opens a small menu of our own; the hidden select keeps the value.
@@ -915,7 +917,15 @@ $('year').onclose = () => {
 $('year-try').onclick = newScore;
 $('year-file').onclick = () => $('file').click();
 $('year-play').onclick = () => previewScore($('year-text').value, true);
-$('year-copy').onclick = () => copyKit('music');
+$('year-copy').onclick = () => {
+  // A story is written down before it is sent: the composer starts from all of it.
+  if (composeMode === 'story' && !$('year-story').value.trim()) {
+    $('year-status').textContent = tr('Write your story down first.');
+    $('year-story').focus();
+    return;
+  }
+  copyKit('music');
+};
 
 async function copyKit(mode = 'guide') {
   const text = mode === 'guide' ? kitText() : currentPrompt();

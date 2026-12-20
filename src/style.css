@@ -370,6 +370,10 @@ html:not(:lang(zh-Hans)) .zh-only { display: none; }
 #year-text { display: block; width: 100%; min-height: 84px; margin: 10px 0 12px; padding: 11px 14px; resize: vertical; font: 13.5px/1.55 var(--mono); color: var(--ink); background: #06070f; border: 1px solid #ffffff1c; border-radius: 12px; transition: border-color .2s; }
 #year-text::placeholder { color: #6a6579; font: 14px/1.55 var(--sans); }
 #year-text:focus { outline: none; border-color: #ffd3a166; }
+#year-story { display: block; width: 100%; min-height: 132px; max-height: 40dvh; margin: 10px 0 6px; padding: 11px 14px; resize: vertical; font: 15px/1.6 var(--sans); color: var(--ink); background: #06070f; border: 1px solid #ffffff1f; border-radius: 12px; }
+#year-story::placeholder { color: #6a6579; font-style: italic; }
+#year-story:focus { outline: none; border-color: #ffd3a166; }
+#year .year-note { font-size: 13px; color: #8d879c; }
 
 #year-error { margin: 12px 0 0; font-size: 13.5px; color: #ffb397; }
 #year-error:empty { display: none; }
@@ -383,7 +387,7 @@ html:not(:lang(zh-Hans)) .zh-only { display: none; }
   #year h2 { font-size: 25px; }
   .year-steps > li { padding-left: 24px; }
   .year-action { min-height: 42px; }
-  #year-text { font-size: 16px; }
+  #year-text, #year-story { font-size: 16px; }
 }
 
 /* ---- the browser's own controls, in the same quiet dress ---- */

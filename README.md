@@ -51,14 +51,14 @@ Sometimes it hears something you never said. And the file is yours to keep. It w
 
 **[Hear your 2026](https://gg686-jkl.github.io/melody-of-life/#2026).** Copy one prompt and send it to an AI agent that knows you: on a computer, Claude Code, Codex or OpenCode; on a phone, ChatGPT Work, Claude Cowork or Gemini agent. With a computer of its own, it plays its drafts and fixes what it hears before it gives you the score. Paste that back, and listen.
 
-Or **[tell it a story](https://gg686-jkl.github.io/melody-of-life/#compose)** instead: any moment, any AI agent.
+Or **[write a story down](https://gg686-jkl.github.io/melody-of-life/#compose)** and give it to an AI agent: any moment of your life.
 
 When it has played, **about this piece** shows what the AI heard. Nothing to install, on your phone or computer. The music is made right there in your browser.
 
 ## For a better melody
 
-1. **Tell it more.** The more detail in the story, and the more of your stories it knows, the more the melody is yours.
-2. **Write the story down first.** Before a single note, the composer writes your story out. Without it, there is no direction.
+1. **Write the story down first.** In your own words, before any composer hears a note: what happened, what led up to it, how it felt. A story told bit by bit, answer by answer, gives the music less to go on. For your 2026, the composer writes it down from what it remembers of you.
+2. **Tell it more.** The more detail, and the more of your stories it knows, the more the melody is yours.
 3. **Let it choose.** A short prompt and a free hand. The four pieces above came from one written story and a few lines.
 
 ## More

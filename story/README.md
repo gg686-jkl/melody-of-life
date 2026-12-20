@@ -6,7 +6,7 @@ Start anywhere. A letter, a long conversation, a few lines written on the way ho
 
 ## Two ways to start
 
-**With an AI app** · [Copy the prompt](https://gg686-jkl.github.io/melody-of-life/#compose), then bring your story into the conversation. Share only what you’re comfortable giving that provider. No file is required.
+**With an AI agent** · [Open Your story](https://gg686-jkl.github.io/melody-of-life/#compose) and write it in the box. The prompt you copy carries it. Share only what you’re comfortable giving that provider.
 
 **With a local agent** · Save your text as `story/mine.md` in your own checkout. Give the agent this instruction.
 

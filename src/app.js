@@ -764,6 +764,9 @@ function currentPrompt() {
 }
 function refreshPrompts() {
   $('year-title').textContent = location.hash === '#2026' ? 'What did your 2026 sound like?' : 'Play your story';
+  $('year-hint').textContent = $('year-format').value === 'full'
+    ? 'All 22 instruments are included. Your agent can read the guide without a link.'
+    : 'If the link fails, choose “Full manual” and copy again.';
   $('year-status').textContent = 'The player can’t read your chats.';
   $('year-extra').textContent = currentPrompt();
   $('year-extra').lang = $('year-language').value;
@@ -818,7 +821,7 @@ async function copyKit(mode = 'guide') {
       return;
     }
   }
-  const message = ok ? 'Copied. Paste it into your chat.'
+  const message = ok ? 'Copied. Paste into your AI chat, then bring the score back here.'
     : 'Clipboard unavailable. Send the downloaded text file to your AI.';
   if (mode !== 'guide') $('year-status').textContent = message;
   else toast(message);
@@ -1415,7 +1418,7 @@ function openHelp() {
   ${k('F', 'full screen')}
   </div>
   <h4>composing</h4>
-  <p>Copy the prompt into an AI agent, share a story, then paste the score here. If the link fails, choose “Full manual” and copy again.</p>
+  <p>Open <b>Play your story</b> and copy the prompt. On a phone, switch to your AI app. On a computer, put the two windows side by side. Share the story with your agent and paste its score back into the player. If the link fails, choose “Full manual” and copy again.</p>
   <p>Tested on Linux only. Phone layouts and network conditions were simulated. Reports and pull requests from other platforms are welcome. Please leave personal stories out of examples.</p>
   <p>This instrument plays scores written in a small text language. Copy the <b>composer kit</b> (in ⋯), give it to a fresh AI together with a story, and open the <code>.mld</code> file it writes: drop it on the window. The kit has everything the composer needs, so the conversation can happen anywhere.</p>
   <p>To keep a piece for good, use <b>keep → inside its own page</b>: one .html file with the instrument and the piece together. It needs no network and nothing else.</p>

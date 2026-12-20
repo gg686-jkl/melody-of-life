@@ -36,6 +36,12 @@ for (const [i, name] of Object.keys(program).entries()) {
 console.log('Verified the embedded program and privacy checks for ' + data.pieces.length + ' scores.');
 
 assert.equal(data.pieces.length, 4);
+assert(readme.includes('On a phone') && readme.includes('On a computer'));
+if (process.argv.includes('--pages')) {
+  assert(readme.includes('(story/README.md)'));
+  assert(read('story/README.md').includes('story/mine.md'));
+}
+
 assert(!('readme' in data));
 const license = read(existsSync(new URL('../LICENSE.md', import.meta.url)) ? 'LICENSE.md' : 'tools/release/LICENSE.md');
 assert(license.startsWith('# Train Me License'));

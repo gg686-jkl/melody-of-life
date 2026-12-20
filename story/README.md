@@ -1,0 +1,25 @@
+# Give the composer a story
+
+What would someone have to know about the beginning to understand the ending?
+
+Start anywhere. A letter, a long conversation, a few lines written on the way home. If several people were there, try telling the same moment from each side. An agent that already knows the story can use the parts you choose. Ask it to check anything it’s unsure of.
+
+## Two ways to start
+
+**With an AI app** · [Copy the prompt](https://gg686-jkl.github.io/melody-of-life/#compose), then bring your story into the conversation. Share only what you’re comfortable giving that provider. No file is required.
+
+**With a local agent** · Save your text as `story/mine.md` in your own checkout. Give the agent this instruction.
+
+> Read only story/mine.md and LANGUAGE.md. Write one original piece from the story. Choose everything from the melody to the accompaniment and the light on screen. Return a playable .mld score without names, quotes or story text. Leave the source file untouched.
+
+The public repository contains this guide only. Other files in this folder are ignored by Git by default. That doesn’t prevent an agent you authorize from reading them.
+
+## Listen again
+
+[Open the player](https://gg686-jkl.github.io/melody-of-life/#compose), paste the score and choose **Load score → Listen**.
+
+What did the composer hear that you almost left out?
+
+If something feels wrong, tell the composer what happened there. Give it the detail that changes the meaning. Let it decide which notes to change.
+
+Review the entire score before sharing it. Titles, scene names, comments and margin notes can carry personal details.

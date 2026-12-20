@@ -1,4 +1,4 @@
-/story/
+/story/*
 /performances/
 /melody-of-life.html
 *.mld
@@ -20,6 +20,7 @@
 *.md
 !/LANGUAGE.md
 !/README.md
+!/story/README.md
 !/LICENSE.md
 !/AGENTS.md
 !/assets/README.md

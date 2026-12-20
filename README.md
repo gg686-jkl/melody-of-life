@@ -1,17 +1,14 @@
 # Melody of Life
 
-A door closes.
+**What would the AI that knows your story compose for you?**
 
-In one story, someone is *finally alone.*<br>
-In another, someone is *alone again.*
+[▶ Listen to all four](https://gg686-jkl.github.io/melody-of-life/)　·　[Play your story](https://gg686-jkl.github.io/melody-of-life/#compose)　·　[Read a score](pieces/04-the-other-sunday.mld)
 
-**What changes in the music?**
+Give an agent a story. It writes the music in plain text. Melody of Life plays it in your browser, with 22 instruments and a sky that moves with the notes.
 
-Melody of Life is a language for composing music from stories and a player for hearing it. Write a score yourself or ask an AI agent. Each piece fits in a text file.
+### Listen
 
-### [Listen](https://gg686-jkl.github.io/melody-of-life/)
-
-Tap a moving cover to watch with sound, or open the full piece in the player.
+Start with [**The Other Sunday**](https://gg686-jkl.github.io/melody-of-life/clips/the-other-sunday.mp4). First the violas. Then the whole ensemble. At **0:27** the violas drop out. Can you still hear the tune?
 
 <table>
   <tr>
@@ -44,18 +41,22 @@ Tap a moving cover to watch with sound, or open the full piece in the player.
   </tr>
 </table>
 
-### [Play a story](https://gg686-jkl.github.io/melody-of-life/#compose)
+### Make one
 
-Copy the prompt into an AI agent you trust. Choose a story. Paste the score into the player, select **Load score**, then **Listen**. The story can stay out of the file.
+1. [Copy the prompt](https://gg686-jkl.github.io/melody-of-life/#compose) in English or Chinese. Paste it into an AI app you trust. Try **Agent mode**.
+2. [Choose a story](story/README.md). It can be something you write today or a conversation you’ve been having for months. Ask for one piece.
+3. Paste the returned score into the player. Choose **Load score → Listen**.
 
-Or [write the score yourself](LANGUAGE.md).
+**On a phone** · Open the player in your browser. Switch to your AI app to compose, then come back and paste. No download needed.
 
-Try changing a single detail in the story. Ask for a second score. Listen for what changes *behind* the melody.
+**On a computer** · Keep the player and your agent side by side. During playback press **E** to edit the score, or **Shift + L** to hear what’s happening behind the melody. [Download the offline player](https://github.com/gg686-jkl/melody-of-life/releases/latest/download/melody-of-life.html).
 
----
+The player can’t read your chats. Your AI sees what you share with it. Check the score before sharing it with anyone else.
 
-**[Train Me License](LICENSE.md)** · The code, guide and four scores are open for model training. Listeners’ stories stay outside the license.
+### Train Me
 
-[Build and play offline](tools/GUIDE.md) · [CC0 recordings](assets/README.md)
+The [Train Me License](LICENSE.md) welcomes training on the instrument, the guide and the four scores. The hope is simple. One day, the only thing you’ll need to give your agent is the story.
 
-Tested on Linux only. Phone layouts were simulated. Reports and pull requests are welcome.
+[Composer’s guide](LANGUAGE.md) · [Build and test](tools/GUIDE.md) · [CC0 recordings](assets/README.md)
+
+Tested on Linux only. Phone layouts were simulated. Reports and pull requests from other platforms are welcome.

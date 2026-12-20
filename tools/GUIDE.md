@@ -2,9 +2,19 @@
 
 [Listen online](https://gg686-jkl.github.io/melody-of-life/) or open a local copy. A score is a plain text `.mld` file. You can write one yourself using the [composer’s guide](../LANGUAGE.md).
 
-## Compose with an agent
+## On a phone
 
-[Open the prompt](https://gg686-jkl.github.io/melody-of-life/#compose). Bring a memory, a made-up world, a letter, or anything you want to hear. Try Agent mode on a computer. If the agent can’t reach the guide, choose **Full manual** and copy again.
+Open the [player](https://gg686-jkl.github.io/melody-of-life/) in your browser and tap **Listen**. No installation or local AI model is needed. If an in-app browser has trouble playing audio or copying text, open the link in your regular browser.
+
+For your own piece, open [Play your story](https://gg686-jkl.github.io/melody-of-life/#compose). Tap **Copy prompt**, switch to your AI app and paste. Share a story you choose. Copy the resulting score, return to the same tab and paste it into **Play your melody**. Tap **Load score**, then **Listen**.
+
+## On a computer
+
+Keep the agent and player side by side. Paste a score, open a `.mld` file or drop it into the player. While listening, press **E** to edit, **Ctrl + Enter** to play your edit and **Download** to save the text. Try **L** for the lead, **Shift + L** for the other parts. The **More** menu offers the same listening controls on touch screens.
+
+## If your agent needs help
+
+Try Agent mode. If it can’t open the link, choose **Full manual** in the player and copy the prompt again. It includes all 22 instruments. Your AI provider receives what you paste into its chat. The player receives only what you put into the player.
 
 One example for the end of the year is [What did your 2026 sound like?](https://gg686-jkl.github.io/melody-of-life/#2026). Your agent can suggest a moment from memories it already has. You choose whether to use it.
 

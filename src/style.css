@@ -296,3 +296,12 @@ body.dragging::after { content: "let go to open this piece"; position: fixed; in
 #year .year-range { margin:8px 0 14px; }
 #year strong { color:var(--ink); }
 .support-note { display:block; border-top:1px solid var(--line); padding-top:12px; font-size:13px; color:#bcb9cc; }
+
+.phone-step { display: none; }
+@media (max-width: 640px), (pointer: coarse) {
+  .phone-step { display: inline; }
+  .desk-step { display: none; }
+  .prompt-settings select { font-size: 16px; }
+  #year-copy { width: 100%; }
+  #year { overscroll-behavior: contain; }
+}

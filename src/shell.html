@@ -28,7 +28,7 @@
 <dialog id="year" class="sheet" aria-labelledby="year-title">
   <form method="dialog"><button class="close" aria-label="Close">×</button></form>
   <h2 id="year-title">Play your story</h2>
-  <p>Paste the prompt into an AI you trust. Try <strong>Agent mode</strong> on a computer. Tell it a story or choose one it already knows.</p>
+  <p>Copy the prompt into an AI you trust. Try <strong>Agent mode</strong>. Tell it a story or choose one it already knows.</p>
   <div class="prompt-settings">
   <label>Prompt language
     <select id="year-language">
@@ -43,7 +43,7 @@
     </select>
   </label>
   </div>
-  <small class="year-range">If the link fails, choose “Full manual” and copy again.</small>
+  <small class="year-range" id="year-hint">If the link fails, choose “Full manual” and copy again.</small>
   <button class="year-action" id="year-copy">Copy prompt</button>
   <p id="year-status" role="status"></p>
   <textarea id="year-manual" hidden readonly rows="3" aria-label="Copy prompt manually"></textarea>
@@ -51,8 +51,8 @@
     <pre id="year-extra"></pre>
   </details>
   <h4>Play your melody</h4>
-  <p>Paste the score or open the .mld file. It stays in this tab unless you save it.</p>
-  <textarea id="year-text" aria-label="Paste a score" placeholder="melody: 1" rows="2" spellcheck="false" autocorrect="off" autocomplete="off"></textarea>
+  <p><span class="phone-step">Switch back from your AI app and paste the score here.</span><span class="desk-step">Keep both tabs open. Paste the score here or drop in a .mld file.</span> Choose <strong>Load score</strong>, then <strong>Listen</strong>.</p>
+  <textarea id="year-text" aria-label="Paste a score" placeholder="Paste the score from your AI here" rows="2" spellcheck="false" autocorrect="off" autocomplete="off"></textarea>
   <div class="year-actions"><button class="year-action" id="year-play">Load score</button><button class="year-action" id="year-file">Open .mld file</button></div>
   <button id="year-try">No AI? Edit a short example</button>
   <p id="year-error" role="alert"></p>

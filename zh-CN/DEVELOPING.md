@@ -117,7 +117,7 @@ node tools/add-piece.mjs pieces/05-my-piece.mld
 
 ## 在终端渲染和听音
 
-先运行 `node tools/audition.mjs draft.mld`。它先严格检查乐谱，再实际尝试浏览器渲染；失败时会尝试 Node 音频引擎。生成 WAV 后自动分析，临时目录路径会打印在终端。退出码 0 表示全部完成，1 表示检查失败，2 表示渲染失败，3 表示已有音频但部分分析失败。工具不会自动安装依赖。需要深入检查时，再用下面的单项命令。
+先运行 `node tools/audition.mjs draft.mld`（早期草稿可加 `--quick` 或 `--no-stems` 跳过主旋律/伴奏分轨）。它先严格检查乐谱，再实际尝试浏览器渲染；失败时会尝试 Node 音频引擎。运行期间会实时输出各阶段进度，生成 44.1 kHz 的 `draft.wav` 后并行执行分析与 22.05 kHz 分轨渲染，临时目录路径会打印在终端。退出码 0 表示全部完成，1 表示检查失败，2 表示渲染失败，3 表示已有音频但部分分析失败。工具不会自动安装依赖。需要深入检查时，再用下面的单项命令。
 
 如果检测到旋律再现，先读 `pause.txt`，试着预判下文，再看 `reveal.txt`。核对分析报告、全曲频谱图 `spectrum.png` 和局部频谱图 `closeup.png`。有主旋律和伴奏之分的乐谱还会生成两份分轨音频，用于检查伴奏是否盖过主旋律。改谱后运行 `node tools/audition.mjs draft.mld --compare /path/to/previous/draft.wav`，查看差异图 `diff.png`。
 

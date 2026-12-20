@@ -1,104 +1,199 @@
 // One run for the exact score being delivered. No downloads or package installs.
 // Keep potentially personal audio and diagnostics out of the project directory.
-import { spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import L from '../src/language.js';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const tools = path.dirname(fileURLToPath(import.meta.url));
-const args = process.argv.slice(2);
-const compare = args.length === 3 && args[1] === '--compare';
-if (args.includes('--help') || args[0] === '--compare' || (args.length !== 1 && !compare)) {
-  console.log('Usage: node tools/audition.mjs draft.mld [--compare previous.wav]');
-  console.log('Exit 0: rendered and analyzed. 1: inspection failed. 2: render failed. 3: audio exists but analysis incomplete.');
-  process.exit(args.includes('--help') ? 0 : 1);
+const USAGE = [
+  'Usage: node tools/audition.mjs draft.mld [--compare previous.wav] [--quick | --no-stems]',
+  '  --quick, --no-stems   skip lead/backing stem renders for faster early iterations',
+  '  --compare <prev.wav>  also render diff.png against the previous draft',
+  'Exit 0: rendered and analyzed. 1: inspection failed. 2: render failed. 3: audio exists but analysis incomplete.',
+].join('\n');
+
+function parseArgs(argv) {
+  let score = null, previous = null, quick = false, help = false;
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '--help' || a === '-h') help = true;
+    else if (a === '--quick' || a === '--no-stems') quick = true;
+    else if (a === '--compare') {
+      if (previous !== null || i + 1 >= argv.length || argv[i + 1].startsWith('--')) return null;
+      previous = argv[++i];
+    } else if (a.startsWith('--')) return null;
+    else if (score === null) score = a;
+    else return null;
+  }
+  if (help) return { help: true };
+  if (!score) return null;
+  return { score: path.resolve(score), previous: previous ? path.resolve(previous) : null, quick };
 }
-const score = path.resolve(args[0]);
-const previous = compare ? path.resolve(args[2]) : null;
+
+const tools = path.dirname(fileURLToPath(import.meta.url));
+const parsed = parseArgs(process.argv.slice(2));
+if (!parsed || parsed.help) {
+  console.log(USAGE);
+  process.exit(parsed?.help ? 0 : 1);
+}
+const { score, previous, quick } = parsed;
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mol-audition-'));
 const wav = path.join(dir, 'draft.wav');
-console.log('Node ' + process.versions.node + ' · private working files: ' + dir);
+const startedAt = Date.now();
+const active = new Set();
+const say = (line) => process.stdout.write(line + '\n');
+const elapsed = () => ((Date.now() - startedAt) / 1000).toFixed(1) + 's';
+
+say('Node ' + process.versions.node + ' · private working files: ' + dir);
+if (quick) say('Quick mode: skipping lead/backing stem renders. Rerun without --quick before final delivery.');
+
+const heartbeat = setInterval(() => {
+  if (active.size) say('· working: ' + [...active].join(', ') + ' (' + elapsed() + ')');
+}, 10000);
+if (typeof heartbeat.unref === 'function') heartbeat.unref();
+
+const MAX_OUT = 16 * 1024 * 1024;
 
 function run(name, tool, params, show = false) {
   const log = path.join(dir, name + '.txt');
-  const result = spawnSync(process.execPath, [path.join(tools, tool + '.mjs'), ...params],
-    { encoding: 'utf8', timeout: 180000, maxBuffer: 16 * 1024 * 1024 });
-  const output = [result.stdout, result.stderr, result.error?.message, result.signal]
-    .filter(Boolean).join('\n').trim();
-  fs.writeFileSync(log, output + '\n');
-  console.log(name + ' · ' + (result.status === 0 ? 'ok' : 'failed') + ' · ' + log);
-  if (show || result.status !== 0) console.log(output.slice(0, 2400));
-  return result.status === 0;
+  const t0 = Date.now();
+  active.add(name);
+  say(name + ' · start');
+  return new Promise((resolve) => {
+    let stdout = '', stderr = '', errMsg = '', timedOut = false;
+    const child = spawn(process.execPath, [path.join(tools, tool + '.mjs'), ...params], {
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    const timer = setTimeout(() => {
+      timedOut = true;
+      child.kill('SIGTERM');
+    }, 180000);
+    child.stdout.on('data', (chunk) => { if (stdout.length < MAX_OUT) stdout += chunk; });
+    child.stderr.on('data', (chunk) => { if (stderr.length < MAX_OUT) stderr += chunk; });
+    child.on('error', (err) => { errMsg = err.message; });
+    child.on('close', (status, signal) => {
+      clearTimeout(timer);
+      active.delete(name);
+      const output = [stdout, stderr, errMsg, timedOut ? 'Timed out after 180s' : signal]
+        .filter(Boolean).join('\n').trim();
+      fs.writeFileSync(log, output + '\n');
+      const ok = status === 0 && !timedOut;
+      const dur = ((Date.now() - t0) / 1000).toFixed(1) + 's';
+      say(name + ' · ' + (ok ? 'ok' : 'failed') + ' (' + dur + ') · ' + log);
+      if ((show || !ok) && output) say(output.slice(0, 2400));
+      resolve(ok);
+    });
+  });
 }
 
-if (!run('inspect', 'inspect', [score, '--strict'], true)) {
-  console.error('Inspection failed. Correct the input and rerun. Rendering has not been tested.');
-  process.exit(1);
-}
+const file = (name) => path.join(dir, name);
+const readLog = (name) => fs.readFileSync(file(name + '.txt'), 'utf8');
+const valid = (name) => fs.existsSync(file(name)) && fs.statSync(file(name)).size > 44;
 
-// Try real renders, even when the browser or Node version looks unpromising.
-let used;
-for (const engine of ['chrome', 'node']) {
-  fs.rmSync(wav, { force: true });
-  if (!run('render-' + engine, 'render', [score, wav, '--engine', engine], true)) continue;
-  if (fs.existsSync(wav) && fs.statSync(wav).size > 44) {
-    used = engine;
-    break;
+async function main() {
+  if (!await run('inspect', 'inspect', [score, '--strict'], true)) {
+    console.error('Inspection failed. Correct the input and rerun. Rendering has not been tested.');
+    process.exitCode = 1;
+    return;
   }
-  console.error(engine + ' returned no audio data.');
-}
-if (!used) {
-  console.error('Inspection passed. Both render attempts failed. See render logs above and retry after fixing the reported cause.');
-  process.exit(2);
-}
 
-const file = name => path.join(dir, name);
-const log = name => fs.readFileSync(file(name + '.txt'), 'utf8');
-const valid = name => fs.existsSync(file(name)) && fs.statSync(file(name)).size > 44;
-console.log('Rendered with ' + used + ' · ' + wav);
-const checks = [];
-const photo = (name, inputs) => run(name, 'photo', [wav, file(name + '.png'), ...inputs]) && valid(name + '.png');
+  // Try real renders, even when the browser or Node version looks unpromising.
+  let used;
+  for (const engine of ['chrome', 'node']) {
+    fs.rmSync(wav, { force: true });
+    if (!await run('render-' + engine, 'render', [score, wav, '--engine', engine], true)) continue;
+    if (valid('draft.wav')) {
+      used = engine;
+      break;
+    }
+    console.error(engine + ' returned no audio data.');
+  }
+  if (!used) {
+    console.error('Inspection passed. Both render attempts failed. See render logs above and retry after fixing the reported cause.');
+    process.exitCode = 2;
+    return;
+  }
 
-// Save a blind first pass separately. The composer must make the prediction.
-checks.push(run('pause', 'listen', [wav, '--pause']));
-const at = log('pause').match(/^## Pause at (\d+:\d+\.\d+)/m)?.[1];
-if (at) {
-  console.log('Read pause.txt first. Predict what follows at ' + at + ' before opening reveal.txt.');
-  checks.push(run('reveal', 'listen', [wav, '--reveal', at]));
-}
-const compiled = L.compile(fs.readFileSync(score, 'utf8'));
-const roles = new Set(compiled.sounds.filter(s => !s.muted).map(s => !!s.lead));
-const mixArgs = [];
-if (compiled.hasLead && roles.size === 2) {
-  for (const mix of ['lead', 'backing']) {
-    const stem = mix + '.wav';
-    const ok = run(mix, 'render', [score, file(stem), '--mix', mix, '--engine', used], true) && valid(stem);
+  say('Rendered with ' + used + ' · ' + wav);
+  const compiled = L.compile(fs.readFileSync(score, 'utf8'));
+  const roles = new Set(compiled.sounds.filter((s) => !s.muted).map((s) => !!s.lead));
+  const wantStems = !quick && compiled.hasLead && roles.size === 2;
+  const photo = (name, inputs) => run(name, 'photo', [wav, file(name + '.png'), ...inputs]).then((ok) => ok && valid(name + '.png'));
+  const checks = [];
+
+  // Save a blind first pass separately. The composer must make the prediction.
+  const pauseChain = (async () => {
+    const ok = await run('pause', 'listen', [wav, '--pause']);
     checks.push(ok);
-    if (ok) mixArgs.push('--' + mix, file(stem));
+    const at = readLog('pause').match(/^## Pause at (\d+:\d+\.\d+)/m)?.[1];
+    if (at) {
+      say('Read pause.txt first. Predict what follows at ' + at + ' before opening reveal.txt.');
+      checks.push(await run('reveal', 'listen', [wav, '--reveal', at]));
+    }
+  })();
+
+  // Keep at most two render processes alive at once for low-memory sandboxes.
+  // Stems use 22.05 kHz (matching balance): feel.mjs compares 200 ms RMS envelopes.
+  const mixArgs = [];
+  const stemsDone = (async () => {
+    if (!wantStems) {
+      if (!quick) say('No separate lead and backing parts. Skipping stem comparison.');
+      return;
+    }
+    const results = await Promise.all(['lead', 'backing'].map(async (mix) => {
+      const stem = mix + '.wav';
+      const ok = (await run(mix, 'render', [score, file(stem), '--mix', mix, '--rate', '22050', '--engine', used], true)) && valid(stem);
+      checks.push(ok);
+      return { mix, stem, ok };
+    }));
+    if (results.every((r) => r.ok)) {
+      for (const r of results) mixArgs.push('--' + r.mix, file(r.stem));
+    }
+  })();
+
+  const balanceChain = stemsDone.then(async () => {
+    checks.push(await run('balance', 'render', [score, '--balance', '--engine', used]));
+  });
+
+  const feelChain = stemsDone.then(async () => {
+    checks.push(await run('feel', 'feel', mixArgs.length === 4 ? [wav, ...mixArgs] : [wav]));
+    // Focus on the first sustained masking event, otherwise the fullest moment.
+    // Use a bounded window even for open-ended pieces.
+    const feel = readLog('feel');
+    const focus = feel.match(/Backing ahead of lead \*\*(\d+):(\d+\.\d+)/) ||
+      feel.match(/Fullest moment: \*\*(\d+):(\d+\.\d+)/);
+    const center = focus ? Number(focus[1]) * 60 + Number(focus[2]) : 10;
+    const from = Math.max(0, Math.min(center - 10, compiled.duration - 20));
+    checks.push(await photo('closeup', ['--from', from.toFixed(2), '--to', (from + 20).toFixed(2), '--fmin', '60', '--fmax', '2200']));
+  });
+
+  const tasks = [
+    pauseChain,
+    balanceChain,
+    feelChain,
+    photo('spectrum', []).then((ok) => checks.push(ok)),
+    run('listen', 'listen', [wav]).then((ok) => checks.push(ok)),
+  ];
+  if (previous) {
+    tasks.push(run('diff', 'photo', [previous, file('diff.png'), '--compare', wav])
+      .then((ok) => checks.push(ok && valid('diff.png'))));
   }
-} else {
-  console.log('No separate lead and backing parts. Skipping stem comparison.');
+  await Promise.all(tasks);
+
+  if (!checks.every(Boolean)) {
+    console.error('Audio was rendered. Some analyses failed. Review the WAV and the logs.');
+    process.exitCode = 3;
+  } else {
+    const note = quick ? ' (quick mode; rerun without --quick before final delivery)' : '';
+    say('Done in ' + elapsed() + note + '. Open spectrum.png and closeup.png. Review the WAV and reports. After edits rerun with --compare ' + JSON.stringify(wav));
+  }
 }
-checks.push(run('feel', 'feel', mixArgs.length === 4 ? [wav, ...mixArgs] : [wav]));
-checks.push(photo('spectrum', []));
-// Focus on the first sustained masking event, otherwise the fullest moment.
-// Use a bounded window even for open-ended pieces.
-const feel = log('feel');
-const focus = feel.match(/Backing ahead of lead \*\*(\d+):(\d+\.\d+)/) ||
-  feel.match(/Fullest moment: \*\*(\d+):(\d+\.\d+)/);
-const center = focus ? Number(focus[1]) * 60 + Number(focus[2]) : 10;
-const from = Math.max(0, Math.min(center - 10, compiled.duration - 20));
-checks.push(photo('closeup', ['--from', from.toFixed(2), '--to', (from + 20).toFixed(2), '--fmin', '60', '--fmax', '2200']));
-checks.push(run('listen', 'listen', [wav]));
-checks.push(run('balance', 'render', [score, '--balance', '--engine', used]));
-if (previous) {
-  checks.push(run('diff', 'photo', [previous, file('diff.png'), '--compare', wav]) && valid('diff.png'));
-}
-if (!checks.every(Boolean)) {
-  console.error('Audio was rendered. Some analyses failed. Review the WAV and the logs.');
-  process.exitCode = 3;
-} else {
-  console.log('Open spectrum.png and closeup.png. Review the WAV and reports. After edits rerun with --compare ' + JSON.stringify(wav));
-}
+
+main()
+  .catch((err) => {
+    console.error(err?.message || err);
+    process.exitCode = 2;
+  })
+  .finally(() => clearInterval(heartbeat));

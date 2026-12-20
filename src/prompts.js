@@ -13,7 +13,7 @@ function create({ manual, recap = false, notesIn = '', story = '' } = {}) {
   const language = /^[A-Za-z][A-Za-z ()-]{1,40}$/.test(notesIn) && notesIn !== 'English' ? ' Write the score’s notes in ' + notesIn + '.' : '';
   const guideText = manual ? '\n\nFull guide (already supplied):\n' + manual.trim()
     : '\n\nBefore composing, read one complete guide. Prefer terminal access where permitted:\n' +
-      'curl -fsSL -A "Melody-of-Life-Composer/1.0" ' + mirror +
+      'curl -fsSL ' + mirror +
       '\nBackup: ' + guide +
       '\nIf inaccessible or incomplete, try both URLs via permitted curl or browser. Only if all fail, request “Include the whole guide” and wait.';
   const material = recap ? '' : '\n\nMy story:\n\n' + (String(story).trim() || '(your story)');

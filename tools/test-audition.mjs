@@ -26,24 +26,51 @@ try {
     fs.appendFileSync('events', stage + ' ');
     if (process.env.FAIL.split(',').includes(stage)) process.exit(1);
     if (stage === 'inspect' && !args.includes('--strict')) process.exit(1);
+    if ((stage === 'lead' || stage === 'backing') && (args[args.indexOf('--rate') + 1] !== '22050')) process.exit(1);
+    if ((stage === 'render-chrome' || stage === 'render-node') && args.includes('--rate')) process.exit(1);
     if (stage === 'pause' && process.env.RETURN) console.log('## Pause at 0:14.50');
     if (stage === 'reveal' && args.at(-1) !== '0:14.50') process.exit(1);
     if (stage === 'feel' && ['--lead', '--backing'].some(flag => args.includes(flag) !== !!process.env.STEMS)) process.exit(1);
     if (tool === 'photo' || (tool === 'render' && !args.includes('--balance'))) fs.writeFileSync(args[1], Buffer.alloc(128));
   `;
-  for (const name of ['inspect','render','feel','listen','photo']) {
+  for (const name of ['inspect', 'render', 'feel', 'listen', 'photo']) {
     fs.writeFileSync(path.join(root, name + '.mjs'), stub);
   }
-  function scenario(fail, status, expected, lead = true, repeat = true) {
+  function scenario(fail, status, expected, { lead = true, repeat = true, extra = [] } = {}) {
     const score = 'melody: 1\nvoice hand: piano\nvoice bow: violin\nscene "1"' + (lead ? ' lead=hand' : '') + '\n  hand: D4:4\n  bow: D3:4';
     fs.writeFileSync(path.join(root, 'a score.mld'), score);
-    const extra = expected.endsWith(' diff') ? ['--compare', 'previous.wav'] : [];
     fs.writeFileSync(path.join(root, 'events'), '');
+    const quick = extra.includes('--quick') || extra.includes('--no-stems');
     const result = spawnSync(process.execPath, ['audition.mjs', 'a score.mld', ...extra], {
-      cwd: root, encoding: 'utf8', env: { ...process.env, FAIL: fail, RETURN: repeat ? "1" : "", STEMS: lead && !/lead|backing/.test(fail) ? "1" : "", TMPDIR: root, TEMP: root, TMP: root },
+      cwd: root,
+      encoding: 'utf8',
+      env: { ...process.env, FAIL: fail, RETURN: repeat ? '1' : '', STEMS: lead && !quick && !/lead|backing/.test(fail) ? '1' : '', TMPDIR: root, TEMP: root, TMP: root },
     });
-    assert.equal(result.status, status, result.stderr);
-    assert.equal(fs.readFileSync(path.join(root, 'events'), 'utf8').trim(), expected);
+    assert.equal(result.status, status, result.stdout + '\n' + result.stderr);
+    const actual = fs.readFileSync(path.join(root, 'events'), 'utf8').trim().split(/\s+/).filter(Boolean);
+    const want = expected.split(/\s+/).filter(Boolean);
+    assert.deepEqual([...actual].sort(), [...want].sort(), `expected stages ${expected}, got ${actual.join(' ')}`);
+    const pos = (name) => actual.indexOf(name);
+    const before = (a, b) => {
+      if (pos(a) >= 0 && pos(b) >= 0) assert(pos(a) < pos(b), `${a} must run before ${b} (${actual.join(' ')})`);
+    };
+    before('inspect', 'render-chrome');
+    before('render-chrome', 'render-node');
+    for (const s of ['pause', 'reveal', 'lead', 'backing', 'feel', 'spectrum', 'closeup', 'listen', 'balance-chrome', 'balance-node', 'diff']) {
+      before('render-chrome', s);
+      before('render-node', s);
+    }
+    before('pause', 'reveal');
+    before('lead', 'feel');
+    before('backing', 'feel');
+    before('lead', 'balance-chrome');
+    before('backing', 'balance-chrome');
+    before('feel', 'closeup');
+    assert.match(result.stdout, /inspect · start/);
+    if (status === 0) {
+      assert.match(result.stdout, /render-(chrome|node) · ok \(/);
+      if (quick) assert.match(result.stdout, /Quick mode/);
+    }
   }
   scenario('inspect', 1, 'inspect');
   const normal = 'inspect render-chrome pause reveal lead backing feel spectrum closeup listen balance-chrome';
@@ -52,11 +79,14 @@ try {
   scenario('render-chrome,render-node', 2, 'inspect render-chrome render-node');
   scenario('spectrum', 3, normal);
   scenario('lead', 3, normal);
-  scenario('', 0, normal.replace(' lead backing', ''), false);
-  scenario('', 0, normal.replace(' reveal', ''), true, false);
-  scenario('', 0, normal + ' diff');
-  scenario('diff', 3, normal + ' diff');
-  console.log('10 audition paths passed.');
+  scenario('', 0, normal.replace(' lead backing', ''), { lead: false });
+  scenario('', 0, normal.replace(' reveal', ''), { lead: true, repeat: false });
+  scenario('', 0, normal + ' diff', { extra: ['--compare', 'previous.wav'] });
+  scenario('diff', 3, normal + ' diff', { extra: ['--compare', 'previous.wav'] });
+  scenario('', 0, normal.replace(' lead backing', ''), { extra: ['--quick'] });
+  scenario('', 0, normal.replace(' lead backing', ''), { extra: ['--no-stems'] });
+  scenario('', 0, normal.replace(' lead backing', '') + ' diff', { extra: ['--quick', '--compare', 'previous.wav'] });
+  console.log('13 audition paths passed.');
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }

@@ -243,5 +243,44 @@ check('an empty file is fine', (() => { try { L.compile(''); return true; } catc
   check('an unknown instrument names only the recordings', /piano, violin, viola, cello, bass, strings, flute, harp and glass/.test(odd.warnings[0].msg) && !/marimba/.test(odd.warnings[0].msg));
 }
 
+// Out-of-range pitch hints pinpoint scene, timestamp, pitch, and source line while staying advisory.
+{
+  const { inspect } = await import('./inspect-core.mjs');
+  const os = await import('node:os');
+  const path = await import('node:path');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mol-inspect-'));
+  const scoreFile = path.join(tmp, 'stretch.mld');
+  const src = [
+    'melody: 1',
+    'tempo: 60',
+    'voice low: cello sample=cellos',
+    'phrase drop: G2:1 F2:1 C2:1',
+    'scene "first"',
+    '  low: G2:2',
+    'scene "second"',
+    '  low: drop',
+    '  ',
+  ].join('\n');
+  fs.writeFileSync(scoreFile, src);
+  const lines = [];
+  const oldLog = console.log;
+  const oldCode = process.exitCode;
+  process.exitCode = undefined;
+  console.log = (...a) => lines.push(a.join(' '));
+  try {
+    inspect(L, { cellos: [43, 47, 50, 53, 57, 60, 64] }, [scoreFile, '--strict']);
+    const exitCode = process.exitCode;
+    const out = lines.join('\n');
+    check('out-of-range hints stay advisory under --strict', !exitCode, 'exitCode=' + exitCode);
+    check('out-of-range hint reports scene, timestamp, pitch, and line',
+      /~ low: 1 note below F2, up to 7 semitones under the lowest recording \(G2\)/.test(out) &&
+      /at scene 2 @ 0:04\.00 C2 \(line 4\)/.test(out), out);
+  } finally {
+    console.log = oldLog;
+    process.exitCode = oldCode;
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

@@ -29,7 +29,7 @@ cd melody-of-life
 2. **Only if Git is missing, cloning fails or the checkout lacks the tools**, get the same instrument from Pages if permitted. Use a fresh directory. Check the download and extraction before proceeding. If both retrieval methods fail, report the errors and continue at step 3. This package includes the renderer and recordings.
 
 ```sh
-curl -fSL --retry 2 --max-time 120 -A 'Melody-of-Life-Composer/1.0' https://gg686-jkl.github.io/melody-of-life/composer.tar.gz -o composer.tar.gz
+curl -fSL --retry 2 --max-time 120 https://gg686-jkl.github.io/melody-of-life/composer.tar.gz -o composer.tar.gz
 tar -xzf composer.tar.gz
 cd melody-composer
 ```
@@ -44,7 +44,9 @@ Save the score outside tracked files. From the folder containing `tools/`, run t
 node tools/audition.mjs draft.mld
 ```
 
-This checks the score first, looks for Chrome, Chromium or Edge to render a WAV, then tries the Node audio engine if necessary. It prints the temporary folder for this run. Read the results.
+For fast early iterations, add `--quick` (or `--no-stems`) to skip the `lead.wav`/`backing.wav` stem renders. Run the full command above before final delivery.
+
+This checks the score first, looks for Chrome, Chromium or Edge to render a WAV, then tries the Node audio engine if necessary. It prints live progress as each stage starts and finishes, runs independent analyses and 22.05 kHz masking stems concurrently (keeping `draft.wav` at 44.1 kHz), and prints the temporary folder for this run. Read the results.
 
 - **Exit 1 — inspection failed.** Read the line warnings, fix them and rerun. Check scene lengths, rests, pitch range hints and the beats where voices meet. A score error tells you nothing about audio availability.
 - **Exit 2 — both renders failed.** Inspect both errors. Set `CHROME_PATH` if a browser is installed elsewhere. With Node 22+ and permission to install dependencies, run `npm install --no-save node-web-audio-api` if missing, then retry the same audition command. Check for another installed Node version if needed. Respect install and network restrictions. If still blocked, report the actual failed step and concise cause.
@@ -64,7 +66,7 @@ Generating a file alone does not count as hearing or seeing it. Use the text rep
 Return **one complete plain-text .mld score** in one fenced code block labeled **melody**. You may also attach the same file. Outside the score, give one short line of evidence. For a render, use the actual engine, duration and peak from the log and give one timestamped observation that informed a change or a choice to keep something, if available. Otherwise identify the step you attempted, the concrete blocker and what remains untested. If you did not try a step, say so. Keep paths, logs and private text out of the response.
 
 
-In `notes:`, tell the listener about the piece in your own words: what you heard, what you tried and what surprised you. The player shows them under **about this piece**. The score may be shared, so keep names, personal dates and quotes out of all of it, notes included. Use a neutral title, musical identifiers and numbered scenes. Include `story:` only by explicit request.
+In `notes:`, tell the listener about the piece in your own words: what you heard, what you tried and what surprised you. The player shows them under **about this piece**. The score may be shared, so keep names, personal dates and quotes out of all of it, notes included. Pick an arbitrary integer for `seed:`, not a date or year. Use a neutral title, musical identifiers and numbered scenes. Include `story:` only by explicit request.
 
 ## A playable example
 
@@ -153,7 +155,7 @@ A file is lines of text. In order, usually:
 | `by:` / `date:` | who wrote it, and when | |
 | `tempo:` | beats per minute for every scene that doesn't set its own | 90 |
 | `key:` | the key, e.g. `D major`, `B minor`, `E dorian`, `A minor-pentatonic`. Used by chance (`wander`, `vary`, `shift`). It does not change the notes you write. | C major |
-| `seed:` | a number. Chance in the piece is drawn from it, so the same seed always gives the same performance. | fixed default |
+| `seed:` | an arbitrary integer unrelated to personal dates. Chance in the piece is drawn from it, so the same seed always gives the same performance. | fixed default |
 | `room:` | the space everything plays in: `dry`, `studio`, `room`, `hall`, `night`, `cathedral`, `space`. An optional number after it scales the reverb, e.g. `room: night 0.8`. | room |
 | `look:` | the light at the start: see *Light*. | night |
 | `tuning:` | A4 in Hz | 440 |

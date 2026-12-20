@@ -118,7 +118,7 @@ Because the public form drops the notes, the line a listener sees before a built
 
 ## Render and listen from the terminal
 
-Run `node tools/audition.mjs draft.mld` first. It runs strict inspection, attempts a browser render, retries with the Node audio engine on failure, and analyzes the WAV. It prints the path to its private temporary directory. Exit codes are 0 for complete, 1 for failed inspection, 2 for failed rendering and 3 for rendered audio with incomplete analysis. It never installs dependencies. Use the individual commands below for follow-up.
+Run `node tools/audition.mjs draft.mld` first (add `--quick` or `--no-stems` to skip lead/backing stem renders during early drafts). It runs strict inspection, attempts a browser render, retries with the Node audio engine on failure, prints live per-stage progress, and runs independent analyses and 22.05 kHz masking stems concurrently while keeping `draft.wav` at 44.1 kHz. It prints the path to its private temporary directory. Exit codes are 0 for complete, 1 for failed inspection, 2 for failed rendering and 3 for rendered audio with incomplete analysis. It never installs dependencies. Use the individual commands below for follow-up.
 
 Read `pause.txt` before `reveal.txt` when a return is detected. Review the reports, `spectrum.png` and `closeup.png`. Scores with separate lead and backing parts also produce two WAVs for the masking check. After edits, run `node tools/audition.mjs draft.mld --compare /path/to/previous/draft.wav` and inspect `diff.png`.
 

@@ -38,14 +38,45 @@ export function inspect(L, roots, args = process.argv.slice(2)) {
     if (!r.length) continue;
     const lo = Math.max(lowest[v.sample] ?? 0, Math.min(...r) - 2), hi = Math.max(...r) + 2;
     const first = Math.min(...r), last = Math.max(...r);
-    let below = 0, above = 0, down = 0, up = 0;
+    let below = [], above = [], down = 0, up = 0;
+    const sceneAt = (t) => {
+      const sc = c.scenes.find((x) => t >= x.t - 1e-6 && t < x.end + 1e-6) || c.scenes[c.scenes.length - 1];
+      return sc ? sc.index + 1 : null;
+    };
+    const where = (h) => {
+      const parts = [];
+      if (h.scene != null) parts.push(`scene ${h.scene}`);
+      parts.push(`@ ${L.clock(h.t, true)} ${L.midiName(h.midi)}`);
+      if (h.line != null) parts.push(`(line ${h.line})`);
+      return parts.join(' ');
+    };
+    const detail = (hits) => {
+      const firstFew = hits.slice(0, 3);
+      const worst = hits.reduce((a, b) => (b.dist > a.dist ? b : a));
+      const shown = firstFew.map(where).join(', ');
+      return firstFew.includes(worst) ? `at ${shown}` : `at ${shown} · furthest: ${where(worst)}`;
+    };
     for (const s of by[v.name] || []) for (const pt of s.pts) {
-      if (pt[1] < lo) { below++; down = Math.max(down, Math.round(first - pt[1])); }
-      else if (pt[1] > hi) { above++; up = Math.max(up, Math.round(pt[1] - last)); }
+      const t = s.t + pt[0];
+      if (pt[1] < lo) {
+        const dist = Math.round(first - pt[1]);
+        down = Math.max(down, dist);
+        below.push({ t, midi: pt[1], dist, scene: sceneAt(t), line: s.line });
+      } else if (pt[1] > hi) {
+        const dist = Math.round(pt[1] - last);
+        up = Math.max(up, dist);
+        above.push({ t, midi: pt[1], dist, scene: sceneAt(t), line: s.line });
+      }
     }
     const n = (k) => k + (k === 1 ? ' note' : ' notes');
-    if (below) console.log(`  ~ ${v.name}: ${n(below)} below ${L.midiName(lo)}, up to ${down} semitones under the lowest recording (${L.midiName(first)}). Listen to them.`);
-    if (above) console.log(`  ~ ${v.name}: ${n(above)} above ${L.midiName(hi)}, up to ${up} semitones over the highest recording (${L.midiName(last)}). Listen to them.`);
+    if (below.length) {
+      console.log(`  ~ ${v.name}: ${n(below.length)} below ${L.midiName(lo)}, up to ${down} semitones under the lowest recording (${L.midiName(first)}). Listen to them.`);
+      console.log(`      ${detail(below)}`);
+    }
+    if (above.length) {
+      console.log(`  ~ ${v.name}: ${n(above.length)} above ${L.midiName(hi)}, up to ${up} semitones over the highest recording (${L.midiName(last)}). Listen to them.`);
+      console.log(`      ${detail(above)}`);
+    }
   }
   if (voice) {
     const f = parseFloat(from), t = parseFloat(to);

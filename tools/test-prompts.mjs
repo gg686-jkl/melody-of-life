@@ -35,9 +35,9 @@ for (const recap of [false, true]) for (const inline of [false, true]) {
   assert(!text.includes('node inspect.mjs'));
   assert.equal(text.includes('Only if all fail'), !inline);
   if (!inline) {
-    assert(text.indexOf('curl -fsSL -A') < text.indexOf('Only if all fail'));
+    assert(!text.includes('Melody-of-Life-Composer'), 'Do not override sandbox User-Agent');
+    assert(text.indexOf('curl -fsSL https://gg686-jkl.github.io/melody-of-life/LANGUAGE.txt') < text.indexOf('Only if all fail'));
     assert(text.includes('via permitted curl or browser'));
-    assert(text.includes('curl -fsSL -A "Melody-of-Life-Composer/1.0" https://gg686-jkl.github.io/melody-of-life/LANGUAGE.txt'));
   }
   assert.equal(text.includes(manual.trim()), inline);
   assert.match(text, /^Be my composer\./);
@@ -76,6 +76,11 @@ assert(published.includes('Feel free to imagine'));
 assert(published.includes('No music or draft score in this turn.'));
 assert(!published.includes('write it in one go'));
 assert(/In `notes:`, tell the listener[^.]*: what you heard, what you tried and what surprised you/.test(published), 'The guide asks for notes');
+assert(!published.includes('Melody-of-Life-Composer'), 'Guide does not override sandbox User-Agent');
+assert(!manual.includes('Melody-of-Life-Composer'), 'Local manual does not override sandbox User-Agent');
+assert(published.includes('arbitrary integer unrelated to personal dates'), 'Guide reminds not to put dates in seed:');
+assert(published.includes('Pick an arbitrary integer for `seed:`, not a date or year.'), 'Privacy note warns about seed:');
+assert(published.includes('--quick'), 'Guide documents fast-draft mode');
 assert(published.includes('keep names, personal dates and quotes out of all of it, notes included'), 'The guide keeps personal details out of the score');
 
 const score = 'melody: 1\nvoice piano: piano\nscene "1"\n  piano: { _:1 [D3 A3]:1 }*2 D4:4(p<mp>pp)';

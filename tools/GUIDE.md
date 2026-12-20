@@ -2,9 +2,9 @@
 
 ## The website
 
-Open [Make one from your story](https://gg686-jkl.github.io/melody-of-life/#compose). Copy the prompt, give it to any AI and tell it your story. Paste back the score it writes, press **Load score**, then **listen**. It works the same on a phone and a computer. The score is turned into sound in your browser, so nothing you paste leaves your device. Your AI provider does see what you tell it.
+Open [Make one from your story](https://gg686-jkl.github.io/melody-of-life/#compose). Copy the prompt, give it to any AI and tell it your story. Paste back the score it writes, press **Load score**, then **listen**. Use it on a phone or a computer. The score is turned into sound in your browser, so nothing you paste leaves your device. Your AI provider does see what you tell it.
 
-If your AI can’t open links, tick **Include the whole guide** and copy the prompt again. The language button at the top right switches the player to Chinese. The prompt stays English, and you can tell your story in any language.
+If your AI can’t open links, tick **Include the whole guide** and copy the prompt again. You can tell your story in any language. The button at the top right switches the player between English and Chinese.
 
 Need an idea for a story? See [story/README.md](../story/README.md).
 
@@ -28,4 +28,4 @@ Build it on your own computer, put your own copy online, or change the instrumen
 
 ## Tested so far
 
-Omarchy (Arch Linux) in Chrome. Phone screens were simulated there. Windows, macOS, iOS and Android haven’t been tried yet. A report with your browser, system and a small made-up score helps a lot. Please keep personal stories out of reports.
+Only tested on Omarchy so far. Windows, macOS, iPhone and Android haven’t been tried yet. If you try one, a short report with your system, your browser and a small made-up score helps a lot. Please keep personal stories out of reports.

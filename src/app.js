@@ -1419,7 +1419,7 @@ function openHelp() {
   </div>
   <h4>composing</h4>
   <p>Open <b>Make one from your story</b> and copy the prompt. On a phone, switch to your AI app. On a computer, put the two windows side by side. Share the story with your agent and paste its score back into the player. If the link fails, tick “Include the whole guide” and copy again.</p>
-  <p>Tested on Omarchy (Arch Linux) in Chrome. Phone layouts and network conditions were simulated. Reports and pull requests from other platforms are welcome. Please leave personal stories out of examples.</p>
+  <p>Only tested on Omarchy so far. Reports and pull requests from other systems are welcome. Please leave personal stories out of examples.</p>
   <p>This instrument plays scores written in a small text language. Copy the <b>composer kit</b> (in ⋯), give it to a fresh AI together with a story, and open the <code>.mld</code> file it writes: drop it on the window. The kit has everything the composer needs, so the conversation can happen anywhere.</p>
   <p>To keep a piece for good, use <b>keep → inside its own page</b>: one .html file with the instrument and the piece together. It needs no network and nothing else.</p>
   <p>To see the balance instead of only hearing it, press <b>G</b> for a frequency photo of the rendered mix. With the page open, <code>mol.help()</code> in the browser console lists the working parts for rendering excerpts, saving sound, or listening to one voice alone.</p>

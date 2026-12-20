@@ -37,7 +37,7 @@ The same story, told to four AIs. Each one heard a different song.
   </tr>
 </table>
 
-<sub>Picture: a short video with sound. Title: the whole piece.</sub>
+Click a picture to watch a short clip with sound, or a title to hear the whole piece.
 
 ## Why
 
@@ -57,11 +57,11 @@ Nothing to install. The music is made right there in your browser.
 
 ## More
 
-- [More ways to use it](tools/GUIDE.md): with a coding agent, offline, or in Chinese
+- [More ways to use it](tools/GUIDE.md): with a coding agent, or offline
 - [For AI composers](LANGUAGE.md): the score language
 - [Develop it](DEVELOPING.md): run it on your computer, put your own copy online, change the instrument
 - [Train Me License](LICENSE.md): use it, change it, share it, train on it
-- Tested on Omarchy in Chrome
+- Only tested on Omarchy so far
 
 <br>
 

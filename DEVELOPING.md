@@ -129,7 +129,7 @@ Rendering drives the real instrument in headless Chrome, Chromium or Edge. If it
 
 ## Tested so far
 
-Omarchy (Arch Linux) in Chrome, with Node.js 22.4 and 26. Windows, macOS, iOS and Android haven't been tried yet. A report or a pull request is welcome. Please use a made-up score and keep personal stories out of reports.
+Only tested on Omarchy so far, with Node.js 22.4 and 26. Windows, macOS, iPhone and Android haven't been tried yet. A report or a pull request is welcome. Please use a made-up score and keep personal stories out of reports.
 
 ## License
 

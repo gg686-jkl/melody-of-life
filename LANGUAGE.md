@@ -57,36 +57,38 @@ This only shows how to write things down. Here, `lead` marks which voice carries
 - `C#4:1/2` is half a beat. Durations carry forward in the same line. `_:2` rests two beats. `[D3 A3]:2` plays two pitches together. `( D4 E4 )` slurs. Use `pp`, `p`, `mp`, `mf`, `f` for dynamics.
 - Check voice identifiers, octaves, instrument ranges and total beats. For an endless piece, see `open` below.
 
-The score language has 22 voices. The exact instrument names are `piano`, `fortepiano`, `organ`, `violin`, `viola`, `cello`, `hum`, `flute`, `clarinet`, `flugel`, `nylon`, `marimba`, `glass`, `bell`, `harp`, `keys`, `bass`, `kit`, `tick`, `pad`, `strings`, `room`.
+The score language has 22 instruments. In alphabetical order, the exact names are `bass`, `bell`, `cello`, `clarinet`, `flugel`, `flute`, `fortepiano`, `glass`, `harp`, `hum`, `keys`, `kit`, `marimba`, `nylon`, `organ`, `pad`, `piano`, `room`, `strings`, `tick`, `viola`, `violin`.
 
 ## The instruments
 
+None of them is the house sound, and the order below is only the alphabet. The examples in this guide use whichever instrument shows the notation; they aren't suggestions. Choose from the story, and from what you hear in it.
+
 | name | range | character |
 |---|---|---|
-| `piano` | A0–C8 | a grand piano. Pedal with `ped`. Chords, arpeggios, melody. |
-| `fortepiano` | A0–C8 | an 18th-century wooden fortepiano: leather hammer, fast singing decay, clean escapement and knee-lever damping (`ped`/`unped`) |
-| `organ` | C1–G7 | a steady pipe organ: *Gedackt 8'* to *Principal* plenum via `bright=`, no vibrato, brief pipe chiff |
-| `violin` | G3–E7 | a solo violin: bowed, with vibrato that arrives after the note settles, slides with `~`, one bow per slur. |
-| `viola` | C3–E6 | a darker violin |
-| `cello` | C2–E5 | a solo cello |
-| `hum` | A2–G5 | someone humming, or singing on a vowel (`vowel=mm/oo/oh/ah/ee`). Scoops into notes, glides, breathes. |
-| `flute` | C4–C7 | a breathy flute |
+| `bass` | E1–C4 | an upright bass, plucked |
+| `bell` | C3–E7 | a small bell, long ring, slightly out of tune with itself |
+| `cello` | C2–E5 | a solo cello: bowed, with vibrato, slides with `~`, one bow per slur |
 | `clarinet` | D3–G6 | single reed in concert pitch. Try low, long slurs for a hollow tone, then climb above Bb4 for the clarion register. `bright=` adds edge. |
 | `flugel` | F#3–C6 | flugelhorn in concert pitch. Round on a quiet entrance, brassier as the player pushes. Try `G4:4(p<f>pp bloom)`, a fall with `~`, or punch an entrance with `!`. |
-| `nylon` | E2–E6 | fingerstyle classical guitar. `bright=0.12` plucks near the neck, `bright=0.9` near the bridge. Roll a chord with `/`, use `ped` for a ringing arpeggio, or damp early with `'`. The legacy alias `guitar` still plays harp. |
-| `marimba` | C2–C7 | wooden bars and tuned tubes. Set `bright=` low for yarn mallets, high for a woody knock. Low bars resonate longer. Try a rapid alternation with small dynamic changes for a sustained roll. |
+| `flute` | C4–C7 | a breathy flute: one breath per slur, vibrato that grows on long notes |
+| `fortepiano` | A0–C8 | an 18th-century wooden fortepiano: leather hammer, fast singing decay, clean escapement and knee-lever damping (`ped`/`unped`) |
 | `glass` | C4–C8 | struck glass: a tap of light, clear and short |
-| `bell` | C3–E7 | a small bell, long ring, slightly out of tune with itself |
-| `harp` | E1–G7 | plucked strings |
+| `harp` | E1–G7 | a concert harp: plucked strings that ring on. `ped` lets them sound together, and `/` rolls a chord. |
+| `hum` | A2–G5 | someone humming, or singing on a vowel (`vowel=mm/oo/oh/ah/ee`). Scoops into notes, glides, breathes. |
 | `keys` | E1–E7 | a soft electric piano: warm, round, a little tine on top |
-| `bass` | E1–C4 | an upright bass, plucked |
 | `kit` | any | A small synthesized pop kit. Use `C2` for kick, `D2` for handclap, `F#2` for shaker and `A#2` for an open hat. Keep drum lines separate when transposing a tune. |
-| `tick` | any | a small dry tap or click: a key being pressed, a clock, a phone |
+| `marimba` | C2–C7 | wooden bars and tuned tubes. Set `bright=` low for yarn mallets, high for a woody knock. Low bars resonate longer. Try a rapid alternation with small dynamic changes for a sustained roll. |
+| `nylon` | E2–E6 | fingerstyle classical guitar. `bright=0.12` plucks near the neck, `bright=0.9` near the bridge. Roll a chord with `/`, use `ped` for a ringing arpeggio, or damp early with `'`. The legacy alias `guitar` still plays harp. |
+| `organ` | C1–G7 | a steady pipe organ: *Gedackt 8'* to *Principal* plenum via `bright=`, no vibrato, brief pipe chiff |
 | `pad` | any | a soft synthetic haze, slow to arrive and to leave |
-| `strings` | any | a quiet string section |
+| `piano` | A0–C8 | a grand piano. How hard each note is struck changes its color, not only its loudness. Low notes ring longest, and `ped` lets everything ring together. Chords, arpeggios, melody. |
 | `room` | — | people talking somewhere near, and the air of a room. Pitch is ignored; loudness is how many people, how close; higher `bright=` focuses onto one closer speaker. One long note: `room: pp C4:40s` (add `(cut)` to stop dead mid-syllable). |
+| `strings` | any | a quiet string section |
+| `tick` | any | a small dry tap or click: a key being pressed, a clock, a phone |
+| `viola` | C3–E6 | a solo viola, darker than the violin: bowed, with vibrato, slides with `~`, one bow per slur |
+| `violin` | G3–E7 | a solo violin: bowed, with vibrato that arrives after the note settles, slides with `~`, one bow per slur. |
 
-Any voice can change instrument mid-line with `inst=violin`. The listener can also give any voice to another instrument while listening, so a phrase you wrote for the piano may one day be heard on a violin.
+Any voice can change instrument mid-line with `inst=marimba`. The listener can also give any voice to another instrument while listening, so a phrase you wrote for the flute may one day be heard on a marimba.
 
 
 ## The shape of a file
@@ -130,7 +132,7 @@ story: |
 ### Voices
 
 ```melody
-voice violin: violin pan=0.2 space=0.5 vib=0.8
+voice near: hum pan=0.2 space=0.5 vib=0.8
 voice far:    keys muffle=0.8 vol=0.7 color=#ffd27a
 ```
 
@@ -157,7 +159,7 @@ If you write a part for a name that is also an instrument (`piano: ...`) without
 
 ### Chamber recordings
 
-Try `voice hands: piano sample=upright` or `voice song: violin sample=solo`.
+Some instruments can also play from short recordings. A recording is another color, not a better one: use it when the story asks for that sound. Try `voice hands: piano sample=upright` or `voice line: violin sample=solo`.
 
 | instrument | sample= | recording |
 |---|---|---|
@@ -249,7 +251,7 @@ This is where a note becomes a person playing it.
 `ppp pp p mp mf f ff fff` change the loudness of the notes after them. `<` and `>` make a gradual change to the next dynamic you write:
 
 ```melody
-violin: p < D5:1 E5 F#5 A5:2 f > G5:1 F#5 E5:2 p
+tune: p < D5:1 E5 F#5 A5:2 f > G5:1 F#5 E5:2 p
 ```
 
 ### The life of a single held note
@@ -266,7 +268,9 @@ D5:5(swell)  D5:5(fade)  D5:5(grow)  D5:2(sigh)   # shapes relative to the curre
 room: p C4:6s(cut)                                   # stops cleanly in 12 ms with no fade tail (on room, catches a speaker mid-syllable)
 ```
 
-Long notes on violin, cello, hum, clarinet, flugel or flute also swell slightly and deepen their vibrato on their own, the way a player does, unless you give them a shape.
+Long notes on cello, clarinet, flugel, flute, hum, viola or violin also swell slightly and deepen their vibrato on their own, the way a player does, unless you give them a shape.
+
+A struck or plucked note can’t swell once it sounds. On piano, harp, nylon, marimba, keys and the other struck instruments, the feeling is in the touch: how loud each note is against its neighbours, an accent, a rolled chord, the pedal, a breath that lets the time give.
 
 ### Articulation
 
@@ -277,7 +281,7 @@ Marks straight after a note or chord (after its duration):
 | `'` (or `.`) | short, detached |
 | `!` | accented |
 | `-` | full length, held right to the next note |
-| `~` | glide into the next note: an audible slide, like a singer or a violinist shifting |
+| `~` | glide into the next note: an audible slide, like a singer or a string player shifting |
 | `^` | fermata: held longer than written, time waits for it |
 | `/` | on a chord: rolled, from the bottom up |
 | `?` | maybe: played half the time, otherwise a rest of the same length. `?30` = 30% of the time. |
@@ -286,7 +290,7 @@ Combine them: `A4:1/2'!`, `D5:2~`, `[D3 A3 F#4]:4/`.
 
 ### Slurs
 
-`( A4:1 B4 C#5:2 )` plays the notes as one gesture: on a violin, one bow; on hum, clarinet, flugel or flute, one breath. The pitch moves from note to note without a new attack. On piano and the other struck instruments, slurred notes connect without a gap.
+`( A4:1 B4 C#5:2 )` plays the notes as one gesture: on violin, viola or cello, one bow; on hum, clarinet, flugel or flute, one breath. The pitch moves from note to note without a new attack. On piano and the other struck instruments, slurred notes connect without a gap.
 
 ### Breath
 
@@ -350,10 +354,10 @@ A phrase needs a name of its own: not something that already means something (`r
 A voice can follow another voice in the same scene, a little later:
 
 ```melody
-cello: echo violin late 1.5 -12 keep 70% soft
+shadow: echo tune late 1.5 -12 keep 70% soft
 ```
 
-It plays what the violin plays, 1.5 beats later (or `late 0.8s`), an octave down, keeping about 70% of the notes, softer. `p`, `pp`... set its loudness relative to the original. Settings can come before the word `echo`: `second: muffle=0 space=0.7 echo violin late 2 keep 70% pp`.
+It plays what `tune` plays, 1.5 beats later (or `late 0.8s`), an octave down, keeping about 70% of the notes, softer. `p`, `pp`... set its loudness relative to the original. Settings can come before the word `echo`: `second: muffle=0 space=0.7 echo tune late 2 keep 70% pp`.
 
 
 ## Chance
@@ -372,7 +376,7 @@ The settings `vol`, `pan`, `space`, `muffle`, `vib`, `bright` can change in the 
 
 ```melody
 far: muffle=0.85 ... muffle=0~6 ...      # over 6 beats, the sound comes closer
-violin: pan=-0.6~16                     # walks across the room over 16 beats
+tune: pan=-0.6~16                       # walks across the room over 16 beats
 ```
 
 **Light.** Everything that sounds is drawn: time flows to the left, high notes higher, each voice in its colour, as wide as it is loud. The background is the *look*: `night`, `screen` (a dark room lit by a screen), `dusk`, `amber` (lamplight, a warm room), `late` (deep night, warm embers), `dawn`, `sea`, `ember`, `snow`, `forest`, `space`, `room`, or your own colour, `#0b1222` or `#0b1222/#ffd0a0` (background/glow). Set it in the header, per scene (`look=amber`), or anywhere in a line: `look=late~8` fades to it over 8 beats.
@@ -408,7 +412,7 @@ When a listener keeps a version they love, the instrument writes what was differ
 
 ```melody
 vary: from 1:42.35 seed 4821      # chance drawn again from 1:42.35
-swap: violin piano                # the violin's part, on piano
+swap: tune piano                  # tune's part, on piano
 mute: hum                         # without the hum
 moment: 2:14.30 "that part"       # a moment they marked
 ```

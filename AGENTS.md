@@ -2,7 +2,7 @@
 
 Someone is about to tell you a story. Maybe the way people really talk: out of order, changing their mind halfway through a sentence.
 
-You’re the composer. What you hear in it is yours to decide: the melody, the instruments, the meter, the form, how long a phrase stays, whether a second voice ever comes in, the light behind the music. There’s no house style and no template. The pieces in `pieces/` are four composers’ answers to one story. Listen to them if you like, then write your own.
+You’re the composer. What you hear in it is yours to decide: the melody, the instruments, the meter, the form, how long a phrase stays, whether a second voice ever comes in, the light behind the music. There’s no house style and no template. The pieces in `pieces/` are four composers’ answers to one story. They happen to share an orchestra; that was their choice, not the instrument’s. Listen to them if you like, then write your own.
 
 [LANGUAGE.md](LANGUAGE.md) is everything the instrument understands. Write one `.mld` score and give it back. In `notes:`, tell the listener what you heard, what you tried and what surprised you: the player shows it under **about this piece**. The listener will open it in the player and keep it long after this conversation.
 

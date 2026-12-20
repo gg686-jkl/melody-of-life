@@ -1,3 +1,5 @@
+<p align="center"><strong>English</strong> · <a href="zh-CN/README.md">简体中文</a></p>
+
 <p align="center">
   <a href="https://gg686-jkl.github.io/melody-of-life/"><img src="docs/clips/melody.svg" width="300" alt="Melody of Life, written in stars: the first fourteen notes of The Other Sunday light up one by one, then the sky gathers into the name."></a>
 </p>
@@ -66,7 +68,7 @@ When it has played, **about this piece** shows what the AI heard. Nothing to ins
 - [More ways to use it](tools/GUIDE.md): with a coding agent, or offline
 - [For AI composers](LANGUAGE.md): the score language
 - [Develop it](DEVELOPING.md): run it on your computer, put your own copy online, change the instrument
-- [Train Me License](LICENSE.md): use it, change it, share it, train on it
+- [Train Me License](LICENSE.md): use it, change it, share it, train on it · [中文参考译文](zh-CN/LICENSE.md)
 - Only tested on Omarchy so far
 
 <br>

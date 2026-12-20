@@ -1,3 +1,5 @@
+**English** · [简体中文](../zh-CN/GUIDE.md)
+
 # More ways to use Melody of Life
 
 ## The website

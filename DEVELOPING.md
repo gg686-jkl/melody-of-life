@@ -1,3 +1,5 @@
+**English** · [简体中文](zh-CN/DEVELOPING.md)
+
 # Developing Melody of Life
 
 Melody of Life is plain JavaScript and a few Node scripts. There's no npm install, no framework and no account to make. You can run it on your own computer, put your own copy online, or change the instrument itself.

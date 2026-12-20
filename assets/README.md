@@ -1,3 +1,5 @@
+**English** · [简体中文](../zh-CN/RECORDINGS.md)
+
 # Chamber recordings
 
 `chamber.json` holds a selection of [VS Chamber Orchestra Community Edition](https://github.com/sgossner/VSCO-2-CE/tree/440300901dfe9275fd84e0b7763af1f8443ae62e), released under [CC0 1.0](https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/LICENSE). Sam Gossner and Simon Dalzell recorded the instruments. Elan Hickler / Soundemote cut the samples. The upright piano is by Simon Dalzell of Ivy Audio.

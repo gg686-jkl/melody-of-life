@@ -1,3 +1,5 @@
+**English** · [简体中文](../zh-CN/STORY.md)
+
 # Give the composer a story
 
 What would someone have to know about the beginning to understand the ending?

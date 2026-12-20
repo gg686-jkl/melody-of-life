@@ -40,11 +40,12 @@ try {
     const score = 'melody: 1\nvoice hand: piano\nvoice bow: violin\nscene "1"' + (lead ? ' lead=hand' : '') + '\n  hand: D4:4\n  bow: D3:4';
     fs.writeFileSync(path.join(root, 'a score.mld'), score);
     fs.writeFileSync(path.join(root, 'events'), '');
-    const quick = extra.includes('--quick') || extra.includes('--no-stems');
+    const quick = extra.includes('--quick');
+    const noStems = quick || extra.includes('--no-stems');
     const result = spawnSync(process.execPath, ['audition.mjs', 'a score.mld', ...extra], {
       cwd: root,
       encoding: 'utf8',
-      env: { ...process.env, FAIL: fail, RETURN: repeat ? '1' : '', STEMS: lead && !quick && !/lead|backing/.test(fail) ? '1' : '', TMPDIR: root, TEMP: root, TMP: root },
+      env: { ...process.env, FAIL: fail, RETURN: repeat ? '1' : '', STEMS: lead && !noStems && !/lead|backing/.test(fail) ? '1' : '', TMPDIR: root, TEMP: root, TMP: root },
     });
     assert.equal(result.status, status, result.stdout + '\n' + result.stderr);
     const actual = fs.readFileSync(path.join(root, 'events'), 'utf8').trim().split(/\s+/).filter(Boolean);
@@ -70,6 +71,7 @@ try {
     if (status === 0) {
       assert.match(result.stdout, /render-(chrome|node) · ok \(/);
       if (quick) assert.match(result.stdout, /Quick mode/);
+      else if (noStems) assert.match(result.stdout, /Skipping lead\/backing stem renders/);
     }
   }
   scenario('inspect', 1, 'inspect');
@@ -83,9 +85,9 @@ try {
   scenario('', 0, normal.replace(' reveal', ''), { lead: true, repeat: false });
   scenario('', 0, normal + ' diff', { extra: ['--compare', 'previous.wav'] });
   scenario('diff', 3, normal + ' diff', { extra: ['--compare', 'previous.wav'] });
-  scenario('', 0, normal.replace(' lead backing', ''), { extra: ['--quick'] });
+  scenario('', 0, normal.replace(' lead backing', '').replace(' balance-chrome', ''), { extra: ['--quick'] });
   scenario('', 0, normal.replace(' lead backing', ''), { extra: ['--no-stems'] });
-  scenario('', 0, normal.replace(' lead backing', '') + ' diff', { extra: ['--quick', '--compare', 'previous.wav'] });
+  scenario('', 0, normal.replace(' lead backing', '').replace(' balance-chrome', '') + ' diff', { extra: ['--quick', '--compare', 'previous.wav'] });
   console.log('13 audition paths passed.');
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });

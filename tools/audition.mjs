@@ -9,17 +9,19 @@ import { fileURLToPath } from 'node:url';
 
 const USAGE = [
   'Usage: node tools/audition.mjs draft.mld [--compare previous.wav] [--quick | --no-stems]',
-  '  --quick, --no-stems   skip lead/backing stem renders for faster early iterations',
+  '  --quick               fast draft: skip lead/backing stems and balance (one render only)',
+  '  --no-stems            skip lead/backing stem renders, keep balance',
   '  --compare <prev.wav>  also render diff.png against the previous draft',
   'Exit 0: rendered and analyzed. 1: inspection failed. 2: render failed. 3: audio exists but analysis incomplete.',
 ].join('\n');
 
 function parseArgs(argv) {
-  let score = null, previous = null, quick = false, help = false;
+  let score = null, previous = null, quick = false, noStems = false, help = false;
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--help' || a === '-h') help = true;
-    else if (a === '--quick' || a === '--no-stems') quick = true;
+    else if (a === '--quick') { quick = true; noStems = true; }
+    else if (a === '--no-stems') noStems = true;
     else if (a === '--compare') {
       if (previous !== null || i + 1 >= argv.length || argv[i + 1].startsWith('--')) return null;
       previous = argv[++i];
@@ -29,7 +31,7 @@ function parseArgs(argv) {
   }
   if (help) return { help: true };
   if (!score) return null;
-  return { score: path.resolve(score), previous: previous ? path.resolve(previous) : null, quick };
+  return { score: path.resolve(score), previous: previous ? path.resolve(previous) : null, quick, noStems };
 }
 
 const tools = path.dirname(fileURLToPath(import.meta.url));
@@ -38,7 +40,7 @@ if (!parsed || parsed.help) {
   console.log(USAGE);
   process.exit(parsed?.help ? 0 : 1);
 }
-const { score, previous, quick } = parsed;
+const { score, previous, quick, noStems } = parsed;
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mol-audition-'));
 const wav = path.join(dir, 'draft.wav');
 const startedAt = Date.now();
@@ -47,7 +49,8 @@ const say = (line) => process.stdout.write(line + '\n');
 const elapsed = () => ((Date.now() - startedAt) / 1000).toFixed(1) + 's';
 
 say('Node ' + process.versions.node + ' · private working files: ' + dir);
-if (quick) say('Quick mode: skipping lead/backing stem renders. Rerun without --quick before final delivery.');
+if (quick) say('Quick mode: skipping lead/backing stems and balance (one render only). Rerun without --quick before final delivery.');
+else if (noStems) say('Skipping lead/backing stem renders. Rerun without --no-stems before final delivery.');
 
 const heartbeat = setInterval(() => {
   if (active.size) say('· working: ' + [...active].join(', ') + ' (' + elapsed() + ')');
@@ -119,7 +122,7 @@ async function main() {
   say('Rendered with ' + used + ' · ' + wav);
   const compiled = L.compile(fs.readFileSync(score, 'utf8'));
   const roles = new Set(compiled.sounds.filter((s) => !s.muted).map((s) => !!s.lead));
-  const wantStems = !quick && compiled.hasLead && roles.size === 2;
+  const wantStems = !noStems && compiled.hasLead && roles.size === 2;
   const photo = (name, inputs) => run(name, 'photo', [wav, file(name + '.png'), ...inputs]).then((ok) => ok && valid(name + '.png'));
   const checks = [];
 
@@ -139,7 +142,7 @@ async function main() {
   const mixArgs = [];
   const stemsDone = (async () => {
     if (!wantStems) {
-      if (!quick) say('No separate lead and backing parts. Skipping stem comparison.');
+      if (!noStems) say('No separate lead and backing parts. Skipping stem comparison.');
       return;
     }
     const results = await Promise.all(['lead', 'backing'].map(async (mix) => {
@@ -153,7 +156,7 @@ async function main() {
     }
   })();
 
-  const balanceChain = stemsDone.then(async () => {
+  const balanceChain = quick ? Promise.resolve() : stemsDone.then(async () => {
     checks.push(await run('balance', 'render', [score, '--balance', '--engine', used]));
   });
 
@@ -186,7 +189,7 @@ async function main() {
     console.error('Audio was rendered. Some analyses failed. Review the WAV and the logs.');
     process.exitCode = 3;
   } else {
-    const note = quick ? ' (quick mode; rerun without --quick before final delivery)' : '';
+    const note = quick ? ' (quick mode; rerun without --quick before final delivery)' : noStems ? ' (no-stems mode; rerun without --no-stems before final delivery)' : '';
     say('Done in ' + elapsed() + note + '. Open spectrum.png and closeup.png. Review the WAV and reports. After edits rerun with --compare ' + JSON.stringify(wav));
   }
 }

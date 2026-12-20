@@ -12,29 +12,29 @@ For a first try, use Agent mode on a computer. If your AI cannot open the link, 
 
 If a listener asks about a memory, use only the context they allow. If you cannot recall a real moment, ask for one. Wait for confirmation when requested. The listener can keep the story private.
 
-For a composition, return **one complete plain-text .mld score** in one fenced code block labeled **melody**. Use a neutral title, musical identifiers and numbered scenes. Omit names, personal dates, quotes, comments, story, notes, wish and by fields for a private piece.
+For a composition, return **one complete plain-text .mld score** in one fenced code block labeled **melody**. Use a title without personal details, musical identifiers and numbered scenes. Omit names, personal dates, quotes, comments, story, notes, wish and by fields for a private piece.
 
 
 ## A playable example
 
 ```melody
 melody: 1
-title: Two Taps
-tempo: 96
-voice hand: marimba
-voice air: flute
-phrase knock: C4:1/2' _:1/2 C4:1' _:2
+title: Notation Example
+tempo: 100
+voice low: harp
+voice high: clarinet
+phrase motif: E4:1 G4:1/2 A4 C5:2
 
-scene "1" lead=hand
-  hand: mp knock
-  air: p _:2 C5:2
+scene "1" lead=low
+  low: mp motif
+  high: p _:3 G4:1
 
-scene "2" lead=air
-  air: mp knock(+12)
-  hand: p _:2 [C3 G3]:2
+scene "2" lead=high
+  high: mp motif(+12)
+  low: p [C3 G3]:4
 ```
 
-Here, the `lead` label follows the two-tap rhythm as it passes from marimba to flute. Both the handoff and the label are optional.
+This only shows how to write things down. Here, `lead` marks which voice carries the motif: the harp, then the clarinet. The handoff and the label are both optional.
 
 - Start with `melody: 1`. Define voices, optional phrases, then scenes. Use short, distinct lowercase identifiers. Avoid reserved words and instrument names as phrase names.
 - Write `voice id: instrument`. Inside a scene, write one line per active voice, starting with its id and a colon. Voices play together. Scenes follow one another. Use `lead=id` for the main line, `lead=a+b` for a shared line.
@@ -50,7 +50,7 @@ The score language has 22 voices. The exact instrument names are `piano`, `forte
 | `piano` | A0–C8 | a grand piano. Pedal with `ped`. Chords, arpeggios, melody. |
 | `fortepiano` | A0–C8 | an 18th-century wooden fortepiano: leather hammer, fast singing decay, clean escapement and knee-lever damping (`ped`/`unped`) |
 | `organ` | C1–G7 | a steady pipe organ: *Gedackt 8'* to *Principal* plenum via `bright=`, no vibrato, brief pipe chiff |
-| `violin` | G3–E7 | a solo violin: bowed, with vibrato that arrives after the note settles, slides with `~`, one bow per slur. The instrument for holding one note. |
+| `violin` | G3–E7 | a solo violin: bowed, with vibrato that arrives after the note settles, slides with `~`, one bow per slur. |
 | `viola` | C3–E6 | a darker violin |
 | `cello` | C2–E5 | a solo cello |
 | `hum` | A2–G5 | someone humming, or singing on a vowel (`vowel=mm/oo/oh/ah/ee`). Scoops into notes, glides, breathes. |
@@ -59,7 +59,7 @@ The score language has 22 voices. The exact instrument names are `piano`, `forte
 | `flugel` | F#3–C6 | flugelhorn in concert pitch. Round on a quiet entrance, brassier as the player pushes. Try `G4:4(p<f>pp bloom)`, a fall with `~`, or punch an entrance with `!`. |
 | `nylon` | E2–E6 | fingerstyle classical guitar. `bright=0.12` plucks near the neck, `bright=0.9` near the bridge. Roll a chord with `/`, use `ped` for a ringing arpeggio, or damp early with `'`. The legacy alias `guitar` still plays harp. |
 | `marimba` | C2–C7 | wooden bars and tuned tubes. Set `bright=` low for yarn mallets, high for a woody knock. Low bars resonate longer. Try a rapid alternation with small dynamic changes for a sustained roll. |
-| `glass` | C4–C8 | struck glass: a tap of light, clear and short. Screens, small sounds, stars. |
+| `glass` | C4–C8 | struck glass: a tap of light, clear and short |
 | `bell` | C3–E7 | a small bell, long ring, slightly out of tune with itself |
 | `harp` | E1–G7 | plucked strings |
 | `keys` | E1–E7 | a soft electric piano: warm, round, a little tine on top |
@@ -107,15 +107,15 @@ For several lines, leave the value empty (or write `|`) and indent the lines und
 
 ```melody
 story: |
-  The light across the street went out.
-  A moment later it came back on.
+  The first line of the story.
+  The next line.
 ```
 
 ### Voices
 
 ```melody
 voice violin: violin pan=0.2 space=0.5 vib=0.8
-voice floor:  keys muffle=0.8 vol=0.7 color=#ffd27a
+voice far:    keys muffle=0.8 vol=0.7 color=#ffd27a
 ```
 
 A voice is one player. Its name is how you refer to it (lowercase, no spaces); its instrument is what it plays. Settings, all optional:
@@ -125,7 +125,7 @@ A voice is one player. Its name is how you refer to it (lowercase, no spaces); i
 | `vol=` | 0–2 | loudness of the whole voice | 1 |
 | `pan=` | −1 (left) to 1 (right) | where it stands | 0 |
 | `space=` | 0–1 | how much of it reaches the room's reverb | 0.35 |
-| `muffle=` | 0–1 | as if heard through a wall or a floor: 0 is clear, 0.8 is the next room, 1 is under water | 0 |
+| `muffle=` | 0–1 | as if heard through a wall: 0 is clear, 0.8 is the next room, 1 is under water | 0 |
 | `phone=` | 0–1 | band-limited phone-microphone perspective: 0 is direct, 1 is a small mic in a room (cuts lows & highs, adds mid presence) | 0 |
 | `vib=` | 0–1.5 | vibrato depth for bowed, sung and blown voices | 0.6 |
 | `bright=` | 0–1 | tone colour: darker or brighter | 0.5 |
@@ -180,7 +180,7 @@ use the written instrument's synthesized sound.
 ### Scenes
 
 ```melody
-scene "the light" tempo=84 look=amber lead=glass
+scene "2" tempo=84 look=amber lead=glass
   glass: p A5:1/2 D6:3/2
   harp: pp D3:2
 ```
@@ -290,7 +290,7 @@ piano: ped [D2 A2]:2 F#4:1 A4 ped [B1 F#2]:2 D5:1 C#5 unped
 - Each scene has a tempo; each voice line can change its own: `tempo=96` at the start of a line puts that voice in a different tempo from the others. Two voices can keep time differently in the same scene.
 - `tempo=60~8` gradually reaches 60 over the next 8 beats (a ritardando or an accelerando).
 - Seconds (`:3s`, `_:2s`) step outside the tempo entirely.
-- `at=32` rests until beat 32 of the scene (counted at the scene's tempo), and `at=86.5s` until 86.5 seconds into it. Use it to put an event exactly where it belongs when the line before it has chance in it, or a tempo of its own: `glass: at=47.4s "the light comes back" D6:2.6s`. If the line has already passed that point, you'll get a warning.
+- `at=32` rests until beat 32 of the scene (counted at the scene's tempo), and `at=86.5s` until 86.5 seconds into it. Use it to put an event exactly where it belongs when the line before it has chance in it, or a tempo of its own: `glass: at=47.4s "here" D6:2.6s`. If the line has already passed that point, you'll get a warning.
 
 
 ## Structure
@@ -298,7 +298,7 @@ piano: ped [D2 A2]:2 F#4:1 A4 ped [B1 F#2]:2 D5:1 C#5 unped
 ### Phrases
 
 ```melody
-phrase knock: A5:1/4 E6:1/2'
+phrase lift: A5:1/4 E6:1/2'
 phrase tune: D5:1 E5 F#5:2 | A5:1 G5 F#5:2
 ```
 
@@ -334,10 +334,10 @@ A phrase needs a name of its own: not something that already means something (`r
 A voice can follow another voice in the same scene, a little later:
 
 ```melody
-hum: echo violin late 1.5 -12 keep 70% soft
+cello: echo violin late 1.5 -12 keep 70% soft
 ```
 
-It plays what the violin plays, 1.5 beats later (or `late 0.8s`), an octave down, keeping about 70% of the notes, softer. `p`, `pp`... set its loudness relative to the original. Settings can come before the word `echo`: `friend: muffle=0 space=0.7 echo violin late 2 keep 70% pp`.
+It plays what the violin plays, 1.5 beats later (or `late 0.8s`), an octave down, keeping about 70% of the notes, softer. `p`, `pp`... set its loudness relative to the original. Settings can come before the word `echo`: `second: muffle=0 space=0.7 echo violin late 2 keep 70% pp`.
 
 
 ## Chance
@@ -355,7 +355,7 @@ All chance is drawn from the piece's `seed`, and decided at the moment it is rea
 The settings `vol`, `pan`, `space`, `muffle`, `vib`, `bright` can change in the middle of any line, instantly or gradually:
 
 ```melody
-floor: muffle=0.85 ... muffle=0~6 ...    # over 6 beats, the floor opens and the room comes up the stairs
+far: muffle=0.85 ... muffle=0~6 ...      # over 6 beats, the sound comes closer
 violin: pan=-0.6~16                     # walks across the room over 16 beats
 ```
 
@@ -383,7 +383,7 @@ The side melody mix includes all the other players, including harmony and rhythm
 
 ## Margins
 
-A quoted string in a line is a margin note at that moment: `"someone came back for something"`. The listener doesn't see margins unless they ask for them (key **M**), so the piece stays wordless the first time. Use them for what you'd say if you were sitting next to them on the second listening.
+A quoted string in a line is a margin note at that moment: `"this is where it turns"`. The listener doesn't see margins unless they ask for them (key **M**), so the piece stays wordless the first time. Use them for what you'd say if you were sitting next to them on the second listening.
 
 
 ## Kept versions

@@ -41,7 +41,6 @@
 
 <dialog id="year" class="sheet" aria-labelledby="year-title">
   <div class="year-top">
-    <span class="year-eyebrow">Melody of Life</span>
     <button class="lang-switch" type="button">中文</button>
     <form method="dialog"><button class="close" aria-label="Close" data-i18n-attr="aria-label">×</button></form>
   </div>
@@ -58,8 +57,11 @@
       <p class="zh-only" data-i18n>The prompt is in English. Tell your story in any language.</p>
       <div class="year-copy-row">
         <button class="year-action" id="year-copy" data-i18n>Copy prompt</button>
-        <label class="year-lang"><span data-i18n>notes in</span>
-          <select id="year-notes-lang">
+        <div class="year-lang">
+          <span id="year-notes-label" data-i18n>Notes in</span>
+          <button type="button" id="year-notes-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="year-notes-label year-notes-btn">English</button>
+          <ul id="year-notes-menu" role="listbox" aria-labelledby="year-notes-label" tabindex="-1" hidden></ul>
+          <select id="year-notes-lang" hidden tabindex="-1" aria-hidden="true">
             <option value="English">English</option>
             <option value="Chinese">中文</option>
             <option value="Spanish">Español</option>
@@ -79,7 +81,7 @@
             <option value="Polish">Polski</option>
             <option value="Ukrainian">Українська</option>
           </select>
-        </label>
+        </div>
       </div>
       <p id="year-status" role="status"></p>
       <textarea id="year-manual" hidden readonly rows="3" aria-label="Copy prompt manually"></textarea>

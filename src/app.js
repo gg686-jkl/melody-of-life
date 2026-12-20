@@ -827,6 +827,7 @@ function refreshPrompts() {
   const pick = $('year-notes-lang');
   pick.value = notesLanguage();
   if (!pick.value) pick.value = 'English';
+  syncNotes();
   $('year').dataset.mode = composeMode;
   $('year-title').textContent = tr(composeMode === 'year' ? 'What did your 2026 sound like?' : 'Make one from your story');
   for (const b of document.querySelectorAll('.year-mode')) b.setAttribute('aria-pressed', String(b.dataset.mode === composeMode));
@@ -848,6 +849,61 @@ $('year-open').onclick = e => { e.stopPropagation(); openYear('year'); };
 for (const b of document.querySelectorAll('.year-mode')) b.onclick = () => { composeMode = b.dataset.mode; refreshPrompts(); };
 $('year-format').onchange = refreshPrompts;
 $('year-notes-lang').onchange = (e) => { notesChoice = e.target.value; refreshPrompts(); };
+
+// The notes language opens a small menu of our own; the hidden select keeps the value.
+const notesPick = $('year-notes-lang'), notesBtn = $('year-notes-btn'), notesMenu = $('year-notes-menu');
+for (const o of notesPick.options) {
+  const li = document.createElement('li');
+  li.id = 'notes-' + o.value;
+  li.setAttribute('role', 'option');
+  li.dataset.value = o.value;
+  li.textContent = o.textContent;
+  notesMenu.appendChild(li);
+}
+let notesActive = null;
+function syncNotes() {
+  notesBtn.textContent = notesPick.selectedOptions[0]?.textContent || 'English';
+  for (const li of notesMenu.children) li.setAttribute('aria-selected', String(li.dataset.value === notesPick.value));
+}
+function activateNote(li) {
+  notesActive?.classList.remove('active');
+  notesActive = li;
+  if (!li) return;
+  li.classList.add('active');
+  notesMenu.setAttribute('aria-activedescendant', li.id);
+  li.scrollIntoView({ block: 'nearest' });
+}
+function showNotes(open) {
+  notesMenu.hidden = !open;
+  notesBtn.setAttribute('aria-expanded', String(open));
+  if (!open) return;
+  activateNote(notesMenu.querySelector('[aria-selected="true"]') || notesMenu.firstElementChild);
+  notesMenu.focus({ preventScroll: true });
+}
+function chooseNote(li) {
+  notesPick.value = li.dataset.value;
+  notesPick.dispatchEvent(new Event('change'));
+  showNotes(false);
+  notesBtn.focus();
+}
+notesBtn.onclick = (e) => { e.stopPropagation(); showNotes(notesMenu.hidden); };
+notesBtn.onkeydown = (e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); showNotes(true); } };
+notesMenu.onclick = (e) => { const li = e.target.closest('li'); if (li) chooseNote(li); };
+notesMenu.onpointermove = (e) => { const li = e.target.closest('li'); if (li && li !== notesActive) activateNote(li); };
+notesMenu.onkeydown = (e) => {
+  const items = [...notesMenu.children], i = items.indexOf(notesActive);
+  const go = (j) => { e.preventDefault(); activateNote(items[Math.max(0, Math.min(items.length - 1, j))]); };
+  if (e.key === 'ArrowDown') go(i + 1);
+  else if (e.key === 'ArrowUp') go(i - 1);
+  else if (e.key === 'Home') go(0);
+  else if (e.key === 'End') go(items.length - 1);
+  else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (notesActive) chooseNote(notesActive); }
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); showNotes(false); notesBtn.focus(); }
+  else if (e.key === 'Tab') showNotes(false);
+  else if (e.key.length === 1) { const k = e.key.toLowerCase(), hit = items.find((li, j) => j > i && li.textContent.toLowerCase().startsWith(k)) || items.find((li) => li.textContent.toLowerCase().startsWith(k)); if (hit) activateNote(hit); }
+};
+document.addEventListener('pointerdown', (e) => { if (!notesMenu.hidden && !e.target.closest('.year-lang')) showNotes(false); });
+$('year').addEventListener('close', () => showNotes(false));
 $('year').onclose = () => {
   if (composeLink()) {
     try { history.replaceState(null, '', app.source.kind === 'builtin' ? '#' + app.source.id : location.pathname + location.search); } catch {}

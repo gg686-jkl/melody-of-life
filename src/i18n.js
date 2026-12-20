@@ -23,7 +23,7 @@ const ZH = {
   'The prompt is in English. Tell your story in any language.': '提示词是英文的，故事用中文讲就好。',
   'Send it to an AI that knows you, like ChatGPT, Claude or Gemini with memory on.': '发给一个了解你的 AI，比如开启了记忆的 ChatGPT、Claude 或 Gemini。',
   'Send it to any AI you trust, then tell it your story.': '发给任何你信任的 AI，再把你的故事讲给它听。',
-  'notes in': '笔记用',
+  'Notes in': '笔记用',
   'Paste the whole score here. It starts with melody: 1': '把整份乐谱粘贴到这里，它以 melody: 1 开头',
   'Copy prompt': '复制提示词',
   'Include the whole guide, for an AI that can’t open links': '附上完整手册（给打不开链接的 AI）',

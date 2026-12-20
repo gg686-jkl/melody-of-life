@@ -17,6 +17,8 @@ const L = require(path.join(root, 'src/language.js'));
 // Never package a new file or changed arrangement implicitly.
 const pages = process.argv.includes('--pages');
 const reviewed = JSON.parse(read('tools/program.json'));
+// A short inspiration for each built-in piece, shown before it plays. Optional.
+const about = fs.existsSync(path.join(root, 'tools/about.json')) ? JSON.parse(read('tools/about.json')) : {};
 let problems = 0;
 const pieces = Object.keys(reviewed).map((f) => {
   const raw = read('pieces/' + f);
@@ -29,7 +31,7 @@ const pieces = Object.keys(reviewed).map((f) => {
   const dur = isFinite(c.duration) ? L.clock(c.duration) : 'open';
   console.log(`  ${f.padEnd(34)} ${dur.padStart(5)}  ${String(c.sounds.length).padStart(5)} sounds  ${c.warnings.length} warnings`);
   for (const w of c.warnings) { console.log(`      line ${w.line}: ${w.msg}`); problems++; }
-  return { id, title: c.meta.title, line: c.meta.subtitle || c.meta.by || '', text };
+  return { id, title: c.meta.title, line: c.meta.subtitle || c.meta.by || '', about: about[f] || null, text };
 });
 
 const archive = [];

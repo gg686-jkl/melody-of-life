@@ -108,6 +108,8 @@ node tools/add-piece.mjs pieces/05-my-piece.mld
 
 Only scores listed in `tools/program.json` get built into the player, and only in their public form. That form keeps every note but drops what can carry personal details: comments, story and notes fields, scene names and quoted margin notes. If your file has any of those, the script shows the lines first and changes nothing until you add `--write`. It also lets the file into Git, which ignores every other score so nothing private is committed by accident.
 
+Because the public form drops the notes, the line a listener sees before a built-in piece plays comes from `tools/about.json`: a short inspiration per score, in English and optionally Chinese. A piece without an entry simply starts without one.
+
 `test-program.mjs` checks this repository's own page: four pieces, each with a card in `README.md` and a film in `docs/clips/` (`<name>.webp` and `<name>.mp4`). In your copy, add those or change that test.
 
 ## Render and listen from the terminal

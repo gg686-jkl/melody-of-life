@@ -32,6 +32,7 @@
     <h1 id="v-title"></h1>
     <div id="v-sub"></div>
     <div id="v-by"></div>
+    <p id="v-about"></p>
     <button id="v-listen" class="listen">listen</button>
     <div id="v-after"></div>
     <button id="year-open" data-i18n>Hear your 2026</button>
@@ -54,6 +55,28 @@
       <p class="for-year" data-i18n>Paste it into an AI that remembers you, like ChatGPT, Claude or Gemini with memory on. It writes the melody of your year from what it knows.</p>
       <p class="for-story" data-i18n>Paste it into ChatGPT, Claude, Gemini or any AI you trust. Then tell it your story.</p>
       <p class="zh-only" data-i18n>The prompt is in English. Tell your story in any language.</p>
+      <label class="year-lang"><span data-i18n>The composer’s notes in</span>
+        <select id="year-notes-lang">
+          <option value="English">English</option>
+          <option value="Chinese">中文</option>
+          <option value="Spanish">Español</option>
+          <option value="French">Français</option>
+          <option value="German">Deutsch</option>
+          <option value="Portuguese">Português</option>
+          <option value="Italian">Italiano</option>
+          <option value="Japanese">日本語</option>
+          <option value="Korean">한국어</option>
+          <option value="Russian">Русский</option>
+          <option value="Arabic">العربية</option>
+          <option value="Hindi">हिन्दी</option>
+          <option value="Indonesian">Bahasa Indonesia</option>
+          <option value="Turkish">Türkçe</option>
+          <option value="Vietnamese">Tiếng Việt</option>
+          <option value="Dutch">Nederlands</option>
+          <option value="Polish">Polski</option>
+          <option value="Ukrainian">Українська</option>
+        </select>
+      </label>
       <button class="year-action" id="year-copy" data-i18n>Copy prompt</button>
       <label class="year-check"><input type="checkbox" id="year-format"> <span data-i18n>Include the whole guide, for an AI that can’t open links</span></label>
       <p id="year-status" role="status"></p>
@@ -75,13 +98,15 @@
 <div id="margin"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
+<div id="epigraph" aria-live="polite"><div class="t"></div><div class="x"></div></div>
+
 <div id="hud">
   <div id="top">
-    <div id="title-group"><div id="h-title"></div><button id="ear-open" title="What came back · R" aria-label="What came back · composer's ear">◌ ear</button></div>
-    <div id="mix" role="group" aria-label="Listen to" hidden>
-      <button data-mix="full">full piece</button>
-      <button data-mix="lead" title="Main melody · L">main melody</button>
-      <button data-mix="backing" title="Side melody · Shift + L">side melody</button>
+    <div id="title-group"><div id="h-title"></div></div>
+    <div id="mix" role="group" aria-label="Listen to" data-i18n-attr="aria-label" hidden>
+      <button data-mix="full" data-i18n>full piece</button>
+      <button data-mix="lead" title="Main melody · L" data-i18n-attr="title" data-i18n>main melody</button>
+      <button data-mix="backing" title="Side melody · Shift + L" data-i18n-attr="title" data-i18n>side melody</button>
     </div>
     <div id="h-version"></div>
   </div>
@@ -94,73 +119,74 @@
     </div>
     <div id="clock">0:00</div>
     <div class="group">
-      <button id="b-stay" class="ic" data-tip="stay here · S"></button>
-      <button id="b-pieces" class="ic" data-tip="pieces · P"></button>
-      <button id="b-more" class="ic" data-tip="more · ?"></button>
+      <button id="b-stay" class="ic" data-tip="move on · S"></button>
+      <button id="b-pieces" class="ic lab"></button>
+      <button id="b-make" class="ic lab"></button>
+      <button id="b-more" class="ic" data-tip="more"></button>
     </div>
   </div>
 </div>
 
 <dialog id="ear-dialog" aria-labelledby="ear-title">
-  <button id="ear-close" aria-label="close">×</button>
+  <button id="ear-close" aria-label="close" data-i18n-attr="aria-label">×</button>
   <div class="ear-label">Melody of Life</div>
-  <h2 id="ear-title">What came back</h2>
+  <h2 id="ear-title" data-i18n>What came back</h2>
   <div id="ear-empty">
     <p id="ear-status" role="status"></p>
-    <button id="ear-scan">listen through the piece</button>
+    <button id="ear-scan" data-i18n>listen through the piece</button>
   </div>
   <div id="ear-results" hidden>
-    <select id="ear-list" aria-label="Choose a return"></select>
-    <p>Five seconds sounded familiar. Listen past the line to hear what followed each time.</p>
-    <button data-part="old"><span>▷</span><b>then<small id="ear-then-at"></small></b>
+    <select id="ear-list" aria-label="Choose a return" data-i18n-attr="aria-label"></select>
+    <p data-i18n>Five seconds sounded familiar. Listen past the line to hear what followed each time.</p>
+    <button data-part="old"><span>▷</span><b><span data-i18n>then</span><small id="ear-then-at"></small></b>
       <svg id="ear-then" viewBox="0 0 320 50" aria-hidden="true"></svg>
     </button>
-    <button data-part="at"><span>▷</span><b>now<small id="ear-now-at"></small></b>
+    <button data-part="at"><span>▷</span><b><span data-i18n>now</span><small id="ear-now-at"></small></b>
       <svg id="ear-now" viewBox="0 0 320 50" aria-hidden="true"></svg>
     </button>
-    <h3>A third possibility</h3>
-    <p>The harp takes the first ending, the piano takes the second. A beat for each quarter second of sound. <span id="ear-shared"></span></p>
+    <h3 data-i18n>A third possibility</h3>
+    <p><span data-i18n>The harp takes the first ending, the piano takes the second. A beat for each quarter second of sound.</span> <span id="ear-shared"></span></p>
     <div class="ear-actions">
-      <button data-part="reply"><span>▷</span> hear the duet</button>
-      <button id="ear-save">save .mld ↓</button>
+      <button data-part="reply"><span>▷</span> <i data-i18n>hear the duet</i></button>
+      <button id="ear-save" data-i18n>save .mld ↓</button>
     </div>
   </div>
-  <footer>Made on this device from the instrument’s sound. No microphone.</footer>
+  <footer data-i18n>Made on this device from the instrument’s sound. No microphone.</footer>
 </dialog>
 
 <dialog id="photo-dialog" aria-labelledby="photo-title">
-  <button id="photo-close" aria-label="close">×</button>
+  <button id="photo-close" aria-label="close" data-i18n-attr="aria-label">×</button>
   <div class="photo-label">Melody of Life</div>
-  <h2 id="photo-title">A frequency photo</h2>
-  <p>Time runs left to right. Higher notes appear higher, louder notes brighter. Click to seek. Shift-drag or use the loupe to zoom. Double-click to reset.</p>
+  <h2 id="photo-title" data-i18n>A frequency photo</h2>
+  <p data-i18n>Time runs left to right. Higher notes appear higher, louder notes brighter. Click to seek. Shift-drag or use the loupe to zoom. Double-click to reset.</p>
   <div class="photo-frame">
-    <canvas id="photo-canvas" width="1200" height="552" role="img" aria-label="Frequency photo of the sound: time runs left to right, pitch rises upward, brightness is loudness."></canvas>
-    <div id="photo-status" role="status">rendering the sound…</div>
+    <canvas id="photo-canvas" width="1200" height="552" role="img" aria-label="Frequency photo of the sound: time runs left to right, pitch rises upward, brightness is loudness." data-i18n-attr="aria-label"></canvas>
+    <div id="photo-status" role="status" data-i18n>rendering the sound…</div>
   </div>
   <div class="photo-bar">
     <div class="photo-foot"><span id="photo-mix"></span><span id="photo-time"></span></div>
     <div class="photo-actions">
-      <button id="photo-loupe" title="Drag across a stretch to zoom in close">loupe</button>
-      <button id="photo-reset" hidden>full view</button>
-      <button id="photo-play" class="primary">▷ listen</button>
-      <button id="photo-save">save image ↓</button>
+      <button id="photo-loupe" title="Drag across a stretch to zoom in close" data-i18n-attr="title" data-i18n>loupe</button>
+      <button id="photo-reset" hidden data-i18n>full view</button>
+      <button id="photo-play" class="primary" data-i18n>▷ listen</button>
+      <button id="photo-save" data-i18n>save image ↓</button>
     </div>
   </div>
 </dialog>
 
-<section id="p-voices" class="panel" aria-label="voices"></section>
-<section id="p-pieces" class="panel" aria-label="pieces"></section>
-<section id="p-more" class="panel" aria-label="more"></section>
+<section id="p-voices" class="panel" aria-label="voices" data-i18n-attr="aria-label"></section>
+<section id="p-pieces" class="panel" aria-label="pieces" data-i18n-attr="aria-label"></section>
+<section id="p-more" class="panel" aria-label="more" data-i18n-attr="aria-label"></section>
 
-<section id="p-score" class="drawer" aria-label="the score">
+<section id="p-score" class="drawer" aria-label="the score" data-i18n-attr="aria-label">
   <header>
-    <div class="drawer-title">the score</div>
+    <div class="drawer-title" data-i18n>the score</div>
     <div class="drawer-actions">
-      <button id="s-play" class="primary">play this <kbd>ctrl ↵</kbd></button>
-      <button id="s-keep">keep in my pieces</button>
-      <button id="s-open">open a file…</button>
-      <button id="s-save">download</button>
-      <button id="s-close" class="x" aria-label="close">×</button>
+      <button id="s-play" class="primary" data-i18n>play this <kbd>ctrl ↵</kbd></button>
+      <button id="s-keep" data-i18n>keep in my pieces</button>
+      <button id="s-open" data-i18n>open a file…</button>
+      <button id="s-save" data-i18n>download</button>
+      <button id="s-close" class="x" aria-label="close" data-i18n-attr="aria-label">×</button>
     </div>
   </header>
   <textarea id="s-text" spellcheck="false" autocorrect="off" autocomplete="off" autocapitalize="off"></textarea>

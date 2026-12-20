@@ -76,7 +76,7 @@ kbd { font-family: var(--mono); font-size: 0.82em; padding: 1px 5px; border: 1px
 #tl-tip { position: absolute; bottom: 38px; transform: translateX(-50%); font-family: var(--mono); font-size: 11px; color: var(--ink); background: var(--glass); border: 1px solid var(--line); padding: 3px 7px; border-radius: 6px; display: none; white-space: nowrap; pointer-events: none; }
 
 /* panels */
-.panel { position: fixed; right: 22px; bottom: 84px; width: min(370px, calc(100vw - 44px)); max-height: calc(100vh - 120px); overflow: auto; background: var(--glass); border: 1px solid var(--line); border-radius: 16px; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); padding: 16px 16px 12px; display: none; font-size: 13px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45); }
+.panel { position: fixed; right: 22px; bottom: 84px; width: min(370px, calc(100vw - 44px)); max-height: calc(100vh - 150px); overflow: auto; background: var(--glass); border: 1px solid var(--line); border-radius: 16px; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); padding: 16px 16px 12px; display: none; font-size: 13px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45); }
 .panel.show { display: block; animation: rise 0.25s ease-out; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .panel h3 { margin: 4px 0 10px; font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; font-weight: 500; color: var(--faint); }
@@ -138,7 +138,7 @@ kbd { font-family: var(--mono); font-size: 0.82em; padding: 1px 5px; border: 1px
 .sheet .close:hover { color: var(--ink); }
 .sheet code { font-family: var(--mono); font-size: 12.5px; color: var(--warm); }
 
-body.dragging::after { content: "let go to open this piece"; position: fixed; inset: 18px; border: 1.5px dashed rgba(255, 211, 161, 0.5); border-radius: 22px; display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 24px; color: var(--warm); background: rgba(4, 6, 13, 0.6); z-index: 10; pointer-events: none; }
+body.dragging::after { content: attr(data-drop); position: fixed; inset: 18px; border: 1.5px dashed rgba(255, 211, 161, 0.5); border-radius: 22px; display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 24px; color: var(--warm); background: rgba(4, 6, 13, 0.6); z-index: 10; pointer-events: none; }
 
 @media (max-width: 720px) {
   /* the line of the piece gets a row of its own; the buttons sit under it */
@@ -169,9 +169,6 @@ body.dragging::after { content: "let go to open this piece"; position: fixed; in
   .panel { bottom: 120px; max-height: calc(100vh - 148px); }
 }
 
-/* The ear stays quiet until it finds a return. */
-#ear-open { color:var(--dim); padding:4px 7px; border:1px solid var(--line); border-radius:20px; font-size:12px; display:none; }
-#ear-open.found { display:inline-block; color:var(--warm); border-color:#ffd3a145; box-shadow:0 0 14px #f6a96112; }
 #ear-dialog { width:min(480px,92vw); max-height:88vh; padding:27px; border:1px solid #ffffff22; border-radius:19px; background:#0c101df7; color:var(--ink); color-scheme:dark; font:14px/1.55 var(--sans); }
 #ear-dialog::backdrop { background:#030410aa; backdrop-filter:blur(8px); }
 #ear-dialog .ear-label { font-size:10px; text-transform:uppercase; letter-spacing:.32em; color:var(--dim); }
@@ -315,6 +312,8 @@ body.dragging::after { content: "let go to open this piece"; position: fixed; in
 .year-mode:hover { color: var(--ink); }
 .year-mode[aria-pressed="true"] { color: var(--ink); border-color: #ffd3a170; background: #ffd3a114; }
 #year[data-mode="year"] .for-story, #year[data-mode="story"] .for-year { display: none; }
+.year-lang { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 14px; font-size: 14px; color: #bcb9cc; }
+.year-lang select { color: var(--ink); background: #0d0f1d; border: 1px solid #ffffff35; border-radius: 8px; padding: 6px 8px; font: inherit; }
 #lang { position: fixed; top: 18px; right: 18px; z-index: 30; }
 body.idle #lang { opacity: 0; pointer-events: none; }
 #veil.welcome h1 { font-size: clamp(34px, 5.6vw, 66px); line-height: 1.12; text-wrap: balance; }
@@ -340,3 +339,33 @@ html:not(:lang(zh-Hans)) .zh-only { display: none; }
 }
 :lang(zh-Hans) #veil h1, :lang(zh-Hans) #v-sub, :lang(zh-Hans) #year h2 { word-break: keep-all; overflow-wrap: anywhere; }
 :lang(zh-Hans) #year-open, :lang(zh-Hans) #v-by { font-style: normal; }
+
+/* The bar: pieces and making your own carry words; "stay" only shows while it is on. */
+.ic.lab { width: auto; display: inline-flex; align-items: center; gap: 7px; padding: 0 12px 0 10px; font-size: 13px; letter-spacing: .02em; white-space: nowrap; }
+.ic.lab svg { width: 16px; height: 16px; }
+#b-make { color: var(--warm); border: 1px solid #ffd3a14d; border-radius: 999px; margin-left: 4px; }
+#b-make:hover { background: #ffd3a114; color: var(--warm); }
+#b-make svg { width: 13px; height: 13px; }
+#b-stay:not(.on) { display: none; }
+@media (max-width: 720px) { .ic.lab { width: auto; padding: 0 10px 0 8px; } #bar .group { margin-left: auto; } }
+
+/* The menus: everyday things first, the rest folded away. */
+.panel .wide kbd { float: right; margin-left: 10px; opacity: .65; }
+@media (hover: none) { .panel .wide kbd { display: none; } }
+.panel .wide.warm { color: var(--warm); margin-top: 6px; }
+.panel .row input[type=range] { flex: 1; }
+#m-tools { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 4px; }
+#m-tools summary { cursor: pointer; padding: 10px; color: var(--dim); font-size: 13px; list-style-position: inside; }
+#m-tools summary:hover { color: var(--ink); }
+#m-tools h3 { margin-top: 12px; }
+
+/* What a piece is about comes first: on its opening screen, or over the sky as it starts. */
+#v-about { font-family: var(--serif); font-style: italic; color: var(--ink); opacity: .84; font-size: 17px; line-height: 1.62; max-width: 31em; margin: 16px auto 4px; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; text-wrap: pretty; }
+#v-about:empty { display: none; }
+#epigraph { position: fixed; left: 50%; top: 32%; transform: translate(-50%, -50%); width: min(600px, 86vw); text-align: center; pointer-events: none; opacity: 0; transition: opacity 2.4s ease; z-index: 1; }
+#epigraph.show { opacity: 1; transition-duration: 1.6s; }
+body:has(.panel.show, .overlay.show, .drawer.show, dialog[open], #veil.show) #epigraph { opacity: 0; transition-duration: .3s; }
+#epigraph .t { font-size: 11px; letter-spacing: .38em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+#epigraph .x { font-family: var(--serif); font-style: italic; font-size: clamp(17px, 2.1vw, 21px); line-height: 1.62; color: var(--ink); opacity: .9; text-shadow: 0 0 22px #04060d, 0 0 6px #04060d; text-wrap: pretty; }
+:lang(zh-Hans) #v-about, :lang(zh-Hans) #epigraph .x { font-style: normal; }
+@media (max-height: 660px) { #v-about { -webkit-line-clamp: 3; margin-top: 8px; font-size: 15px; } }

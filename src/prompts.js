@@ -3,13 +3,15 @@
 'use strict';
 const guide = 'https://raw.githubusercontent.com/gg686-jkl/melody-of-life/main/LANGUAGE.md';
 
-function create({ manual, recap = false } = {}) {
+// notesIn names the language the listener wants the notes in, in English ("French").
+function create({ manual, recap = false, notesIn = '' } = {}) {
   const opening = recap
     ? 'Be my composer. You know me. Look back at what you remember of my 2026 and write the melody of my year. If you don’t remember much about me, ask me a few questions first instead of guessing.'
     : 'Be my composer. I’m going to tell you my story. Ask me anything you want to know, especially what led up to it.';
   const task = 'What you hear in it is up to you: the melody, the instruments, the form, even the light on the screen. Write it for Melody of Life with the guide below, and send the whole score back in one melody code block. In the score’s notes: field, tell me what you heard, what you tried and what surprised you. Keep names and other personal details out of the score, notes included.';
+  const language = /^[A-Za-z][A-Za-z ()-]{1,40}$/.test(notesIn) && notesIn !== 'English' ? ' Write your notes in ' + notesIn + '.' : '';
   const guideText = manual ? '\n\n' + manual.trim() : ' If the link doesn’t open, ask me to paste the guide.\n' + guide;
-  return opening + ' ' + task + guideText + '\n\nSurprise me.';
+  return opening + ' ' + task + language + guideText + '\n\nSurprise me.';
 }
 
 // Some chat clients add Markdown escapes and HTML indentation when copying.

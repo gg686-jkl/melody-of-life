@@ -4,7 +4,7 @@
 
 Open [Hear your 2026](https://gg686-jkl.github.io/melody-of-life/#2026). Copy the prompt and send it to an AI that remembers you, like ChatGPT, Claude or Gemini with memory on. It writes the melody of your year. Or choose **Your story** there, copy that prompt and tell the AI a story ([straight there](https://gg686-jkl.github.io/melody-of-life/#compose)). Paste back the score it writes, press **Load score**, then **listen**. Afterwards, **about this piece** shows what the composer heard (or press **I**). Use it on a phone or a computer. The score is turned into sound in your browser, so nothing you paste leaves your device. Your AI provider does see what you tell it.
 
-If your AI can’t open links, tick **Include the whole guide** and copy the prompt again. You can tell your story in any language. The button at the top right switches the player between English and Chinese.
+If your AI can’t open links, tick **Include the whole guide** and copy the prompt again. You can tell your story in any language, and choose the language the composer writes its notes in. The button at the top right switches the player between English and Chinese.
 
 Need an idea for a story? See [story/README.md](../story/README.md).
 

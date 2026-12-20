@@ -87,6 +87,9 @@ function openPiece(text, source, opts = {}) {
   player.pause();
   app.concert = !!opts.concert;
   app.welcome = !!opts.welcome;
+  app.epigraph = !!opts.autoplay;
+  clearTimeout(epigraphTimer);
+  $('epigraph').classList.remove('show');
   app.source = source;
   app.lastMoment = null;
   if (source.kind === 'builtin' && !app.welcome && location.hash !== '#' + source.id) {
@@ -133,7 +136,7 @@ function persist() {
 /* ------------------------------------------------------------ listening */
 
 window.addEventListener('mol-sample-fallback', () =>
-  toast('Some recordings are still unavailable. Playing with synthesized sounds where needed.'));
+  toast(tr('Some recordings are still unavailable. Playing with synthesized sounds where needed.')));
 let pendingStart = 0;
 async function start() {
   const request = ++pendingStart;
@@ -142,10 +145,13 @@ async function start() {
   }, 250);
   try {
     await player.play();
-    if (pendingStart === request && player.playing) hideVeil();
+    if (pendingStart === request && player.playing) {
+      hideVeil();
+      if (app.epigraph) { app.epigraph = false; showEpigraph(); }
+    }
   } catch (err) {
     console.warn('Playback unavailable', err);
-    toast('Try listening again in your phone’s browser.');
+    toast(tr('Try listening again in your phone’s browser.'));
   } finally {
     clearTimeout(timer);
     if (pendingStart === request) $('v-listen').textContent = tr($('veil').dataset.mode === 'end' ? 'again' : 'listen');
@@ -161,7 +167,8 @@ function togglePlay() {
 player.listen('seek', () => setStay(!!player.loop));
 player.listen('state', (on) => {
   $('b-play').innerHTML = on ? ICON.pause : ICON.play;
-  $('b-play').setAttribute('aria-label', (on ? 'pause' : 'play'));
+  $('b-play').setAttribute('aria-label', on ? tr('pause') : tr('play'));
+  if (!on) $('epigraph').classList.remove('show');
   if (!on) wake(true);
 });
 function concertLabel() {
@@ -215,6 +222,7 @@ function showVeil(mode) {
     $('v-title').textContent = tr('What did your 2026 sound like?');
     $('v-sub').textContent = tr('Ask an AI that knows you. It writes the melody of your year, and this page plays it.');
     $('v-by').textContent = names.length ? tr('{0} pieces by {1}', I18N.count(DATA.pieces.length), I18N.list(names)) : '';
+    $('v-about').textContent = '';
     if (DATA.pieces.length > 1) add(tr('choose a piece'), () => togglePanel('p-pieces', renderPieces));
     $('veil').classList.add('show');
     return;
@@ -222,14 +230,15 @@ function showVeil(mode) {
   $('v-title').textContent = pieceTitle();
   $('v-by').textContent = [c.meta.by, c.meta.date].filter(Boolean).join(' · ');
   $('v-sub').textContent = c.meta.subtitle || '';
-  const story = c.meta.notes || c.meta.story;
+  $('v-about').textContent = mode === 'start' ? aboutLine() : '';
+  const story = c.meta.notes || c.meta.story || inspiration();
   if (mode !== 'end' && story) add(tr('about this piece'), openAbout);
   if (mode === 'end' && player.ear.returns.length) add(tr('what came back'), openEar);
   if (mode === 'end') {
     const ms = app.moments.slice().sort((a, b) => a.t - b.t);
     for (const m of ms.slice(-6)) {
       const b = add('✶ ' + clock(m.t), () => { hideVeil(); again(m); });
-      b.title = tr('hear how we got there');
+      b.title = tr('hear how you got there');
     }
     if (story) add(tr('about this piece'), openAbout);
   }
@@ -238,6 +247,28 @@ function showVeil(mode) {
   $('veil').classList.add('show');
 }
 function hideVeil() { $('veil').classList.remove('show'); }
+
+// What a piece is about comes first. The four built-in pieces carry a short
+// inspiration (tools/about.json); a piece someone brings carries its composer's notes.
+function inspiration() {
+  if (app.source.kind !== 'builtin') return '';
+  const a = DATA.pieces.find((pc) => pc.id === app.source.id)?.about;
+  return a ? (a[I18N.lang] || a.en) : '';
+}
+function aboutLine() {
+  return inspiration() || String(app.c.meta.notes || '').trim().split(/\n\s*\n/)[0].replace(/\s+/g, ' ');
+}
+// A piece that starts by itself shows it over the sky for a while.
+let epigraphTimer = null;
+function showEpigraph() {
+  const el = $('epigraph'), text = aboutLine();
+  clearTimeout(epigraphTimer);
+  if (!text) return el.classList.remove('show');
+  el.querySelector('.t').textContent = pieceTitle();
+  el.querySelector('.x').textContent = text;
+  el.classList.add('show');
+  epigraphTimer = setTimeout(() => el.classList.remove('show'), Math.min(16000, 6000 + text.length * 40));
+}
 // On the opening screen, listening means the whole program, from the piece that is loaded.
 function listenFromVeil() {
   if (!$('veil').classList.contains('welcome')) return start();
@@ -267,7 +298,8 @@ function markMoment() {
   app.lastMoment = m;
   persist();
   renderMoments(m);
-  toast(`kept <b>${clock(m.t)}</b>${app.vi ? ' in ' + esc(app.versions[app.vi].label) : ''}. press <kbd>A</kbd> to hear how we got there.`);
+  toast(app.vi ? tr('kept <b>{0}</b> in {1}. Press <kbd>A</kbd> to hear how you got there.', clock(m.t), esc(app.versions[app.vi].label))
+    : tr('kept <b>{0}</b>. Press <kbd>A</kbd> to hear how you got there.', clock(m.t)));
 }
 
 function leadIn(t) {
@@ -278,7 +310,7 @@ function leadIn(t) {
 
 function again(m) {
   m = m || app.lastMoment || app.moments.slice().sort((a, b) => b.made - a.made)[0];
-  if (!m) { toast('nothing kept yet. when you hear something, press <kbd>W</kbd>, even a few seconds late.'); return; }
+  if (!m) { toast(tr('Nothing kept yet. When you hear something, press <kbd>W</kbd>, even a few seconds late.')); return; }
   app.lastMoment = m;
   const vi = app.versions.findIndex((v) => v.id === m.version);
   if (vi >= 0 && vi !== app.vi) switchVersion(vi, { quiet: true });
@@ -287,7 +319,7 @@ function again(m) {
   const from = leadIn(m.t);
   player.seek(from);
   if (!player.playing) start();
-  toast(`from <b>${clock(from)}</b>, to hear how we got to ${clock(m.t)}`);
+  toast(tr('from <b>{0}</b>, to hear how you got to {1}', clock(from), clock(m.t)));
 }
 
 function deleteMoment(m) {
@@ -300,14 +332,14 @@ function deleteMoment(m) {
 /* ------------------------------------------------------------ stay */
 
 function toggleStay() {
-  if (player.loop) { player.clearLoop(); setStay(false); toast('moving on'); return; }
+  if (player.loop) { player.clearLoop(); setStay(false); toast(tr('moving on')); return; }
   const now = player.now();
   const scene = app.c.scenes.find(s => s.stay && s.t <= now && now < s.end);
   if (scene) {
     player.setLoop(scene.t, scene.end);
     setStay(true);
     if (!player.playing) start();
-    toast('staying here · <kbd>S</kbd> to move on');
+    toast(tr('staying here · <kbd>S</kbd> to move on'));
     return;
   }
   let a = markBefore(now - 1.2);
@@ -320,7 +352,7 @@ function toggleStay() {
   player.setLoop(a, b);
   setStay(true);
   if (!player.playing) start();
-  toast(`staying between <b>${clock(a)}</b> and <b>${clock(b)}</b>. <kbd>S</kbd> again to move on.`);
+  toast(tr('staying between <b>{0}</b> and <b>{1}</b>. <kbd>S</kbd> again to move on.', clock(a), clock(b)));
 }
 function setStay(on) {
   $('b-stay').classList.toggle('on', !!on);
@@ -346,7 +378,7 @@ function switchVersion(i, opts = {}) {
   else { const t = player.now(); const was = player.playing; player.load(c, t); if (was) player.play(); }
   if (player.loop && isFinite(c.duration) && player.loop.b > c.duration) player.clearLoop();
   renderPieceChrome();
-  if (!opts.quiet && i === 0) toast('home: the piece as it was written');
+  if (!opts.quiet && i === 0) toast(tr('home: the piece as it was written'));
 }
 
 function newVersion(label, change, opts = {}) {
@@ -366,30 +398,30 @@ function vary() {
   if (!player.c) return;
   const t = Math.round(player.now() * 100) / 100;
   const seed = (Math.random() * 4294967296) >>> 0;
-  const r = newVersion(`re-rolled from ${clock(t)}`, (v) => { v.take.vary.push({ t, seed }); });
+  const r = newVersion(tr('re-rolled from {0}', clock(t)), (v) => { v.take.vary.push({ t, seed }); });
   if (!r) {
     const next = app.c.chance.find((x) => x >= t);
-    toast(next == null ? `nothing is left to chance after ${clock(t)}: the rest is written. try changing a voice, or the score.`
-      : `that roll came out the same. try again?`);
+    toast(next == null ? tr('Nothing is left to chance after {0}: the rest is written. Try changing a voice, or the score.', clock(t))
+      : tr('That roll came out the same. Try again?'));
     return;
   }
   const wait = r.diff - player.now();
-  toast(`a new version from <b>${clock(t)}</b>. ${wait > 3 ? `the first difference arrives at <b>${clock(r.diff)}</b>.` : 'it starts now.'} <kbd>H</kbd> to go home.`);
+  toast(tr('a new version from <b>{0}</b>.', clock(t)) + ' ' + (wait > 3 ? tr('The first difference arrives at <b>{0}</b>.', clock(r.diff)) : tr('It starts now.')) + ' ' + tr('<kbd>H</kbd> to go home.'));
 }
 
 function swapVoice(vi, inst) {
   const voice = app.c.voices[vi];
-  const label = inst === voice.written ? `${voice.name} on ${inst} again` : `${voice.name} on ${inst}`;
+  const label = inst === voice.written ? tr('{0} on {1} again', voice.name, inst) : tr('{0} on {1}', voice.name, inst);
   const r = newVersion(label, (v) => { if (inst === voice.written) delete v.take.swap[voice.name]; else v.take.swap[voice.name] = inst; }, { voices: [vi] });
-  if (r) toast(`<b>${esc(voice.name)}</b> is playing on <b>${inst}</b> now. <kbd>H</kbd> to go home.`);
+  if (r) toast(tr('<b>{0}</b> is playing on <b>{1}</b> now.', esc(voice.name), inst) + ' ' + tr('<kbd>H</kbd> to go home.'));
   renderVoices();
 }
 
 function muteVoice(vi) {
   const voice = app.c.voices[vi];
   const muting = !voice.muted;
-  const r = newVersion(muting ? `without the ${voice.name}` : `with the ${voice.name}`, (v) => { if (muting) v.take.mute[voice.name] = true; else delete v.take.mute[voice.name]; }, { voices: [vi], force: true });
-  if (r) toast(muting ? `without the <b>${esc(voice.name)}</b>` : `the <b>${esc(voice.name)}</b> is back`);
+  const r = newVersion(muting ? tr('without the {0}', voice.name) : tr('with the {0}', voice.name), (v) => { if (muting) v.take.mute[voice.name] = true; else delete v.take.mute[voice.name]; }, { voices: [vi], force: true });
+  if (r) toast(muting ? tr('without the <b>{0}</b>', esc(voice.name)) : tr('the <b>{0}</b> is back', esc(voice.name)));
   renderVoices();
 }
 
@@ -434,12 +466,12 @@ function renderWarnings(c, fresh) {
   const box = $('s-warn');
   box.innerHTML = '';
   if (!c.warnings.length) {
-    if (fresh) box.innerHTML = `<div class="ok">${'it reads cleanly. playing.'}</div>`;
+    if (fresh) box.innerHTML = `<div class="ok">${tr('It reads cleanly. Playing.')}</div>`;
     return;
   }
   for (const w of c.warnings.slice(0, 60)) {
     const d = document.createElement('div');
-    d.innerHTML = `<span>${w.line ? ('line ' + w.line) : 'piece'}</span>${esc(w.msg)}`;
+    d.innerHTML = `<span>${w.line ? tr('line {0}', w.line) : tr('piece')}</span>${esc(w.msg)}`;
     d.onclick = () => selectLine(w.line);
     box.appendChild(d);
   }
@@ -468,7 +500,7 @@ function playScore() {
   if (r) {
     renderWarnings(app.c, true);
     if (!player.playing) start();
-    toast(`playing your edit. <kbd>H</kbd> goes home to the piece as it was.`);
+    toast(tr('Playing your edit. <kbd>H</kbd> goes home to the piece as it was.'));
   }
 }
 
@@ -478,7 +510,7 @@ function keepInLibrary(text) {
   lib.unshift({ id, title: titleOf(text), text, added: Date.now() });
   saveLibrary(lib);
   openPiece(text, { kind: 'library', id, title: titleOf(text) });
-  toast(`<b>${esc(titleOf(text))}</b> is in your pieces now.`);
+  toast(tr('<b>{0}</b> is in your pieces now.', esc(titleOf(text))));
 }
 
 function previewScore(text, fromChat = false) {
@@ -494,7 +526,7 @@ function previewScore(text, fromChat = false) {
   closePanels();
   closeScore();
   openPiece(score, { kind: 'preview', id: 'preview', title: c.meta.title });
-  if (c.warnings.length) toast('Some lines need attention. Open the score to check them.');
+  if (c.warnings.length) toast(tr('Some lines need attention. Open the score to check them.'));
 }
 
 function openFile(file) {
@@ -505,7 +537,7 @@ function openFile(file) {
     if (/<html/i.test(text.slice(0, 400))) {
       const m = new RegExp(EMBED_OPEN.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([\\s\\S]*?)<\\/script>').exec(text);
       if (m) { previewScore(m[1].replace(/<\\\/script/gi, '</script')); return; }
-      toast('that page has no piece inside it.');
+      toast(tr('That page has no piece inside it.'));
       return;
     }
     previewScore(text);
@@ -559,14 +591,14 @@ async function keepPage() {
   }
   const score = keptText(), title = fileName(app.c.meta.title);
   if (DATA.packs?.length) {
-    toast('Preparing the offline instrument…');
+    toast(tr('Preparing the offline instrument…'));
     try { await A.completeBank(); } catch {
-      toast('Could not download the recordings. Save the .mld score or try again when online.');
+      toast(tr('Could not download the recordings. Save the .mld score or try again when online.'));
       return;
     }
   }
   download(title + '.html', new Blob([standalone(score)], { type: 'text/html' }));
-  toast('a page with the whole instrument and this piece inside. it needs nothing else to play.');
+  toast(tr('A page with the whole instrument and this piece inside. It needs nothing else to play.'));
 }
 
 let rendering = false;
@@ -577,13 +609,13 @@ async function keepSound(from, to, label) {
     const c = app.c;
     const mix = player.mix;
     if (to == null) to = isFinite(c.duration) ? c.duration : Math.max(600, player.now() + 60);
-    toast('keeping it as sound… ' + `<b>0%</b>`, 60000);
-    const buf = await P.render(c, from, to, { mix, progress: (f) => toast('keeping it as sound… ' + `<b>${Math.round(f * 100)}%</b>`, 60000) });
+    toast(tr('keeping it as sound… <b>{0}%</b>', 0), 60000);
+    const buf = await P.render(c, from, to, { mix, progress: (f) => toast(tr('keeping it as sound… <b>{0}%</b>', Math.round(f * 100)), 60000) });
     const name = fileName(c.meta.title) + (mix === 'full' ? '' : ' — ' + mixNames[mix]) + (label ? ' — ' + fileName(label) : '') + '.wav';
     download(name, A.encodeWav(buf));
-    toast(`kept as <b>${esc(name)}</b>`);
+    toast(tr('kept as <b>{0}</b>', esc(name)));
   } catch (e) {
-    toast('I could not render it here: ' + esc(e.message || e));
+    toast(tr('Could not render it here: {0}', esc(e.message || e)));
   }
   rendering = false;
 }
@@ -603,11 +635,11 @@ async function keepListeningNotes() {
   if (rendering) return;
   rendering = true;
   try {
-    const notes = await listen({ progress: f => toast('listening to the recording… ' + Math.round(f * 100) + '%', 60000) });
+    const notes = await listen({ progress: f => toast(tr('listening to the recording… {0}%', Math.round(f * 100)), 60000) });
     download('listening.md', new Blob([notes], { type: 'text/markdown' }));
-    toast('listening notes saved · your score and story stay here');
+    toast(tr('listening notes saved · your score and story stay here'));
   } catch (err) {
-    toast('could not make listening notes · ' + esc(err.message || err));
+    toast(tr('could not make listening notes · {0}', esc(err.message || err)));
   } finally { rendering = false; }
 }
 
@@ -666,7 +698,7 @@ async function auditionPart(button) {
     auditionCtx.close();
     if (token === audition) {
       stopAudition();
-      $('ear-shared').textContent = 'Could not play this excerpt. ' + err.message;
+      $('ear-shared').textContent = tr('Could not play this excerpt. {0}', err.message);
     }
   }
 }
@@ -698,8 +730,8 @@ function showReturns() {
   if (!chosen) {
     if ($('ear-scan').disabled) return;
     $('ear-status').textContent = player.playing && player.ear.tap
-      ? 'Listening as you play. A familiar passage takes at least sixteen seconds to recognize and compare.'
-      : 'Play the piece, or let the ear listen through the current mix offline.';
+      ? tr('Listening as you play. A familiar passage takes at least sixteen seconds to recognize and compare.')
+      : tr('Play the piece, or let the ear listen through the current mix offline.');
     return;
   }
   for (const m of list) select.add(new Option(Ear.time(m.old) + '  →  ' + Ear.time(m.at)));
@@ -710,8 +742,8 @@ function showReturns() {
   drawContour('ear-then', chosen.earlier);
   drawContour('ear-now', chosen.now);
   $('ear-shared').textContent = data.shared.length
-    ? 'The strings hold ' + data.shared.join(' and ') + ' under both endings.'
-    : 'The two lines meet without a held string part.';
+    ? tr('The strings hold {0} under both endings.', I18N.list(data.shared))
+    : tr('The two lines meet without a held string part.');
 }
 function openEar() {
   closePanels();
@@ -720,7 +752,6 @@ function openEar() {
 }
 player.ear.onchange = () => {
   if (earDialog.open) showReturns();
-  $('ear-open').classList.add('found');
 };
 $('ear-list').onchange = e => {
   stopAudition();
@@ -729,7 +760,7 @@ $('ear-list').onchange = e => {
 };
 $('ear-scan').onclick = async () => {
   if (rendering) {
-    $('ear-status').textContent = 'Finishing another recording. Try again in a moment.';
+    $('ear-status').textContent = tr('Finishing another recording. Try again in a moment.');
     return;
   }
   const c = app.c, mix = player.mix;
@@ -738,15 +769,15 @@ $('ear-scan').onclick = async () => {
   rendering = true;
   const status = $('ear-status');
   try {
-    status.textContent = 'Listening…';
+    status.textContent = tr('Listening…');
     const end = isFinite(c.duration) ? c.duration : 600;
     const buffer = await P.render(c, 0, end, { mix, tail: 0, progress: f => {
-      status.textContent = 'Listening… ' + Math.floor(100*f) + '%';
+      status.textContent = tr('Listening… {0}%', Math.floor(100*f));
     } });
     if (c !== app.c || mix !== player.mix) return;
     const result = Ear.scan(buffer);
     for (const m of Ear.revisit(result).reverse()) player.ear.add(Returns.snapshot(result.frames, m));
-    if (!player.ear.returns.length) status.textContent = 'No close return this time. The piece may only say it once.';
+    if (!player.ear.returns.length) status.textContent = tr('No close return this time. The piece may only say it once.');
   } catch (err) { status.textContent = err.message; }
   finally { button.disabled = false; rendering = false; }
 };
@@ -756,7 +787,6 @@ $('ear-save').onclick = () => {
 };
 for (const b of earDialog.querySelectorAll('[data-part]')) b.onclick = () => auditionPart(b);
 $('ear-close').onclick = () => earDialog.close();
-$('ear-open').onclick = openEar;
 earDialog.onclose = () => {
   stopAudition();
   if (resumeAfterEar) { resumeAfterEar = false; start(); }
@@ -768,13 +798,26 @@ function composeLink() {
 // Two ways in: the year (an AI that remembers you writes your 2026, nothing else to do)
 // or a story you tell it. #2026 and #compose open straight into each.
 let composeMode = 'year';
+// The notes come back in the listener's language: the one they choose, else the
+// player's, else the browser's.
+const NOTE_LANGS = { zh: 'Chinese', es: 'Spanish', fr: 'French', de: 'German', pt: 'Portuguese', it: 'Italian', ja: 'Japanese', ko: 'Korean', ru: 'Russian', ar: 'Arabic', hi: 'Hindi', id: 'Indonesian', tr: 'Turkish', vi: 'Vietnamese', nl: 'Dutch', pl: 'Polish', uk: 'Ukrainian' };
+function notesLanguage() {
+  const chosen = store.get('notes-language', null);
+  if (chosen) return chosen;
+  if (I18N.lang === 'zh') return 'Chinese';
+  return NOTE_LANGS[String(navigator.language || '').slice(0, 2).toLowerCase()] || 'English';
+}
 function currentPrompt() {
   return window.MelodyPrompts.create({
+    notesIn: $('year-notes-lang').value,
     recap: composeMode === 'year',
     manual: $('year-format').checked ? DATA.language : '',
   });
 }
 function refreshPrompts() {
+  const pick = $('year-notes-lang');
+  pick.value = notesLanguage();
+  if (!pick.value) pick.value = 'English';
   $('year').dataset.mode = composeMode;
   $('year-title').textContent = tr(composeMode === 'year' ? 'What did your 2026 sound like?' : 'Make one from your story');
   for (const b of document.querySelectorAll('.year-mode')) b.setAttribute('aria-pressed', String(b.dataset.mode === composeMode));
@@ -795,6 +838,7 @@ function openYear(mode) {
 $('year-open').onclick = e => { e.stopPropagation(); openYear('year'); };
 for (const b of document.querySelectorAll('.year-mode')) b.onclick = () => { composeMode = b.dataset.mode; refreshPrompts(); };
 $('year-format').onchange = refreshPrompts;
+$('year-notes-lang').onchange = (e) => { store.set('notes-language', e.target.value); refreshPrompts(); };
 $('year').onclose = () => {
   if (composeLink()) {
     try { history.replaceState(null, '', app.source.kind === 'builtin' ? '#' + app.source.id : location.pathname + location.search); } catch {}
@@ -843,21 +887,20 @@ function pct(t) {
 
 // A listening choice, independent of edits to the score and its random seed.
 const mixNames = {
-  get full() { return 'full piece'; },
-  get lead() { return 'main melody'; },
-  get backing() { return 'side melody'; },
+  get full() { return tr('full piece'); },
+  get lead() { return tr('main melody'); },
+  get backing() { return tr('side melody'); },
 };
 function showMix() {
   // Only surface the mix pill when actively isolated; full mode stays quiet (all choices live in ⋯ and L / Shift+L).
   $('mix').hidden = !app.c.hasLead || player.mix === 'full';
-  $('ear-open').classList.toggle('found', player.ear.returns.length > 0);
   view.mix = player.mix;
   for (const button of $('mix').children) {
     button.setAttribute('aria-pressed', String(button.dataset.mix === player.mix));
   }
 }
 function listenFor(mode) {
-  if (!app.c.hasLead) return toast('This score has no marked melody. Add <b>lead=</b> to a scene.');
+  if (!app.c.hasLead) return toast(tr('This score has no marked melody. Add <b>lead=</b> to a scene.'));
   player.setMix(mode);
   showMix();
   if ($('p-more').classList.contains('show')) renderMore();
@@ -867,7 +910,7 @@ for (const button of $('mix').children) button.onclick = () => listenFor(button.
 function home() {
   if (player.mix !== 'full') listenFor('full');
   if (app.vi) switchVersion(0);
-  else toast('you are home');
+  else toast(tr('you are home'));
 }
 
 function renderPieceChrome() {
@@ -876,7 +919,8 @@ function renderPieceChrome() {
   showMix();
   $('h-title').textContent = pieceTitle();
   const v = app.versions[app.vi];
-  $('h-version').innerHTML = app.vi ? `<b>${esc(v.label)}</b> · <span class="clickable" id="go-home">${'home'}</span>` : (app.versions.length > 1 ? `home · ${app.versions.length - 1} other version${app.versions.length > 2 ? 's' : ''}` : '');
+  $('h-version').innerHTML = app.vi ? `<b>${esc(v.label)}</b> · <span class="clickable" id="go-home">${tr('home')}</span>`
+    : app.versions.length > 2 ? tr('home · {0} other versions', app.versions.length - 1) : app.versions.length > 1 ? tr('home · one other version') : '';
   const gh = $('go-home');
   if (gh) gh.onclick = () => switchVersion(0);
   const sc = $('tl-scenes');
@@ -903,7 +947,7 @@ function renderMoments(fresh) {
     if (m.version !== cur) b.classList.add('other');
     if (m === fresh) b.classList.add('fresh');
     const vl = app.versions.find((v) => v.id === m.version);
-    b.title = `${clock(m.t)}${vl && vl.id !== 'home' ? ' · ' + vl.label : ''}\nclick: hear how we got there · shift-click: forget it`;
+    b.title = `${clock(m.t)}${vl && vl.id !== 'home' ? ' · ' + vl.label : ''}\n` + tr('click: hear how you got there · shift-click: forget it');
     b.onclick = (e) => { e.stopPropagation(); if (e.shiftKey) deleteMoment(m); else again(m); };
     box.appendChild(b);
   }
@@ -913,14 +957,14 @@ function renderVoices() {
   const p = $('p-voices');
   const c = app.c;
   const insts = Object.keys(L.INSTRUMENTS);
-  let h = '<h3>voices</h3>';
+  let h = `<h3>${tr('voices')}</h3>`;
   c.voices.forEach((v, i) => {
     h += `<div class="row ${v.muted ? 'muted' : ''}"><span class="dot" style="color:${esc(v.color)};background:${esc(v.color)}"></span>` +
-      `<span class="name" title="${'written for '}${esc(v.written)}">${esc(v.name)}</span>` +
-      `<select data-v="${i}" aria-label="${'instrument for '}${esc(v.name)}">${insts.map((n) => `<option value="${n}" ${n === v.inst ? 'selected' : ''}>${n}${n === v.written ? ' ·' : ''}</option>`).join('')}</select>` +
-      `<button class="act" data-mute="${i}">${v.muted ? 'listen' : 'silence'}</button></div>`;
+      `<span class="name" title="${esc(tr('written for {0}', v.written))}">${esc(v.name)}</span>` +
+      `<select data-v="${i}" aria-label="${esc(tr('instrument for {0}', v.name))}">${insts.map((n) => `<option value="${n}" ${n === v.inst ? 'selected' : ''}>${n}${n === v.written ? ' ·' : ''}</option>`).join('')}</select>` +
+      `<button class="act" data-mute="${i}">${v.muted ? tr('bring back') : tr('silence')}</button></div>`;
   });
-  h += '<p class="note">give the same line to another instrument, or take a voice away. each change is a new version; <kbd>H</kbd> always brings you home.</p>';
+  h += `<p class="note">${tr('Give the same line to another instrument, or take a voice away. Each change is a new version; <kbd>H</kbd> always brings you home.')}</p>`;
   h += renderVersionList();
   p.innerHTML = h;
   p.querySelectorAll('select[data-v]').forEach((s) => { s.onchange = () => swapVoice(+s.dataset.v, s.value); });
@@ -930,11 +974,11 @@ function renderVoices() {
 
 function renderVersionList() {
   if (app.versions.length < 2) return '';
-  let h = '<h3>versions</h3>';
+  let h = `<h3>${tr('versions')}</h3>`;
   app.versions.forEach((v, i) => {
-    h += `<div class="row clickable ${i === app.vi ? 'current' : ''}" data-ver="${i}"><span class="name">${i === 0 ? 'home' : esc(v.label)}</span>` +
+    h += `<div class="row clickable ${i === app.vi ? 'current' : ''}" data-ver="${i}"><span class="name">${i === 0 ? tr('home') : esc(v.label)}</span>` +
       `<span class="sub">${app.moments.filter((m) => m.version === v.id).length ? '✶' : ''}</span>` +
-      (i ? `<button class="act" data-delver="${i}" title="forget this version">×</button>` : '') + '</div>';
+      (i ? `<button class="act" data-delver="${i}" title="${tr('forget this version')}">×</button>` : '') + '</div>';
   });
   return h;
 }
@@ -945,34 +989,28 @@ function bindVersionList(p) {
 
 function renderPieces() {
   const p = $('p-pieces');
-  let h = '<h3>pieces</h3>';
+  let h = `<h3>${tr('pieces')}</h3>`;
   DATA.pieces.forEach((pc, i) => {
     const cur = app.source && app.source.kind === 'builtin' && app.source.id === pc.id;
     h += `<button class="wide ${cur ? 'current' : ''}" data-builtin="${i}">${esc(pc.title)}<small>${esc(pc.line || '')}</small></button>`;
   });
   if (DATA.pieces.length > 1) {
-    h += '<button class="wide" id="pc-concert">' + (app.concert ? 'stop after this piece' : concertLabel()) + '</button>';
+    h += `<button class="wide" id="pc-concert">${app.concert ? tr('stop after this piece') : concertLabel()}</button>`;
   }
   if (DATA.archive?.length) {
-    h += '<details><summary>earlier performances</summary>';
+    h += `<details><summary>${tr('earlier performances')}</summary>`;
     DATA.archive.forEach((pc, i) => {
       h += `<button class="wide" data-archive="${i}">${esc(pc.title)}<small>${esc(pc.edition)}</small></button>`;
     });
     h += '</details>';
   }
-  const lib = library();
-  if (lib.length) {
-    h += '<h3>yours</h3>';
-    lib.forEach((pc, i) => {
-      const cur = app.source && app.source.kind === 'library' && app.source.id === pc.id;
-      h += `<div class="row clickable ${cur ? 'current' : ''}" data-lib="${i}"><span class="name">${esc(pc.title)}</span><span class="sub">${new Date(pc.added).toLocaleDateString()}</span><button class="act" data-dellib="${i}" title="remove from your pieces">×</button></div>`;
-    });
-  }
-  h += '<h3>bring one in</h3>';
-  h += '<button class="wide" id="pc-year">' + tr('Hear your 2026') + '</button>';
-  h += '<button class="wide" id="pc-open">open a .mld file…<small>or drop one anywhere on the window</small></button>';
-  h += '<button class="wide" id="pc-new">write one here<small>opens the score with a blank page</small></button>';
-  h += '<button class="wide" id="pc-kit">copy the composer kit<small>the language and an example, for a fresh AI and a story</small></button>';
+  h += `<h3>${tr('yours')}</h3>`;
+  library().forEach((pc, i) => {
+    const cur = app.source && app.source.kind === 'library' && app.source.id === pc.id;
+    h += `<div class="row clickable ${cur ? 'current' : ''}" data-lib="${i}"><span class="name">${esc(pc.title)}</span><span class="sub">${new Date(pc.added).toLocaleDateString()}</span><button class="act" data-dellib="${i}" title="${tr('remove from your pieces')}">×</button></div>`;
+  });
+  h += `<button class="wide warm" id="pc-make">✦ ${tr('Make yours')}</button>`;
+  h += `<button class="wide" id="pc-open">${tr('open a .mld file…')}<small>${tr('or drop one anywhere on the window')}</small></button>`;
   p.innerHTML = h;
   p.querySelectorAll('[data-builtin]').forEach((b) => { b.onclick = () => { const pc = DATA.pieces[+b.dataset.builtin]; closePanels(); openPiece(pc.text, { kind: 'builtin', id: pc.id, title: pc.title }); }; });
   p.querySelectorAll('[data-lib]').forEach((r) => { r.onclick = () => { const pc = library()[+r.dataset.lib]; closePanels(); openPiece(pc.text, { kind: 'library', id: pc.id, title: pc.title }); }; });
@@ -986,10 +1024,8 @@ function renderPieces() {
     closePanels();
     openPiece(pc.text, { kind: 'archive', id: pc.id, title: pc.title });
   }; });
-  $('pc-year').onclick = () => openYear('year');
+  $('pc-make').onclick = () => openYear('year');
   $('pc-open').onclick = () => $('file').click();
-  $('pc-new').onclick = newScore;
-  $('pc-kit').onclick = () => copyKit();
 }
 
 const BLANK = `melody: 1
@@ -1010,66 +1046,74 @@ function newScore() {
   openScore();
 }
 
+// The everyday things first. Everything for close listening and composing waits under "more tools".
+let toolsOpen = false;
 function renderMore() {
   const p = $('p-more');
   const ms = app.moments.slice().sort((a, b) => b.made - a.made);
   const last = app.lastMoment || ms[0];
-  let h = '<h3>while listening</h3>';
-  h += '<button class="wide" id="m-wait">wait — that part<small>mark the phrase from a few seconds ago · W</small></button>';
-  h += '<button class="wide" id="m-again">again<small>step back and hear how we got here · A</small></button>';
-  h += '<button class="wide" id="m-vary">change one small thing<small>re-roll chance from here on · V</small></button>';
-  if (app.vi) h += '<button class="wide" id="m-home">back home<small>the piece as written · H</small></button>';
+  const item = (id, label, small, key) => `<button class="wide" id="${id}">${key ? `<kbd>${key}</kbd>` : ''}${label}${small ? `<small>${small}</small>` : ''}</button>`;
+  let h = item('m-about', tr('about this piece'), '', 'I');
+  h += `<div class="row"><span class="name">${tr('volume')}</span><input type="range" id="m-vol" min="0" max="1.4" step="0.01" value="${player.volume}" aria-label="${tr('volume')}"></div>`;
+  h += item('m-melody', tr('save the score'), tr('.mld file, with your changes'));
+  h += item('m-sound', tr('save as sound'), esc(mixNames[player.mix]) + ' · WAV');
+  h += item('m-help', tr('how to use'), '', '?');
+  h += `<details id="m-tools"${toolsOpen ? ' open' : ''}><summary>${tr('more tools')}</summary>`;
+  h += `<h3>${tr('listening')}</h3>`;
   if (app.c.hasLead) {
-    h += `<div class="row"><span class="name">listen to</span><button class="act" id="m-mix-full">${player.mix === 'full' ? '<b>full</b>' : 'full'}</button><button class="act" id="m-mix-lead">${player.mix === 'lead' ? '<b>main</b>' : 'main'}</button><button class="act" id="m-mix-bg">${player.mix === 'backing' ? '<b>side</b>' : 'side'}</button></div>`;
+    const b = (id, mode, label) => `<button class="act" id="${id}">${player.mix === mode ? `<b>${label}</b>` : label}</button>`;
+    h += `<div class="row"><span class="name">${tr('listen to')}</span>${b('m-mix-full', 'full', tr('full'))}${b('m-mix-lead', 'lead', tr('main'))}${b('m-mix-bg', 'backing', tr('side'))}</div>`;
   }
-  h += '<button class="wide" id="m-voices">voices<small>mute or swap any instrument</small></button>';
-  h += `<div class="row"><span class="name">background</span>` +
-    V.WALLPAPERS.map((w) => `<button class="act" data-wp="${w.id}">${view.wallpaper === w.id ? `<b>${w.name}</b>` : w.name}</button>`).join('') +
-    `</div>`;
-  h += `<div class="row"><span class="name">margins</span><button class="act" id="m-margins">${app.margins ? 'shown' : 'hidden'}</button></div>`;
-  h += `<div class="row"><span class="name">volume</span><input type="range" id="m-vol" min="0" max="1.4" step="0.01" value="${player.volume}"></div>`;
-  h += '<h3>keep</h3>';
-  h += `<button class="wide" id="m-melody">this version, as a .mld file<small>${app.vi ? esc(app.versions[app.vi].label) : 'home'}${', with your moments written in'}</small></button>`;
-  h += '<button class="wide" id="m-page">this piece inside its own page<small>includes the full score, notes and story · check before sharing</small></button>';
-  h += `<button class="wide" id="m-sound">as sound<small>${mixNames[player.mix]} · WAV</small></button>`;
-  if (last) h += `<button class="wide" id="m-moment">${'the moment at '}${clock(last.t)}${', as sound'}<small>from how we got there to a little after</small></button>`;
-  h += '<h3>compose</h3>';
-  h += '<button class="wide" id="m-year">' + tr('Hear your 2026') + '</button>';
-  h += '<button class="wide" id="m-returns">what came back<small>open the composer\'s ear · R</small></button>';
-  h += '<button class="wide" id="m-ear">listening notes for the composer<small>save a reading of the sound, with no score or story · .md</small></button>';
-  h += '<button class="wide" id="m-photo">a frequency photo of this sound<small>time across, pitch up, loudness as brightness · G</small></button>';
-  h += '<button class="wide" id="m-kit">copy the composer kit<small>give it to a fresh AI with a story; open what it writes here</small></button>';
-  h += '<button class="wide" id="m-score">read or change the score<small>every edit is a version, home is one key away · E</small></button>';
-  h += '<h3>this piece</h3>';
-  h += '<button class="wide" id="m-about">about this piece<small>the story, the composer\'s notes, what they wished they could say</small></button>';
+  h += item('m-voices', tr('voices'), tr('mute or swap any instrument'));
+  h += item('m-wait', tr('wait — that part'), tr('mark the phrase from a few seconds ago'), 'W');
+  h += item('m-again', tr('again'), tr('step back and hear how you got here'), 'A');
+  h += item('m-stay', player.loop ? tr('move on') : tr('stay here'), player.loop ? '' : tr('repeat this passage'), 'S');
+  h += item('m-vary', tr('change one small thing'), tr('re-roll chance from here on'), 'V');
+  if (app.vi) h += item('m-home', tr('back home'), tr('the piece as written'), 'H');
   h += renderVersionList();
-  h += '<button class="wide" id="m-help">how to listen<small>the keys, and what they are for</small></button>';
+  h += `<h3>${tr('composing')}</h3>`;
+  h += item('m-score', tr('read or change the score'), tr('every edit is a new version'), 'E');
+  h += item('m-new', tr('write one from scratch'), tr('a blank score'));
+  h += item('m-kit', tr('copy the composer kit'), tr('the guide and an example, for any AI'));
+  h += item('m-returns', tr('what came back'), tr('returns, and a duet made from them'), 'R');
+  h += item('m-photo', tr('a frequency photo'), tr('time across, pitch up, loudness as brightness'), 'G');
+  h += item('m-ear', tr('listening notes for the composer'), tr('a reading of the sound, without score or story · .md'));
+  h += item('m-page', tr('this piece inside its own page'), tr('one .html file that plays offline. It includes the notes and story, so check before sharing.'));
+  if (last) h += item('m-moment', tr('the moment at {0}, as sound', clock(last.t)), tr('from how you got there to a little after'));
+  h += `<h3>${tr('screen')}</h3>`;
+  h += `<div class="row"><span class="name">${tr('background')}</span>` +
+    V.WALLPAPERS.map((w) => `<button class="act" data-wp="${w.id}">${view.wallpaper === w.id ? `<b>${tr(w.name)}</b>` : tr(w.name)}</button>`).join('') + '</div>';
+  if (app.c.margins.length) h += `<div class="row"><span class="name">${tr('margins')}</span><button class="act" id="m-margins">${app.margins ? tr('shown') : tr('hidden')}</button></div>`;
+  h += '</details>';
   p.innerHTML = h;
-  $('m-wait').onclick = () => { closePanels(); markMoment(); };
-  $('m-again').onclick = () => { closePanels(); again(); };
-  $('m-vary').onclick = () => { closePanels(); vary(); };
-  if (app.vi) $('m-home').onclick = () => { closePanels(); home(); };
+  const act = (id, fn) => { $(id).onclick = () => { closePanels(); fn(); }; };
+  act('m-about', openAbout);
+  $('m-vol').oninput = (e) => player.setVolume(+e.target.value);
+  $('m-melody').onclick = keepMelody;
+  $('m-sound').onclick = () => keepSound(0, null, app.vi ? app.versions[app.vi].label : '');
+  act('m-help', openHelp);
+  $('m-tools').addEventListener('toggle', (e) => { toolsOpen = e.target.open; });
   if (app.c.hasLead) {
     $('m-mix-full').onclick = () => { listenFor('full'); renderMore(); };
     $('m-mix-lead').onclick = () => { listenFor('lead'); renderMore(); };
     $('m-mix-bg').onclick = () => { listenFor('backing'); renderMore(); };
   }
   $('m-voices').onclick = () => togglePanel('p-voices', renderVoices);
-  p.querySelectorAll('[data-wp]').forEach((b) => { b.onclick = () => { setWallpaper(b.dataset.wp); renderMore(); }; });
-  $('m-returns').onclick = openEar;
-  $('m-melody').onclick = keepMelody;
-  $('m-page').onclick = keepPage;
-  $('m-sound').onclick = () => keepSound(0, null, app.vi ? app.versions[app.vi].label : '');
-  if (last) $('m-moment').onclick = () => keepSound(leadIn(last.t), Math.min(isFinite(app.c.duration) ? app.c.duration : Infinity, last.t + 20), 'the moment at ' + clock(last.t).replace(':', '.'));
-  $('m-ear').onclick = keepListeningNotes;
-  $('m-photo').onclick = () => openPhoto();
-  $('m-year').onclick = () => openYear('year');
+  act('m-wait', markMoment);
+  act('m-again', () => again());
+  act('m-stay', toggleStay);
+  act('m-vary', vary);
+  if (app.vi) act('m-home', home);
+  act('m-score', openScore);
+  act('m-new', newScore);
   $('m-kit').onclick = () => copyKit();
-  $('m-score').onclick = openScore;
-  $('m-about').onclick = openAbout;
-  $('m-margins').onclick = () => { setMargins(!app.margins); renderMore(); };
-  $('m-vol').oninput = (e) => player.setVolume(+e.target.value);
-  $('m-help').onclick = openHelp;
+  act('m-returns', openEar);
+  act('m-photo', () => openPhoto());
+  $('m-ear').onclick = keepListeningNotes;
+  $('m-page').onclick = keepPage;
+  if (last) $('m-moment').onclick = () => keepSound(leadIn(last.t), Math.min(isFinite(app.c.duration) ? app.c.duration : Infinity, last.t + 20), tr('the moment at {0}', clock(last.t).replace(':', '.')));
+  p.querySelectorAll('[data-wp]').forEach((b) => { b.onclick = () => { setWallpaper(b.dataset.wp); renderMore(); }; });
+  if ($('m-margins')) $('m-margins').onclick = () => { setMargins(!app.margins); renderMore(); };
   bindVersionList(p);
 }
 
@@ -1098,8 +1142,8 @@ const photoStatus = $('photo-status');
 function photoZoomed() { return !!(photo.audio && (photo.from > 0.05 || photo.to < photo.duration - 0.05)); }
 function photoPlayLabel(on) {
   const b = $('photo-play');
-  b.textContent = (on ? '❚❚ pause' : '▷ listen');
-  b.setAttribute('aria-label', on ? 'pause the sound' : 'listen to the sound');
+  b.textContent = on ? tr('❚❚ pause') : tr('▷ listen');
+  b.setAttribute('aria-label', on ? tr('pause the sound') : tr('listen to the sound'));
 }
 
 function drawPhotoAt(t) {
@@ -1143,9 +1187,8 @@ function showPhoto() {
   const z = photoZoomed();
   $('photo-reset').hidden = !z;
   $('photo-mix').textContent = mixNames[photo.mix] + ' · ' +
-    (z ? clock(photo.from) + '–' + clock(photo.to) : (photo.openEnded ? 'first ten minutes' : clock(photo.duration)));
-  $('photo-canvas').setAttribute('aria-label', 'Frequency photo of the ' + mixNames[photo.mix] +
-    (photo.openEnded ? ' (first ten minutes)' : '') + ': time runs left to right, pitch rises upward, brightness is loudness.');
+    (z ? clock(photo.from) + '–' + clock(photo.to) : (photo.openEnded ? tr('first ten minutes') : clock(photo.duration)));
+  $('photo-canvas').setAttribute('aria-label', tr('Frequency photo of the sound: time runs left to right, pitch rises upward, brightness is loudness.'));
   drawPhotoAt(Math.min(player.now(), photo.duration));
   $('photo-save').disabled = false;
 }
@@ -1156,12 +1199,12 @@ async function developPhoto(opts = {}) {
   const end = photo.duration;
   const from = clamp(opts.from ?? 0, 0, Math.max(0, end - 0.1));
   const to = clamp(opts.to ?? end, Math.min(end, from + 0.1), end);
-  if (photo.dialog.open) photoStatus.textContent = 'developing the photograph…';
+  if (photo.dialog.open) photoStatus.textContent = tr('developing the photograph…');
   const result = await Photo.photograph(photo.audio, {
     duration: end, from, to, fmin: opts.fmin, fmax: opts.fmax, pitches: opts.pitches,
     onProgress: (f) => {
       if (seq !== photo.seq || !photo.dialog.open) return;
-      photoStatus.textContent = 'developing the photograph… ' + Math.floor(f * 100) + '%';
+      photoStatus.textContent = tr('developing the photograph… {0}%', Math.floor(f * 100));
     },
   });
   if (seq !== photo.seq) return false;
@@ -1189,11 +1232,11 @@ function ensurePhoto(opts = {}) {
       if (photo.dialog.open) photoStatus.textContent = t.stage;
       return wantZoom ? t.promise.then((ok) => ok ? developPhoto(opts) : false) : t.promise;
     }
-    if (photo.dialog.open) photoStatus.textContent = 'still finishing another recording — one moment';
+    if (photo.dialog.open) photoStatus.textContent = tr('still finishing another recording — one moment');
     return Promise.resolve(false);
   }
   if (rendering) {
-    if (photo.dialog.open) photoStatus.textContent = 'still finishing another recording — one moment';
+    if (photo.dialog.open) photoStatus.textContent = tr('still finishing another recording — one moment');
     return Promise.resolve(false);
   }
   rendering = true;
@@ -1202,10 +1245,10 @@ function ensurePhoto(opts = {}) {
   photo.duration = end; photo.from = 0; photo.to = end; photo.plot = null; photo.levels = null;
   $('photo-save').disabled = true;
   $('photo-reset').hidden = true;
-  $('photo-mix').textContent = mixNames[mix] + ' · ' + (openEnded ? 'first ten minutes' : clock(end));
+  $('photo-mix').textContent = mixNames[mix] + ' · ' + (openEnded ? tr('first ten minutes') : clock(end));
   $('photo-time').textContent = '';
   photo.ctx.clearRect(0, 0, photo.canvas.width, photo.canvas.height);
-  if (photo.dialog.open) photoStatus.textContent = 'rendering the sound… 0%';
+  if (photo.dialog.open) photoStatus.textContent = tr('rendering the sound… {0}%', 0);
   const task = { c, mix, end, openEnded, stage: 'rendering the sound…', promise: null };
   photo.task = task;
   task.promise = (async () => {
@@ -1214,7 +1257,7 @@ function ensurePhoto(opts = {}) {
       const audio = await P.render(c, 0, end, { mix, tail: 0, progress: (f) => {
         if (seq !== photo.seq || !photo.dialog.open) return;
         const pc = Math.floor(f * 100);
-        if (pc !== last && pc % 2 === 0) { last = pc; photoStatus.textContent = 'rendering the sound… ' + pc + '%'; }
+        if (pc !== last && pc % 2 === 0) { last = pc; photoStatus.textContent = tr('rendering the sound… {0}%', pc); }
       }});
       if (seq !== photo.seq) return false;
       task.stage = 'developing the photograph…';
@@ -1224,7 +1267,7 @@ function ensurePhoto(opts = {}) {
         onProgress: (f) => {
           if (seq !== photo.seq || !photo.dialog.open) return;
           const pc = Math.floor(f * 100);
-          if (pc !== last && pc % 4 === 0) { last = pc; photoStatus.textContent = 'developing the photograph… ' + pc + '%'; }
+          if (pc !== last && pc % 4 === 0) { last = pc; photoStatus.textContent = tr('developing the photograph… {0}%', pc); }
         },
       });
       if (seq !== photo.seq) return false;
@@ -1237,7 +1280,7 @@ function ensurePhoto(opts = {}) {
       }
       return current;
     } catch (err) {
-      if (seq === photo.seq && photo.dialog.open) photoStatus.textContent = 'could not render the sound · ' + (err.message || err);
+      if (seq === photo.seq && photo.dialog.open) photoStatus.textContent = tr('could not render the sound · {0}', err.message || err);
       return false;
     } finally {
       if (photo.task === task) photo.task = null;
@@ -1253,7 +1296,7 @@ function openPhoto(opts) {
   const mix = player.mix;
   const end = isFinite(c.duration) ? c.duration : 600;
   const same = photo.task && photo.task.c === c && photo.task.mix === mix && photo.task.end === end;
-  if (rendering && !same) { toast('still finishing another recording — one moment'); return Promise.resolve(false); }
+  if (rendering && !same) { toast(tr('still finishing another recording — one moment')); return Promise.resolve(false); }
   closePanels(); closeOverlays();
   if (!photo.dialog.open) photo.dialog.showModal();
   photoPlayLabel(player.playing);
@@ -1383,14 +1426,17 @@ function prose(text) {
 function openAbout() {
   closePanels();
   const c = app.c, m = c.meta;
-  let h = `<button class="close" aria-label="${'close'}">×</button><h2>${esc(pieceTitle())}</h2>`;
+  const insp = inspiration();
+  let h = `<button class="close" aria-label="${tr('close')}">×</button><h2>${esc(pieceTitle())}</h2>`;
   if (m.subtitle) h += `<div class="sub">${esc(m.subtitle)}</div>`;
   if (m.by || m.date) h += `<div class="by">${esc([m.by, m.date].filter(Boolean).join(' · '))}</div>`;
-  if (m.story) h += `<h4>${"the story it came from"}</h4><div class="story">${prose(m.story)}</div>`;
-  if (m.notes) h += `<h4>${"the composer's notes"}</h4><div class="notes">${prose(m.notes)}</div>`;
-  if (m.wish) h += `<h4>${"what the composer wished the instrument could say"}</h4><div class="notes">${prose(m.wish)}</div>`;
-  h += `<h4>${"the instrument"}</h4><p>${c.voices.map((v) => `<span style="color:${esc(v.color)}">●</span> ${esc(v.name)} <span style="color:var(--faint)">(${esc(v.inst)})</span>`).join(' &nbsp; ')}</p>`;
-  h += `<p style="color:var(--faint)">${isFinite(c.duration) ? clock(c.duration) : 'open-ended'} · ${esc(m.key.name)} · ${`${c.scenes.length} scene${c.scenes.length === 1 ? '' : 's'} · ${c.sounds.length} sounds · language`} ${m.version}</p>`;
+  if (insp) h += `<h4>${tr('the inspiration')}</h4><div class="notes">${prose(insp)}</div>`;
+  if (m.notes) h += `<h4>${tr('the composer’s notes')}</h4><div class="notes">${prose(m.notes)}</div>`;
+  if (m.story) h += `<h4>${tr('the story it came from')}</h4><div class="story">${prose(m.story)}</div>`;
+  if (m.wish) h += `<h4>${tr('what the composer wished the instrument could say')}</h4><div class="notes">${prose(m.wish)}</div>`;
+  h += `<h4>${tr('the instrument')}</h4><p>${c.voices.map((v) => `<span style="color:${esc(v.color)}">●</span> ${esc(v.name)} <span style="color:var(--faint)">(${esc(v.inst)})</span>`).join(' &nbsp; ')}</p>`;
+  const scenes = c.scenes.length === 1 ? tr('one scene') : tr('{0} scenes', c.scenes.length);
+  h += `<p style="color:var(--faint)">${isFinite(c.duration) ? clock(c.duration) : tr('open-ended')} · ${esc(m.key.name)} · ${scenes} · ${tr('{0} sounds', c.sounds.length)} · ${tr('language {0}', m.version)}</p>`;
   $('o-about').querySelector('.sheet').innerHTML = h;
   $('o-about').classList.add('show');
   $('o-about').querySelector('.close').onclick = closeOverlays;
@@ -1399,38 +1445,32 @@ function openAbout() {
 function openHelp() {
   closePanels();
   const k = (key, what) => `<kbd>${key}</kbd><span>${what}</span>`;
-  const h = `<button class="close" aria-label="close">×</button><h2>How to listen</h2>
-  <p>Put your headphones on and do nothing, if you like. Everything below is for the moments when you want to touch it.</p>
-  <h4>when you hear something</h4>
+  const h = `<button class="close" aria-label="${tr('close')}">×</button><h2>${tr('How to use')}</h2>
+  <p>${tr('Press <b>listen</b>, and that’s all. Everything else is for when you want to touch it.')}</p>
+  <h4>${tr('Make yours')}</h4>
+  <p>${tr('Press <b>✦ Make yours</b>. Copy the prompt into an AI that remembers you, or tell it a story, then paste back the score it writes. You can also drop a .mld file anywhere on the page.')}</p>
+  <h4>${tr('Keys')}</h4>
   <div class="keys">
-  ${k('W', '<b>wait — that part.</b> It keeps the phrase you were hearing a few seconds ago, because you will always be a little late. A star appears on the line.')}
-  ${k('A', '<b>again.</b> Goes back far enough to hear how we got there, and plays it exactly as it happened.')}
-  ${k('R', '<b>what came back.</b> Hear a return and a duet made from the two continuations.')}
-  ${k('L', 'follow the main melody as it moves between players. Press again for the full piece.')}
-  ${k('Shift L', 'follow the side melody and the rhythm around it. The WAV follows your selection.')}
-  ${k('S', '<b>stay here.</b> Repeats the passage until you press it again. Where the melody steps out, the whole accompaniment can circle for as long as you like.')}
-  ${k('V', '<b>change one small thing.</b> From this moment on, whatever was left to chance is decided again. Everything before stays exactly the same.')}
-  ${k('H', '<b>home.</b> Back to the piece as it was written, at the same moment. Your versions stay in the list.')}
+  ${k(tr('space'), tr('listen / pause'))}
+  ${k('← →', tr('five seconds back or forward; with Shift, a whole phrase'))}
+  ${k('P', tr('pieces'))}
+  ${k('I', tr('about this piece'))}
+  ${k('W', tr('<b>wait — that part.</b> Keeps the phrase you heard a few seconds ago. A star appears on the line.'))}
+  ${k('A', tr('<b>again.</b> Goes back far enough to hear how you got there.'))}
+  ${k('S', tr('<b>stay here.</b> Repeats this passage until you press it again.'))}
+  ${k('V', tr('<b>change one small thing.</b> Whatever was left to chance is decided again from here on.'))}
+  ${k('L', tr('follow the main melody; with Shift, the side melody'))}
+  ${k('H', tr('<b>home.</b> The piece as it was written.'))}
+  ${k('1–9', tr('silence or bring back a voice'))}
+  ${k('E', tr('the score: change anything, and Ctrl+Enter plays your edit'))}
+  ${k('R', tr('what came back: returns, and a duet made from them'))}
+  ${k('G', tr('a frequency photo of the sound'))}
+  ${k('M', tr('margins: the composer’s small notes, where they wrote them'))}
+  ${k('F', tr('full screen'))}
   </div>
-  <h4>moving around</h4>
-  <div class="keys">
-  ${k('space', 'listen / pause')}
-  ${k('← →', 'five seconds back or forward; with shift, a whole phrase')}
-  ${k('1–9', 'silence or bring back a voice (a new version)')}
-  ${k('M', 'margins: the composer\'s small notes, at the moments they wrote them')}
-  ${k('G', 'a frequency photo of the sound: time across, pitch upward, loudness as brightness')}
-  ${k('E', 'the score. Change anything; ctrl+enter plays your edit as a new version')}
-  ${k('P', 'pieces: the ones that came with it, and yours')}
-  ${k('I', 'about this piece: the story it came from, and the composer\'s notes')}
-  ${k('F', 'full screen')}
-  </div>
-  <h4>composing</h4>
-  <p>Open <b>Hear your 2026</b> and copy the prompt for an AI that remembers you, or choose <b>Your story</b> there to tell it one. On a phone, switch to your AI app. On a computer, put the two windows side by side. Share the story with your agent and paste its score back into the player. If the link fails, tick “Include the whole guide” and copy again.</p>
-  <p>Only tested on Omarchy so far. Reports and pull requests from other systems are welcome. Please leave personal stories out of examples.</p>
-  <p>This instrument plays scores written in a small text language. Copy the <b>composer kit</b> (in ⋯), give it to a fresh AI together with a story, and open the <code>.mld</code> file it writes: drop it on the window. The kit has everything the composer needs, so the conversation can happen anywhere.</p>
-  <p>To keep a piece for good, use <b>keep → inside its own page</b>: one .html file with the instrument and the piece together. It needs no network and nothing else.</p>
-  <p>To see the balance instead of only hearing it, press <b>G</b> for a frequency photo of the rendered mix. With the page open, <code>mol.help()</code> in the browser console lists the working parts for rendering excerpts, saving sound, or listening to one voice alone.</p>
-  <p style="color:var(--faint)">Melody of Life ${esc(DATA.version)} · language ${L.LANGUAGE_VERSION}</p>`;
+  <p>${tr('To keep a piece for good: <b>⋯ → more tools → this piece inside its own page</b>. One .html file that plays offline.')}</p>
+  <p>${tr('Only tested on Omarchy so far. Reports and pull requests from other systems are welcome. Please leave personal stories out of examples.')}</p>
+  <p style="color:var(--faint)">Melody of Life ${esc(DATA.version)} · ${tr('language {0}', L.LANGUAGE_VERSION)} · ${tr('for developers: <code>mol.help()</code> in the browser console')}</p>`;
   $('o-help').querySelector('.sheet').innerHTML = h;
   $('o-help').classList.add('show');
   $('o-help').querySelector('.close').onclick = closeOverlays;
@@ -1442,11 +1482,22 @@ function setMargins(on) {
   app.margins = on;
   store.set('margins', on);
   if (!on) $('margin').classList.remove('show');
-  toast(on ? 'margins shown: the composer\'s notes appear where they were written' : 'margins hidden');
+  toast(on ? tr('margins shown: the composer’s notes appear where they were written') : tr('margins hidden'));
 }
 
-// screen readers: icon buttons get their tooltip as a name, and whatever is closed is out of reach
-for (const b of document.querySelectorAll('[data-tip]')) if (!b.getAttribute('aria-label')) b.setAttribute('aria-label', b.dataset.tip.replace(/\s+·\s+[A-Z?]$/, ''));
+// The bar keeps what people use: pieces, making their own, and ⋯. "Stay" only shows while it is on.
+// Labels follow the language; screen readers get the same words.
+function renderBar() {
+  $('b-play').setAttribute('aria-label', player.playing ? tr('pause') : tr('play'));
+  $('b-stay').dataset.tip = tr('move on') + ' · S';
+  $('b-stay').setAttribute('aria-label', tr('move on'));
+  $('b-pieces').innerHTML = ICON.pieces + `<span>${tr('Pieces')}</span>`;
+  $('b-make').innerHTML = ICON.star + `<span>${tr('Make yours')}</span>`;
+  $('b-more').dataset.tip = tr('more');
+  $('b-more').setAttribute('aria-label', tr('more'));
+  document.body.dataset.drop = tr('let go to open this piece');
+}
+// whatever is closed is out of reach for screen readers
 {
   const sheets = ['veil', 'p-score', 'p-voices', 'p-pieces', 'p-more', 'o-help', 'o-about'].map($).filter(Boolean);
   const sync = (el) => { const open = el.classList.contains('show'); el.inert = !open; if (open) el.removeAttribute('aria-hidden'); else el.setAttribute('aria-hidden', 'true'); };
@@ -1575,8 +1626,9 @@ function seekBy(d) {
 
 $('b-play').innerHTML = ICON.play;
 $('b-stay').innerHTML = ICON.stay;
-$('b-pieces').innerHTML = ICON.pieces;
 $('b-more').innerHTML = ICON.more;
+renderBar();
+$('b-make').onclick = () => openYear('year');
 $('b-play').onclick = togglePlay;
 $('b-stay').onclick = toggleStay;
 $('b-pieces').onclick = () => togglePanel('p-pieces', renderPieces);
@@ -1662,8 +1714,13 @@ app.margins = store.get('margins', false);
 I18N.apply();
 for (const b of document.querySelectorAll('.lang-switch')) b.onclick = (e) => { e.stopPropagation(); I18N.set(I18N.lang === 'zh' ? 'en' : 'zh'); };
 I18N.onchange = () => {
+  renderBar();
+  renderPieceChrome();
   if ($('veil').classList.contains('show')) showVeil($('veil').dataset.mode || 'start');
   if ($('year').open) refreshPrompts();
+  if ($('o-help').classList.contains('show')) openHelp();
+  if ($('o-about').classList.contains('show')) openAbout();
+  if (photo.dialog.open) photoPlayLabel(player.playing);
 };
 (function begin() {
   const promptLink = composeLink() ? location.hash : '';

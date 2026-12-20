@@ -1,10 +1,14 @@
-// The player's main path in Chinese: the opening screen and "Make one from your story".
+// The player's main path in Chinese: the opening screen and "Hear your 2026" / "Make one from your story".
 // Anything not listed here stays English. The prompt copied to an AI is always English.
 (function (root) {
 'use strict';
 const ZH = {
-  'What does your story sound like?': '你的故事，听起来是什么样？',
-  'Tell an AI your story. It writes the music, and this page plays it.': '把你的故事讲给 AI。它来作曲，这里为你演奏。',
+  'Ask an AI that knows you. It writes the melody of your year, and this page plays it.': '问问一个了解你的 AI。它写下你这一年的旋律，这里为你演奏。',
+  'Hear your 2026': '听听你的 2026',
+  'Your 2026': '你的 2026',
+  'Your story': '你的故事',
+  'What to write from': '从哪里写起',
+  'Paste it into an AI that remembers you, like ChatGPT, Claude or Gemini with memory on. It writes the melody of your year from what it knows.': '把它发给一个记得你的 AI，比如开启了记忆的 ChatGPT、Claude 或 Gemini。它会根据对你的了解，写下你这一年的旋律。',
   '{0} pieces by {1}': '{0}首曲子，作曲：{1}',
   'listen': '聆听',
   'again': '再听一次',

@@ -212,8 +212,8 @@ function showVeil(mode) {
   $('v-listen').textContent = tr(mode === 'end' ? 'again' : 'listen');
   if (welcome) {
     const names = composers();
-    $('v-title').textContent = tr('What does your story sound like?');
-    $('v-sub').textContent = tr('Tell an AI your story. It writes the music, and this page plays it.');
+    $('v-title').textContent = tr('What did your 2026 sound like?');
+    $('v-sub').textContent = tr('Ask an AI that knows you. It writes the melody of your year, and this page plays it.');
     $('v-by').textContent = names.length ? tr('{0} pieces by {1}', I18N.count(DATA.pieces.length), I18N.list(names)) : '';
     if (DATA.pieces.length > 1) add(tr('choose a piece'), () => togglePanel('p-pieces', renderPieces));
     $('veil').classList.add('show');
@@ -765,14 +765,19 @@ earDialog.onclose = () => {
 function composeLink() {
   return location.hash === '#compose' || location.hash === '#2026';
 }
+// Two ways in: the year (an AI that remembers you writes your 2026, nothing else to do)
+// or a story you tell it. #2026 and #compose open straight into each.
+let composeMode = 'year';
 function currentPrompt() {
   return window.MelodyPrompts.create({
-    recap: location.hash === '#2026',
+    recap: composeMode === 'year',
     manual: $('year-format').checked ? DATA.language : '',
   });
 }
 function refreshPrompts() {
-  $('year-title').textContent = tr(location.hash === '#2026' ? 'What did your 2026 sound like?' : 'Make one from your story');
+  $('year').dataset.mode = composeMode;
+  $('year-title').textContent = tr(composeMode === 'year' ? 'What did your 2026 sound like?' : 'Make one from your story');
+  for (const b of document.querySelectorAll('.year-mode')) b.setAttribute('aria-pressed', String(b.dataset.mode === composeMode));
   $('year-status').textContent = tr('The player can’t read your chats.');
   $('year-extra').textContent = currentPrompt();
   $('year-manual').hidden = true;
@@ -781,12 +786,14 @@ function refreshPrompts() {
 function kitText() {
   return DATA.language + '\n\n---\n\n' + 'Write an original wordless piece for the story I choose. In notes:, tell me what you heard, what you tried and what surprised you. Keep names and other personal details out of the score, notes included.';
 }
-function openYear() {
+function openYear(mode) {
+  if (mode === 'year' || mode === 'story') composeMode = mode;
   closePanels();
   refreshPrompts();
   if (!$('year').open) $('year').showModal();
 }
-$('year-open').onclick = e => { e.stopPropagation(); openYear(); };
+$('year-open').onclick = e => { e.stopPropagation(); openYear('year'); };
+for (const b of document.querySelectorAll('.year-mode')) b.onclick = () => { composeMode = b.dataset.mode; refreshPrompts(); };
 $('year-format').onchange = refreshPrompts;
 $('year').onclose = () => {
   if (composeLink()) {
@@ -962,7 +969,7 @@ function renderPieces() {
     });
   }
   h += '<h3>bring one in</h3>';
-  h += '<button class="wide" id="pc-year">' + tr('Make one from your story') + '</button>';
+  h += '<button class="wide" id="pc-year">' + tr('Hear your 2026') + '</button>';
   h += '<button class="wide" id="pc-open">open a .mld file…<small>or drop one anywhere on the window</small></button>';
   h += '<button class="wide" id="pc-new">write one here<small>opens the score with a blank page</small></button>';
   h += '<button class="wide" id="pc-kit">copy the composer kit<small>the language and an example, for a fresh AI and a story</small></button>';
@@ -979,7 +986,7 @@ function renderPieces() {
     closePanels();
     openPiece(pc.text, { kind: 'archive', id: pc.id, title: pc.title });
   }; });
-  $('pc-year').onclick = openYear;
+  $('pc-year').onclick = () => openYear('year');
   $('pc-open').onclick = () => $('file').click();
   $('pc-new').onclick = newScore;
   $('pc-kit').onclick = () => copyKit();
@@ -1027,7 +1034,7 @@ function renderMore() {
   h += `<button class="wide" id="m-sound">as sound<small>${mixNames[player.mix]} · WAV</small></button>`;
   if (last) h += `<button class="wide" id="m-moment">${'the moment at '}${clock(last.t)}${', as sound'}<small>from how we got there to a little after</small></button>`;
   h += '<h3>compose</h3>';
-  h += '<button class="wide" id="m-year">' + tr('Make one from your story') + '</button>';
+  h += '<button class="wide" id="m-year">' + tr('Hear your 2026') + '</button>';
   h += '<button class="wide" id="m-returns">what came back<small>open the composer\'s ear · R</small></button>';
   h += '<button class="wide" id="m-ear">listening notes for the composer<small>save a reading of the sound, with no score or story · .md</small></button>';
   h += '<button class="wide" id="m-photo">a frequency photo of this sound<small>time across, pitch up, loudness as brightness · G</small></button>';
@@ -1056,7 +1063,7 @@ function renderMore() {
   if (last) $('m-moment').onclick = () => keepSound(leadIn(last.t), Math.min(isFinite(app.c.duration) ? app.c.duration : Infinity, last.t + 20), 'the moment at ' + clock(last.t).replace(':', '.'));
   $('m-ear').onclick = keepListeningNotes;
   $('m-photo').onclick = () => openPhoto();
-  $('m-year').onclick = openYear;
+  $('m-year').onclick = () => openYear('year');
   $('m-kit').onclick = () => copyKit();
   $('m-score').onclick = openScore;
   $('m-about').onclick = openAbout;
@@ -1418,7 +1425,7 @@ function openHelp() {
   ${k('F', 'full screen')}
   </div>
   <h4>composing</h4>
-  <p>Open <b>Make one from your story</b> and copy the prompt. On a phone, switch to your AI app. On a computer, put the two windows side by side. Share the story with your agent and paste its score back into the player. If the link fails, tick “Include the whole guide” and copy again.</p>
+  <p>Open <b>Hear your 2026</b> and copy the prompt for an AI that remembers you, or choose <b>Your story</b> there to tell it one. On a phone, switch to your AI app. On a computer, put the two windows side by side. Share the story with your agent and paste its score back into the player. If the link fails, tick “Include the whole guide” and copy again.</p>
   <p>Only tested on Omarchy so far. Reports and pull requests from other systems are welcome. Please leave personal stories out of examples.</p>
   <p>This instrument plays scores written in a small text language. Copy the <b>composer kit</b> (in ⋯), give it to a fresh AI together with a story, and open the <code>.mld</code> file it writes: drop it on the window. The kit has everything the composer needs, so the conversation can happen anywhere.</p>
   <p>To keep a piece for good, use <b>keep → inside its own page</b>: one .html file with the instrument and the piece together. It needs no network and nothing else.</p>
@@ -1676,7 +1683,7 @@ I18N.onchange = () => {
   else openPiece(BLANK, { kind: 'scratch', id: 'blank', title: 'A new piece' });
   if (promptLink) {
     try { history.replaceState(null, '', promptLink); } catch {}
-    openYear();
+    openYear(promptLink === '#compose' ? 'story' : 'year');
   }
   requestAnimationFrame(frame);
 })();

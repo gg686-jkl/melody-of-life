@@ -6,16 +6,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="Melody of Life /*VERSION*/">
 <title>Melody of Life</title>
-<meta name="description" content="Tell an AI your story. It writes the music, and your browser plays it. One story, four AI composers, 22 instruments, nothing to install.">
+<meta name="description" content="Ask an AI that knows you to write the melody of your 2026, or tell it a story. Your browser plays it. One story, four AI composers, 22 instruments, nothing to install.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Melody of Life">
-<meta property="og:title" content="Melody of Life · What does your story sound like?">
-<meta property="og:description" content="Tell an AI your story. It writes the music, and your browser plays it.">
+<meta property="og:title" content="Melody of Life · What did your 2026 sound like?">
+<meta property="og:description" content="Ask an AI that knows you. It writes the melody of your year, and your browser plays it.">
 <meta property="og:url" content="https://gg686-jkl.github.io/melody-of-life/">
 <meta property="og:image" content="https://gg686-jkl.github.io/melody-of-life/clips/card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Melody of Life: a night sky over the words What does your story sound like?">
+<meta property="og:image:alt" content="Melody of Life: a night sky over the words What did your 2026 sound like?">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#04060d">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2304060d'/%3E%3Cpath d='M16 5l2.4 8.6L27 16l-8.6 2.4L16 27l-2.4-8.6L5 16l8.6-2.4z' fill='%23ffd3a1'/%3E%3C/svg%3E">
@@ -34,7 +34,7 @@
     <div id="v-by"></div>
     <button id="v-listen" class="listen">listen</button>
     <div id="v-after"></div>
-    <button id="year-open" data-i18n>Make one from your story</button>
+    <button id="year-open" data-i18n>Hear your 2026</button>
   </div>
 </div>
 
@@ -43,11 +43,16 @@
     <button class="lang-switch" type="button">中文</button>
     <form method="dialog"><button class="close" aria-label="Close" data-i18n-attr="aria-label">×</button></form>
   </div>
-  <h2 id="year-title">Make one from your story</h2>
+  <h2 id="year-title">What did your 2026 sound like?</h2>
+  <div class="year-modes" role="group" aria-label="What to write from" data-i18n-attr="aria-label">
+    <button type="button" class="year-mode" data-mode="year" aria-pressed="true" data-i18n>Your 2026</button>
+    <button type="button" class="year-mode" data-mode="story" aria-pressed="false" data-i18n>Your story</button>
+  </div>
   <ol class="year-steps">
     <li>
       <h4 data-i18n>Copy the prompt</h4>
-      <p data-i18n>Paste it into ChatGPT, Claude, Gemini or any AI you trust. Then tell it your story.</p>
+      <p class="for-year" data-i18n>Paste it into an AI that remembers you, like ChatGPT, Claude or Gemini with memory on. It writes the melody of your year from what it knows.</p>
+      <p class="for-story" data-i18n>Paste it into ChatGPT, Claude, Gemini or any AI you trust. Then tell it your story.</p>
       <p class="zh-only" data-i18n>The prompt is in English. Tell your story in any language.</p>
       <button class="year-action" id="year-copy" data-i18n>Copy prompt</button>
       <label class="year-check"><input type="checkbox" id="year-format"> <span data-i18n>Include the whole guide, for an AI that can’t open links</span></label>

@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://gg686-jkl.github.io/melody-of-life/"><b>▶&nbsp;Listen</b></a>
   &nbsp;·&nbsp;
-  <a href="https://gg686-jkl.github.io/melody-of-life/#compose"><b>Make one from your story</b></a>
+  <a href="https://gg686-jkl.github.io/melody-of-life/#2026"><b>Hear your 2026</b></a>
 </p>
 
 ## One story, four composers
@@ -51,9 +51,11 @@ Sometimes it hears something you never said. And the file is yours to keep. It w
 
 ## Try it
 
-Open **[Make one from your story](https://gg686-jkl.github.io/melody-of-life/#compose)** on your phone or computer. It walks you through it: copy the prompt, tell any AI your story, paste back what it writes. When it has played, **about this piece** shows what the AI heard in your story.
+**[Hear your 2026](https://gg686-jkl.github.io/melody-of-life/#2026).** Copy one prompt and send it to an AI that remembers you, like ChatGPT, Claude or Gemini with memory on. It writes the melody of your year. Paste back what it writes, and listen.
 
-Nothing to install. The music is made right there in your browser.
+Or **[tell it a story](https://gg686-jkl.github.io/melody-of-life/#compose)** instead: any moment, any AI.
+
+When it has played, **about this piece** shows what the AI heard. Nothing to install, on your phone or computer. The music is made right there in your browser.
 
 ## More
 

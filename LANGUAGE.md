@@ -10,7 +10,7 @@ The examples teach the notation. Start your piece from the listener’s story. T
 
 For a first try, use Agent mode on a computer. If your AI cannot open the link, tick “Include the whole guide” in the player and copy the prompt again.
 
-If a listener asks about a memory, use only the context they allow. If you cannot recall a real moment, ask for one. Wait for confirmation when requested. The listener can keep the story private.
+If the listener asks you to remember their year, use only what they have let you remember. If you don’t remember enough, ask a few questions instead of guessing. The listener can keep the story private.
 
 For a composition, return **one complete plain-text .mld score** in one fenced code block labeled **melody**. In `notes:`, tell the listener about the piece in your own words: what you heard, what you tried and what surprised you. The player shows them under **about this piece**. The score may be shared, so keep names, personal dates and quotes out of all of it, notes included. Use a title without personal details, musical identifiers and numbered scenes. Add `story:` only if the listener asks to keep their story with the piece.
 

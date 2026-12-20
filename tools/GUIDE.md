@@ -22,29 +22,9 @@ It writes a `.mld` file and can listen to its own draft first (see [AGENTS.md](.
 
 Download [melody-of-life.html](https://github.com/gg686-jkl/melody-of-life/releases/latest/download/melody-of-life.html). It holds the instrument, the four pieces and the guide in one file, and plays without a network.
 
-## Build and test
+## Run it yourself, or change it
 
-You need Node.js 22.4 or newer. The website is served from `docs/`.
-
-```sh
-node tools/build.mjs            # melody-of-life.html
-node tools/build.mjs --pages    # docs/index.html
-node tools/test.mjs
-node tools/test-ear.mjs
-node tools/test-prompts.mjs
-node tools/test-program.mjs
-node tools/test-program.mjs --pages
-```
-
-To check a score by ear and eye:
-
-```sh
-node tools/inspect.mjs pieces/03-two-floors.mld
-node tools/render.mjs pieces/03-two-floors.mld /tmp/excerpt.wav --to 0:20
-node tools/feel.mjs /tmp/excerpt.wav
-```
-
-Rendering uses Chrome, Chromium or Edge (set `CHROME_PATH` if needed). For compressed audio, install FFmpeg and the FLAC tools.
+Build it on your own computer, put your own copy online, or change the instrument: see [DEVELOPING.md](../DEVELOPING.md).
 
 ## Tested so far
 

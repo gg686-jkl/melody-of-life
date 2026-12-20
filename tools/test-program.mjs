@@ -37,7 +37,7 @@ console.log('Verified the embedded program and privacy checks for ' + data.piece
 
 assert.equal(data.pieces.length, 4);
 // The README stays short: one way in, the website. Everything else lives in other files.
-assert(readme.includes('/#compose') && readme.includes('href="tools/GUIDE.md"'));
+assert(readme.includes('/#compose') && readme.includes('href="tools/GUIDE.md"') && readme.includes('href="DEVELOPING.md"'));
 assert(read('tools/GUIDE.md').includes('(../story/README.md)'));
 if (process.argv.includes('--pages')) {
   assert(read('story/README.md').includes('story/mine.md'));

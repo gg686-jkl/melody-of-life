@@ -23,6 +23,7 @@
 !/story/README.md
 !/LICENSE.md
 !/AGENTS.md
+!/DEVELOPING.md
 !/assets/README.md
 .env*
 .DS_Store

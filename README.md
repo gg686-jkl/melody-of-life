@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://gg686-jkl.github.io/melody-of-life/"><img src="docs/clips/melody.svg" width="360" alt="Melody of Life above the first fourteen notes of The Other Sunday."></a>
+  <a href="https://gg686-jkl.github.io/melody-of-life/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/clips/melody-dark.svg"><img src="docs/clips/melody.svg" width="360" alt="Melody of Life above the first fourteen notes of The Other Sunday."></picture></a>
 </p>
 
 <p align="center">

@@ -54,7 +54,7 @@ This checks the score first, looks for Chrome, Chromium or Edge to render a WAV,
 
 ### Review before delivery
 
-1. Read `pause.txt` first. If it marks a return, predict the next few seconds before opening `reveal.txt`. Did the return go where you expected? If there is no match, move on.
+1. Read `pause.txt` first. It compares raw spectrum over 5-second windows (near-exact audio returns), so transposed or transformed thematic returns won’t trigger it. If it marks a return, predict the next few seconds before opening `reveal.txt`. Did the return go where you expected? If there is no match, move on.
 2. Listen to `draft.wav` if you can play audio. Read `listen.txt` for repeated passages, `feel.txt` for breaths, bass and changes in color, and `balance.txt` for each voice by scene. When the score separates lead and backing, check `lead.wav` and `backing.wav` against the mix. Treat masking estimates as places to listen closely. The accompaniment may have a good reason to take over.
 3. **Open and inspect both images** if you can view images. Follow the whole piece in `spectrum.png`, then trace the melody and overlapping parts in `closeup.png` (60–2200 Hz). For another passage use `node tools/photo.mjs draft.wav detail.png --from 0:10 --to 0:25 --fmin 60 --fmax 2200` in the working folder with the correct tool path.
 4. Decide what to keep or change in light of the story. After every edit run `node tools/audition.mjs draft.mld --compare /path/to/previous/draft.wav` using the preceding render. Repeat this review on the exact final score. Inspect `diff.png` over the shared duration (teal for louder before, amber for louder now) and compare the passage by ear when possible. Timing changes can shift the whole picture.
@@ -375,7 +375,7 @@ A voice can follow another voice in the same scene, a little later:
 shadow: echo tune late 1.5 -12 keep 70% soft
 ```
 
-It plays what `tune` plays, 1.5 beats later (or `late 0.8s`), an octave down, keeping about 70% of the notes, softer. `p`, `pp`... set its loudness relative to the original.
+It plays what `tune` plays, 1.5 beats later (or `late 0.8s`), an octave down (`0` or `+0` keeps unison, or omit the offset), keeping about 70% of the notes, softer. `p`, `pp`... set its loudness relative to the original.
 
 The follower is a voice of its own, declared with its instrument like any other. The `echo` goes inside a scene, on the follower’s line:
 

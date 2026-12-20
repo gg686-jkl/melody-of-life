@@ -165,10 +165,19 @@ async function main() {
     // Focus on the first sustained masking event, otherwise the fullest moment.
     // Use a bounded window even for open-ended pieces.
     const feel = readLog('feel');
-    const focus = feel.match(/Backing ahead of lead \*\*(\d+):(\d+\.\d+)/) ||
-      feel.match(/Fullest moment: \*\*(\d+):(\d+\.\d+)/);
+    const maskHit = feel.match(/Backing ahead of lead \*\*(\d+):(\d+\.\d+)/);
+    const peakHit = feel.match(/Fullest moment: \*\*(\d+):(\d+\.\d+)/);
+    const focus = maskHit || peakHit;
     const center = focus ? Number(focus[1]) * 60 + Number(focus[2]) : 10;
-    const from = Math.max(0, Math.min(center - 10, compiled.duration - 20));
+    const maxFrom = isFinite(compiled.duration) ? Math.max(0, compiled.duration - 20) : Infinity;
+    const from = Math.max(0, Math.min(center - 10, maxFrom));
+    const to = isFinite(compiled.duration) ? Math.min(compiled.duration, from + 20) : from + 20;
+    const why = maskHit
+      ? `first sustained masking hotspot at ${maskHit[1]}:${maskHit[2]}`
+      : peakHit
+        ? `fullest moment at ${peakHit[1]}:${peakHit[2]}`
+        : 'default opening window (no masking or peak marker found)';
+    say(`closeup · ${L.clock(from, true)} → ${L.clock(to, true)} (60–2200 Hz) · ${why}`);
     checks.push(await photo('closeup', ['--from', from.toFixed(2), '--to', (from + 20).toFixed(2), '--fmin', '60', '--fmax', '2200']));
   });
 

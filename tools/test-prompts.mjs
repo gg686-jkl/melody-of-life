@@ -81,6 +81,8 @@ assert(!manual.includes('Melody-of-Life-Composer'), 'Local manual does not overr
 assert(published.includes('arbitrary integer unrelated to personal dates'), 'Guide reminds not to put dates in seed:');
 assert(published.includes('Pick an arbitrary integer for `seed:`, not a date or year.'), 'Privacy note warns about seed:');
 assert(published.includes('--quick'), 'Guide documents fast-draft mode');
+assert(published.includes('raw spectrum over 5-second windows'), 'Guide clarifies pause.txt return scope');
+assert(published.includes('`0` or `+0` keeps unison'), 'Guide documents unison echo offset');
 assert(published.includes('keep names, personal dates and quotes out of all of it, notes included'), 'The guide keeps personal details out of the score');
 
 const score = 'melody: 1\nvoice piano: piano\nscene "1"\n  piano: { _:1 [D3 A3]:1 }*2 D4:4(p<mp>pp)';

@@ -73,22 +73,56 @@ function analyze(wav, fromSec = 0, toSec = wav.duration) {
     fft(re, im);
 
     const chroma = new Float64Array(12);
-    let totE = 0, lowE = 0, midE = 0, hiE = 0, centNum = 0, peakMag = 0, peakBin = 0;
+    const mag = new Float32Array(half + 1);
+    let totE = 0, lowE = 0, lowMidE = 0, midE = 0, hiE = 0, centNum = 0, peakMag = 0, peakBin = 0;
     for (let k = 2; k <= half; k++) {
       const f = k * binHz;
       if (f < 40 || f > 12000) continue;
       const m = Math.hypot(re[k], im[k]);
+      mag[k] = m;
       const e = m * m;
       totE += e;
       centNum += f * e;
       if (f < 140) lowE += e;
       else if (f < 2000) midE += e;
       else hiE += e;
+      if (f >= 180 && f <= 550) lowMidE += e;
       if (f >= 55 && f <= 2600) {
         const midi = 69 + 12 * Math.log2(f / 440);
         const pc = ((Math.round(midi) % 12) + 12) % 12;
         chroma[pc] += m;
         if (m > peakMag) { peakMag = m; peakBin = k; }
+      }
+    }
+    // Track strong local spectral peaks between 330–2400 Hz to spot sustained semitone rubs.
+    const rubPairs = [];
+    if (peakMag > 0) {
+      const kMin = Math.max(3, Math.ceil(330 / binHz));
+      const kMax = Math.min(half - 1, Math.floor(2400 / binHz));
+      const floor = peakMag * 0.30;
+      const peaks = [];
+      for (let k = kMin; k <= kMax; k++) {
+        const m = mag[k];
+        if (m >= floor && m > mag[k - 1] && m > mag[k + 1]) {
+          const denom = mag[k - 1] - 2 * m + mag[k + 1];
+          const delta = Math.abs(denom) > 1e-12 ? Math.max(-0.5, Math.min(0.5, 0.5 * (mag[k - 1] - mag[k + 1]) / denom)) : 0;
+          const midi = 69 + 12 * Math.log2(((k + delta) * binHz) / 440);
+          peaks.push({ midi, m });
+        }
+      }
+      for (let i = 0; i < peaks.length; i++) {
+        for (let j = i + 1; j < peaks.length; j++) {
+          const diff = peaks[j].midi - peaks[i].midi;
+          if (diff > 1.35) break;
+          if (diff >= 0.75) {
+            const a = Math.round(peaks[i].midi), b = Math.round(peaks[j].midi);
+            if (b - a === 1) {
+              const na = NOTE_NAMES[((a % 12) + 12) % 12] + (Math.floor(a / 12) - 1);
+              const nb = NOTE_NAMES[((b % 12) + 12) % 12] + (Math.floor(b / 12) - 1);
+              rubPairs.push({ key: `${na}/${nb}`, ratio: Math.min(peaks[i].m, peaks[j].m) / peakMag });
+            }
+          }
+        }
       }
     }
     const norm = Math.sqrt(chroma.reduce((s, x) => s + x * x, 0)) || 1;
@@ -97,9 +131,11 @@ function analyze(wav, fromSec = 0, toSec = wav.duration) {
     frames.push({
       t, db,
       lowShare: totE > 0 ? lowE / totE : 0,
+      lowMidShare: totE > 0 ? lowMidE / totE : 0,
       hiShare: totE > 0 ? hiE / totE : 0,
       centroid: totE > 0 ? centNum / totE : 0,
       chroma,
+      rubPairs,
       peakHz: peakBin * binHz,
       peakName: peakMidi != null ? NOTE_NAMES[((peakMidi % 12) + 12) % 12] + (Math.floor(peakMidi / 12) - 1) : '·',
     });
@@ -237,7 +273,49 @@ function main() {
     }
   }
 
-  // 5 · Optional lead vs backing clarity check
+  // 5 · Sustained minor-second rubs (≥330 Hz) and low-mid crowding (180–550 Hz)
+  const openRubs = new Map();
+  const rubHits = [];
+  const flushRub = (key, r) => {
+    if (r.end - r.start >= 0.6) rubHits.push({ key, start: r.start, end: r.end, peak: r.peak });
+  };
+  for (let i = 0; i < F.length; i++) {
+    const cur = new Map();
+    if (F[i].db > lowThresh) for (const p of F[i].rubPairs) {
+      const prev = cur.get(p.key);
+      if (prev == null || p.ratio > prev) cur.set(p.key, p.ratio);
+    }
+    for (const [key, r] of [...openRubs.entries()]) {
+      if (!cur.has(key)) { flushRub(key, r); openRubs.delete(key); }
+    }
+    for (const [key, ratio] of cur) {
+      const r = openRubs.get(key);
+      if (!r) openRubs.set(key, { start: F[i].t, end: F[i].t + HOP_SEC, peak: ratio });
+      else { r.end = F[i].t + HOP_SEC; r.peak = Math.max(r.peak, ratio); }
+    }
+  }
+  for (const [key, r] of openRubs) flushRub(key, r);
+  rubHits.sort((a, b) => a.start - b.start);
+
+  const crowdDb = Math.max(-44, peakF.db - 12);
+  const crowded = [];
+  for (let i = 0; i < F.length; i++) {
+    if (F[i].db > crowdDb && F[i].lowMidShare > 0.75) {
+      if (!crowded.length || F[i].t - crowded[crowded.length - 1].end > 0.8) crowded.push({ start: F[i].t, end: F[i].t + HOP_SEC, max: F[i].lowMidShare });
+      else { crowded[crowded.length - 1].end = F[i].t + HOP_SEC; crowded[crowded.length - 1].max = Math.max(crowded[crowded.length - 1].max, F[i].lowMidShare); }
+    }
+  }
+  const realCrowd = crowded.filter((c) => c.end - c.start >= 2.4);
+
+  console.log(`\n## Rubs & crowding (spectral hints)`);
+  if (!rubHits.length && !realCrowd.length) {
+    console.log(`- No sustained minor-second rubs (≥330 Hz) or loud low-mid crowding (180–550 Hz) flagged.`);
+  } else {
+    for (const r of rubHits.slice(0, 6)) console.log(`- Close rub **${r.key}** at **${clock(r.start)}–${clock(r.end)}** (${(r.end - r.start).toFixed(1)}s, weaker peak ${Math.round(r.peak * 100)}% of lead peak) — intentional tension or clash?`);
+    if (realCrowd.length) console.log(`- Low-mid concentration (>75% in 180–550 Hz while loud): ` + realCrowd.slice(0, 6).map((c) => `${clock(c.start)}–${clock(c.end)} (${Math.round(c.max * 100)}%)`).join(', '));
+  }
+
+  // 6 · Optional lead vs backing clarity check
   if (leadPath && backPath) {
     const LF = analyze(readAudio(leadPath), from, end);
     const BF = analyze(readAudio(backPath), from, end);

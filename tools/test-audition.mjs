@@ -70,6 +70,7 @@ try {
     assert.match(result.stdout, /inspect · start/);
     if (status === 0) {
       assert.match(result.stdout, /render-(chrome|node) · ok \(/);
+      assert.match(result.stdout, /closeup · \d+:\d+\.\d+ → \d+:\d+\.\d+ \(60–2200 Hz\) · /);
       if (quick) assert.match(result.stdout, /Quick mode/);
       else if (noStems) assert.match(result.stdout, /Skipping lead\/backing stem renders/);
     }

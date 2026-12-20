@@ -1499,7 +1499,7 @@ function parseEcho(toks, line, warn, tempo) {
       const d = parseDur(words[++i]);
       if (d) { if (d.secs) e.lateSecs = d.secs; else e.late = d.beats; }
       else warn(line, 'echo: "late" wants a duration, like late 2 or late 1.5s');
-    } else if ((m = /^([+-]\d+)(oct)?$/.exec(w))) e.transpose += parseInt(m[1], 10) * (m[2] ? 12 : 1);
+    } else if ((m = /^([+-]\d+|0)(oct)?$/.exec(w))) e.transpose += parseInt(m[1], 10) * (m[2] ? 12 : 1);
     else if (w === 'keep') { let v = parseFloat(words[++i]); if (v > 1) v /= 100; e.keep = clamp(v || 1, 0, 1); }
     else if ((m = /^keep(\d+)%?$/.exec(w))) e.keep = clamp(parseInt(m[1], 10) / 100, 0, 1);
     else if (DYN[w] != null) e.soft = DYN[w] / DYN.mf;

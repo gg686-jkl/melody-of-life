@@ -421,13 +421,19 @@ function printBalance(m) {
   for (const sc of m.scenes) {
     console.log(`scene ${sc.index + 1} "${sc.name}"  ${clock(sc.t)} → ${clock(sc.end)}${sc.lead.length ? '  · lead ' + sc.lead.join(' + ') : ''}`);
     if (!sc.voices.length) console.log('  (silence)');
-    const loudest = Math.max(...sc.voices.map((v) => v.db));
-    for (const v of sc.voices.sort((a, b) => b.lead - a.lead || b.db - a.db)) {
+    const active = sc.voices.filter((v) => v.playing >= 0.01);
+    const loudest = active.length ? Math.max(...active.map((v) => v.db)) : null;
+    for (const v of sc.voices.sort((a, b) => (a.playing < 0.01) - (b.playing < 0.01) || b.lead - a.lead || b.db - a.db)) {
       const notes = [];
+      const isTail = v.playing < 0.01;
       if (v.lead) notes.push('lead');
-      if (v.over != null && v.over >= 0.25) notes.push(`louder than the lead ${Math.round(v.over * 100)}% of the time they overlap`);
-      if (v.playing < 0.25) notes.push(`plays ${Math.round(v.playing * 100)}% of the scene`);
-      console.log(`  ${v.name.padEnd(10)} ${v.db.toFixed(1).padStart(6)} dB${v.db === loudest && sc.voices.length > 1 ? '*' : ' '}  ${notes.join(' · ')}`.trimEnd());
+      if (isTail) notes.push('tail/bleed (<1% of scene)');
+      else {
+        if (v.over != null && v.over >= 0.25) notes.push(`louder than the lead ${Math.round(v.over * 100)}% of the time they overlap`);
+        if (v.playing < 0.25) notes.push(`plays ${Math.round(v.playing * 100)}% of the scene`);
+      }
+      const mark = !isTail && loudest != null && v.db === loudest && active.length > 1 ? '*' : ' ';
+      console.log(`  ${v.name.padEnd(10)} ${v.db.toFixed(1).padStart(6)} dB${mark}  ${notes.join(' · ')}`.trimEnd());
     }
   }
   if (m.left.length) console.log(`(only the first 32 voices are measured; not ${m.left.join(', ')})`);

@@ -239,6 +239,14 @@ check('an empty file is fine', (() => { try { L.compile(''); return true; } catc
     named.warnings.map((w) => w.msg).join(' | '));
   const echo = one('voice a: flute sample=flute\nvoice second: muffle=0.58 echo a late 2\nscene "x"\n  a: A4:1\n');
   check('a voice line without its instrument says so', /starts with its instrument/.test(echo.warnings[0].msg) && /inside a scene/.test(echo.warnings[0].msg));
+  const echoZero = one('voice a: piano sample=upright\nvoice b: piano sample=upright\nscene "x"\n  a: C4:1 E4\n  b: echo a late 1 0 keep 100%\n');
+  check('echo accepts explicit 0 transposition', !echoZero.warnings.length && echoZero.sounds.filter((s) => s.v === 1).every((s, i) => s.pts[0][1] === echoZero.sounds.filter((x) => x.v === 0)[i].pts[0][1]),
+    echoZero.warnings.map((w) => w.msg).join(' | '));
+  const echoPlusZero = one('voice a: piano sample=upright\nvoice b: piano sample=upright\nscene "x"\n  a: C4:1\n  b: echo a late 1 +0\n');
+  check('echo accepts explicit +0 transposition', !echoPlusZero.warnings.length,
+    echoPlusZero.warnings.map((w) => w.msg).join(' | '));
+  const echoBareNum = one('voice a: piano sample=upright\nvoice b: piano sample=upright\nscene "x"\n  a: C4:1\n  b: echo a late 1 70\n');
+  check('echo still rejects stray bare numbers', echoBareNum.warnings.some((w) => /don't know "70"/.test(w.msg)));
   const odd = one('voice a: oboe\nscene "x"\n  a: A4:1\n');
   check('an unknown instrument names only the recordings', /piano, violin, viola, cello, bass, strings, flute, harp and glass/.test(odd.warnings[0].msg) && !/marimba/.test(odd.warnings[0].msg));
 }

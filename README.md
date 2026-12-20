@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://gg686-jkl.github.io/melody-of-life/"><img src="docs/clips/melody.svg" width="68%" alt="Melody of Life, written in stars: the first fourteen notes of The Other Sunday light up one by one, then the sky gathers into the name."></a>
+  <a href="https://gg686-jkl.github.io/melody-of-life/"><img src="docs/clips/melody.svg" width="460" alt="Melody of Life, written in stars: the first fourteen notes of The Other Sunday light up one by one, then the sky gathers into the name."></a>
 </p>
 
 <p align="center">
@@ -10,7 +10,7 @@
 
 ## One story, four composers
 
-I told four AIs the same story. Each one heard a different song.
+The same story, told to four AIs. Each one heard a different song.
 
 <table>
   <tr>
@@ -41,13 +41,13 @@ I told four AIs the same story. Each one heard a different song.
 
 ## Why
 
-I really want to create a melody that I love. But I have no idea how to compose it. I cannot even describe what kind of melody I want before hearing it.
+> I really want to create a melody that I love. But I have no idea how to compose it. I cannot even describe what kind of melody I want before hearing it.
+>
+> Yet the very second I hear it, I know.
 
-Yet the very second I hear it, I know.
+So tell an AI a story. It decides what it hears in it and writes the music down in a little text file. Melody of Life plays it.
 
-So now I tell an AI a story. It decides what it hears in it and writes the music down in a little text file. Melody of Life plays it.
-
-Sometimes it hears something I never said. And I get to keep the file. I can play it years from now, even if that AI is gone.
+Sometimes it hears something you never said. And the file is yours to keep. It will still play years from now, even if that AI is gone.
 
 ## Try it
 

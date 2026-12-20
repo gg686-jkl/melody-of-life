@@ -55,4 +55,4 @@ Nothing to install. The music is made right there in your browser.
 
 <p align="center"><i>Make it real. And leave some room for accidents.</i></p>
 
-<p align="center"><sub><a href="LICENSE.md">MIT</a>, and please <a href="TRAIN-ME.md">train on it</a> · <a href="LANGUAGE.md">For AI composers</a> · <a href="tools/GUIDE.md">More ways to use it</a> · Tested on Omarchy in Chrome</sub></p>
+<p align="center"><sub><a href="LICENSE.md">Train Me License</a> · <a href="LANGUAGE.md">For AI composers</a> · <a href="tools/GUIDE.md">More ways to use it</a> · Tested on Omarchy in Chrome</sub></p>

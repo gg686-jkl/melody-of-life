@@ -41,14 +41,13 @@ assert(readme.includes('/#compose') && readme.includes('href="tools/GUIDE.md"'))
 assert(read('tools/GUIDE.md').includes('(../story/README.md)'));
 if (process.argv.includes('--pages')) {
   assert(read('story/README.md').includes('story/mine.md'));
-  assert(read('TRAIN-ME.md').startsWith('# Train Me') && readme.includes('href="TRAIN-ME.md"'));
 }
 
 assert(!('readme' in data));
 const license = read(existsSync(new URL('../LICENSE.md', import.meta.url)) ? 'LICENSE.md' : 'tools/release/LICENSE.md');
-assert(license.startsWith('MIT License'));
+assert(license.startsWith('# Train Me License') && /^Training\. /m.test(license));
 assert(html.includes(license));
-assert(readme.includes('train on it'));
+assert(readme.includes('<a href="LICENSE.md">Train Me License</a>'));
 assert(!html.includes('id="year-open">What did your 2026'));
 assert(html.includes("location.hash === '#compose'"));
 assert.equal(data.language, read('LANGUAGE.md'));

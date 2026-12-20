@@ -1,8 +1,6 @@
 <p align="center">
-  <a href="https://gg686-jkl.github.io/melody-of-life/"><img src="docs/clips/melody.svg" width="100%" alt="The first fourteen notes of The Other Sunday, drawn as stars that light up as the tune plays"></a>
+  <a href="https://gg686-jkl.github.io/melody-of-life/"><img src="docs/clips/melody.svg" width="100%" alt="Melody of Life. The first fourteen notes of The Other Sunday, drawn as stars that light up as the tune plays."></a>
 </p>
-
-<h1 align="center">Melody of Life</h1>
 
 <p align="center">
   <a href="https://gg686-jkl.github.io/melody-of-life/"><b>▶&nbsp;Listen</b></a>

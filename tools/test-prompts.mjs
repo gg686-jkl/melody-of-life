@@ -6,8 +6,21 @@ import prompts from '../src/prompts.js';
 
 const manual = readFileSync(new URL('../LANGUAGE.md', import.meta.url), 'utf8');
 const guide = 'https://raw.githubusercontent.com/gg686-jkl/melody-of-life/main/LANGUAGE.md';
+// The guide offers only recorded instruments (plus room and tick). Every
+// entry must compile to a real recording, and the synthesized-only names
+// stay out, so composers aren't steered toward sounds the player fakes.
 assert.equal(Object.keys(L.INSTRUMENTS).length, 22);
-for (const name of Object.keys(L.INSTRUMENTS)) assert(manual.includes('`' + name + '`'), name);
+const palette = [...manual.matchAll(/^\| `([a-z]+) sample=([a-z]+)` \|/gm)].map((m) => [m[1], m[2]]);
+assert(palette.length >= 10, 'The guide lists its recorded instruments');
+for (const [inst, sample] of palette) {
+  const c = L.compile(`melody: 1\nvoice a: ${inst} sample=${sample}\nscene "x"\n  a: C4:1\n`);
+  assert.deepEqual(c.warnings, [], inst + ' sample=' + sample);
+  assert.equal(c.voices[0].sample, sample, inst + ' plays its recording');
+}
+for (const name of ['room', 'tick']) assert(manual.includes('| `' + name + '` |'), name);
+for (const name of ['fortepiano', 'organ', 'hum', 'clarinet', 'flugel', 'nylon', 'marimba', 'bell', 'keys', 'kit', 'pad']) {
+  assert(!new RegExp('`' + name + '`|voice [a-z0-9]+: *' + name + '\\b').test(manual), 'The guide no longer offers ' + name);
+}
 for (const recap of [false, true]) for (const inline of [false, true]) {
   const text = prompts.create({ recap, manual: inline ? manual : '' });
   assert(!/\p{Script=Han}/u.test(text), 'The prompt is English only');

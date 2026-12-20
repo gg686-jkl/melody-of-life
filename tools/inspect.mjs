@@ -13,7 +13,8 @@ const by = {};
 for (const s of c.sounds) (by[c.voices[s.v].name] = by[c.voices[s.v].name] || []).push(s);
 for (const v of c.voices) {
   const list = by[v.name] || [];
-  console.log(`  ${v.name.padEnd(9)} ${v.inst.padEnd(8)} ${String(list.length).padStart(4)} sounds  first ${list[0] ? L.clock(list[0].t, true) : '-'}  last ends ${list.length ? L.clock(Math.max(...list.map((s) => s.t + s.d)), true) : '-'}`);
+  const plays = v.sample ? `${v.inst} ${v.sample}` : `${v.inst} (synthesized)`;
+  console.log(`  ${v.name.padEnd(9)} ${plays.padEnd(22)} ${String(list.length).padStart(4)} sounds  first ${list[0] ? L.clock(list[0].t, true) : '-'}  last ends ${list.length ? L.clock(Math.max(...list.map((s) => s.t + s.d)), true) : '-'}`);
 }
 if (voice) {
   const f = parseFloat(from), t = parseFloat(to);

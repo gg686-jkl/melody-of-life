@@ -6,12 +6,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="Melody of Life /*VERSION*/">
 <title>Melody of Life</title>
-<meta name="description" content="What does your story sound like? Listen to four pieces, then bring a story of your own.">
-<link rel="icon" href="data:,">
+<meta name="description" content="Tell an AI your story. It writes the music, and your browser plays it. Four pieces, 22 instruments, nothing to install.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Melody of Life">
+<meta property="og:title" content="Melody of Life · What does your story sound like?">
+<meta property="og:description" content="Tell an AI your story. It writes the music, and your browser plays it.">
+<meta property="og:url" content="https://gg686-jkl.github.io/melody-of-life/">
+<meta property="og:image" content="https://gg686-jkl.github.io/melody-of-life/clips/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Melody of Life: a night sky over the words What does your story sound like?">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#04060d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2304060d'/%3E%3Cpath d='M16 5l2.4 8.6L27 16l-8.6 2.4L16 27l-2.4-8.6L5 16l8.6-2.4z' fill='%23ffd3a1'/%3E%3C/svg%3E">
 <style>/*STYLE*/</style>
 </head>
 <body>
 <canvas id="sky"></canvas>
+
+<button id="lang" class="lang-switch" type="button">中文</button>
 
 <div id="veil" class="show">
   <div class="card">
@@ -21,42 +34,38 @@
     <div id="v-by"></div>
     <button id="v-listen" class="listen">listen</button>
     <div id="v-after"></div>
-    <button id="year-open">Play your story</button>
+    <button id="year-open" data-i18n>Make one from your story</button>
   </div>
 </div>
 
 <dialog id="year" class="sheet" aria-labelledby="year-title">
-  <form method="dialog"><button class="close" aria-label="Close">×</button></form>
-  <h2 id="year-title">Play your story</h2>
-  <p>Copy the prompt into an AI you trust. Try <strong>Agent mode</strong>. Tell it a story or choose one it already knows.</p>
-  <div class="prompt-settings">
-  <label>Prompt language
-    <select id="year-language">
-      <option value="en">English</option>
-      <option value="zh-Hans" lang="zh-Hans">简体中文</option>
-    </select>
-  </label>
-  <label>Guide
-    <select id="year-format">
-      <option value="link">GitHub link</option>
-      <option value="full">Full manual</option>
-    </select>
-  </label>
+  <div class="year-top">
+    <button class="lang-switch" type="button">中文</button>
+    <form method="dialog"><button class="close" aria-label="Close" data-i18n-attr="aria-label">×</button></form>
   </div>
-  <small class="year-range" id="year-hint">If the link fails, choose “Full manual” and copy again.</small>
-  <button class="year-action" id="year-copy">Copy prompt</button>
-  <p id="year-status" role="status"></p>
-  <textarea id="year-manual" hidden readonly rows="3" aria-label="Copy prompt manually"></textarea>
-  <details id="year-review"><summary>Read the prompt</summary>
-    <pre id="year-extra"></pre>
-  </details>
-  <h4>Play your melody</h4>
-  <p><span class="phone-step">Switch back from your AI app and paste the score here.</span><span class="desk-step">Keep both tabs open. Paste the score here or drop in a .mld file.</span> Choose <strong>Load score</strong>, then <strong>Listen</strong>.</p>
-  <textarea id="year-text" aria-label="Paste a score" placeholder="Paste the score from your AI here" rows="2" spellcheck="false" autocorrect="off" autocomplete="off"></textarea>
-  <div class="year-actions"><button class="year-action" id="year-play">Load score</button><button class="year-action" id="year-file">Open .mld file</button></div>
-  <button id="year-try">No AI? Edit a short example</button>
+  <h2 id="year-title">Make one from your story</h2>
+  <ol class="year-steps">
+    <li>
+      <h4 data-i18n>Copy the prompt</h4>
+      <p data-i18n>Paste it into ChatGPT, Claude, Gemini or any AI you trust. Then tell it your story.</p>
+      <p class="zh-only" data-i18n>The prompt is in English. Tell your story in any language.</p>
+      <button class="year-action" id="year-copy" data-i18n>Copy prompt</button>
+      <label class="year-check"><input type="checkbox" id="year-format"> <span data-i18n>Include the whole guide, for an AI that can’t open links</span></label>
+      <p id="year-status" role="status"></p>
+      <textarea id="year-manual" hidden readonly rows="3" aria-label="Copy prompt manually"></textarea>
+      <details id="year-review"><summary data-i18n>Read the prompt</summary>
+        <pre id="year-extra" lang="en"></pre>
+      </details>
+    </li>
+    <li>
+      <h4 data-i18n>Paste the score it writes</h4>
+      <p data-i18n>It’s a block of text that starts with <code>melody: 1</code>. Copy all of it, paste it here, then choose <strong>Load score</strong>.</p>
+      <textarea id="year-text" aria-label="Paste a score" placeholder="Paste the score from your AI here" data-i18n-attr="placeholder" rows="3" spellcheck="false" autocorrect="off" autocomplete="off"></textarea>
+      <div class="year-actions"><button class="year-action" id="year-play" data-i18n>Load score</button><button class="year-action" id="year-file" data-i18n>Open .mld file</button></div>
+    </li>
+  </ol>
+  <button id="year-try" data-i18n>No AI? Edit a short example</button>
   <p id="year-error" role="alert"></p>
-  <small class="support-note">Tested on Linux only. Phone layouts were simulated. Bug reports and pull requests are welcome.</small>
 </dialog>
 <div id="margin"></div>
 <div id="toast" role="status" aria-live="polite"></div>

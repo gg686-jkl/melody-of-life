@@ -11,6 +11,7 @@ const ORIGINAL_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 
 const L = window.MelodyLanguage, A = window.MelodyAudio, P = window.MelodyPlayer, V = window.MelodyView;
 const DATA = window.MOL_DATA || { pieces: [], language: '', version: 'dev' };
+const I18N = window.MelodyI18n, tr = I18N.tr;
 const $ = (id) => document.getElementById(id);
 const clock = L.clock;
 const LATE = 3.2;   // how late "wait, that part" usually is, in seconds
@@ -85,9 +86,10 @@ function openPiece(text, source, opts = {}) {
   chosen = null;
   player.pause();
   app.concert = !!opts.concert;
+  app.welcome = !!opts.welcome;
   app.source = source;
   app.lastMoment = null;
-  if (source.kind === 'builtin' && location.hash !== '#' + source.id) {
+  if (source.kind === 'builtin' && !app.welcome && location.hash !== '#' + source.id) {
     try { history.replaceState(null, '', '#' + source.id); } catch {}
   }
   app.homeText = text;
@@ -136,7 +138,7 @@ let pendingStart = 0;
 async function start() {
   const request = ++pendingStart;
   const timer = setTimeout(() => {
-    if (pendingStart === request) $('v-listen').textContent = 'loading instruments…';
+    if (pendingStart === request) $('v-listen').textContent = tr('loading instruments…');
   }, 250);
   try {
     await player.play();
@@ -146,12 +148,12 @@ async function start() {
     toast('Try listening again in your phone’s browser.');
   } finally {
     clearTimeout(timer);
-    if (pendingStart === request) $('v-listen').textContent = 'listen';
+    if (pendingStart === request) $('v-listen').textContent = tr($('veil').dataset.mode === 'end' ? 'again' : 'listen');
     wake();
   }
 }
 function togglePlay() {
-  if ($('veil').classList.contains('show')) return start();
+  if ($('veil').classList.contains('show')) return listenFromVeil();
   player.toggle();
   wake();
 }
@@ -163,7 +165,7 @@ player.listen('state', (on) => {
   if (!on) wake(true);
 });
 function concertLabel() {
-  return (DATA.pieces.length === 2 ? 'listen to both' : 'listen to all ' + DATA.pieces.length);
+  return DATA.pieces.length === 2 ? tr('listen to both') : tr('listen to all {0}', I18N.count(DATA.pieces.length).toLowerCase());
 }
 function playConcert(index = 0) {
   const pc = DATA.pieces[index];
@@ -181,61 +183,68 @@ function pieceTitle() {
   return app.c.meta.title;
 }
 
+// The composers credited across the program, in order: "Claude · arranged by Codex" gives both.
+function composers() {
+  const names = [];
+  for (const pc of DATA.pieces) for (const part of String(pc.line || '').split(' · ')) {
+    const name = part.replace(/^arranged by /, '').trim();
+    if (name && !names.includes(name)) names.push(name);
+  }
+  return names;
+}
+
 function showVeil(mode) {
   $('veil').dataset.mode = mode;
   const c = app.c;
-  $('v-title').textContent = pieceTitle();
-  const by = [c.meta.by, c.meta.date].filter(Boolean).join(' · ');
-  $('v-by').textContent = by;
-  $('v-sub').textContent = c.meta.subtitle || '';
+  // A first visit says what this is. A shared link to a piece, or a piece you chose, shows that piece.
+  const welcome = mode === 'start' && app.welcome && app.source.kind === 'builtin';
+  $('veil').classList.toggle('welcome', welcome);
   const after = $('v-after');
   after.innerHTML = '';
-  $('v-listen').textContent = (mode === 'end' ? 'again' : 'listen');
-  if (mode !== 'end' && (c.meta.notes || c.meta.story)) {
+  const add = (label, onclick) => {
     const b = document.createElement('button');
-    b.textContent = 'about this piece';
-    b.onclick = (e) => { e.stopPropagation(); openAbout(); };
+    b.textContent = label;
+    b.onclick = (e) => { e.stopPropagation(); onclick(); };
     after.appendChild(b);
+    return b;
+  };
+  $('v-listen').textContent = tr(mode === 'end' ? 'again' : 'listen');
+  if (welcome) {
+    const names = composers();
+    $('v-title').textContent = tr('What does your story sound like?');
+    $('v-sub').textContent = tr('Tell an AI your story. It writes the music, and this page plays it.');
+    $('v-by').textContent = names.length ? tr('{0} pieces by {1}', I18N.count(DATA.pieces.length), I18N.list(names)) : '';
+    if (DATA.pieces.length > 1) add(tr('choose a piece'), () => togglePanel('p-pieces', renderPieces));
+    $('veil').classList.add('show');
+    return;
   }
-  if (mode === 'end' && player.ear.returns.length) {
-    const b = document.createElement('button');
-    b.textContent = 'what came back';
-    b.onclick = e => { e.stopPropagation(); openEar(); };
-    after.appendChild(b);
-  }
+  $('v-title').textContent = pieceTitle();
+  $('v-by').textContent = [c.meta.by, c.meta.date].filter(Boolean).join(' · ');
+  $('v-sub').textContent = c.meta.subtitle || '';
+  const story = c.meta.notes || c.meta.story;
+  if (mode !== 'end' && story) add(tr('about this piece'), openAbout);
+  if (mode === 'end' && player.ear.returns.length) add(tr('what came back'), openEar);
   if (mode === 'end') {
     const ms = app.moments.slice().sort((a, b) => a.t - b.t);
     for (const m of ms.slice(-6)) {
-      const b = document.createElement('button');
-      b.innerHTML = '✶ ' + clock(m.t);
-      b.title = 'hear how we got there';
-      b.onclick = (e) => { e.stopPropagation(); hideVeil(); again(m); };
-      after.appendChild(b);
+      const b = add('✶ ' + clock(m.t), () => { hideVeil(); again(m); });
+      b.title = tr('hear how we got there');
     }
-    if (c.meta.notes || c.meta.story) {
-      const b = document.createElement('button');
-      b.textContent = 'about this piece';
-      b.onclick = (e) => { e.stopPropagation(); openAbout(); };
-      after.appendChild(b);
-    }
+    if (story) add(tr('about this piece'), openAbout);
   }
-  if (DATA.pieces.length > 1 && app.source.kind === 'builtin') {
-    const all = document.createElement('button');
-    all.textContent = concertLabel();
-    all.onclick = e => { e.stopPropagation(); playConcert(); };
-    after.appendChild(all);
-  }
-  if (DATA.pieces.length > 1) {
-    const list = document.createElement('button');
-    list.textContent = 'choose a piece';
-    list.onclick = e => { e.stopPropagation(); togglePanel('p-pieces', renderPieces); };
-    after.appendChild(list);
-  }
+  if (DATA.pieces.length > 1 && app.source.kind === 'builtin') add(concertLabel(), () => playConcert());
+  if (DATA.pieces.length > 1) add(tr('choose a piece'), () => togglePanel('p-pieces', renderPieces));
   $('veil').classList.add('show');
 }
 function hideVeil() { $('veil').classList.remove('show'); }
-$('v-listen').onclick = (e) => { e.stopPropagation(); start(); };
-$('veil').onclick = () => start();
+// On the opening screen, listening means the whole program, from the piece that is loaded.
+function listenFromVeil() {
+  if (!$('veil').classList.contains('welcome')) return start();
+  const i = DATA.pieces.findIndex((pc) => pc.id === app.source.id);
+  playConcert(Math.max(0, i));
+}
+$('v-listen').onclick = (e) => { e.stopPropagation(); listenFromVeil(); };
+$('veil').onclick = () => listenFromVeil();
 
 /* ------------------------------------------------------------ moments */
 
@@ -476,7 +485,7 @@ function previewScore(text, fromChat = false) {
   const score = fromChat ? window.MelodyPrompts.pastedScore(text) : (block ? block[1] : text).trim();
   const c = L.compile(score);
   if (!c.sounds.length) {
-    const message = 'I couldn’t find any notes. Try the full .mld score.';
+    const message = tr('I couldn’t find any notes. Try the full .mld score.');
     if ($('year').open) $('year-error').textContent = message;
     else toast(message);
     return;
@@ -758,18 +767,13 @@ function composeLink() {
 function currentPrompt() {
   return window.MelodyPrompts.create({
     recap: location.hash === '#2026',
-    language: $('year-language').value,
-    manual: $('year-format').value === 'full' ? DATA.language : '',
+    manual: $('year-format').checked ? DATA.language : '',
   });
 }
 function refreshPrompts() {
-  $('year-title').textContent = location.hash === '#2026' ? 'What did your 2026 sound like?' : 'Play your story';
-  $('year-hint').textContent = $('year-format').value === 'full'
-    ? 'All 22 instruments are included. Your agent can read the guide without a link.'
-    : 'If the link fails, choose “Full manual” and copy again.';
-  $('year-status').textContent = 'The player can’t read your chats.';
+  $('year-title').textContent = tr(location.hash === '#2026' ? 'What did your 2026 sound like?' : 'Make one from your story');
+  $('year-status').textContent = tr('The player can’t read your chats.');
   $('year-extra').textContent = currentPrompt();
-  $('year-extra').lang = $('year-language').value;
   $('year-manual').hidden = true;
   $('year-manual').value = '';
 }
@@ -782,11 +786,6 @@ function openYear() {
   if (!$('year').open) $('year').showModal();
 }
 $('year-open').onclick = e => { e.stopPropagation(); openYear(); };
-$('year-language').value = store.get('prompt-language', 'en') === 'zh-Hans' ? 'zh-Hans' : 'en';
-$('year-language').onchange = () => {
-  store.set('prompt-language', $('year-language').value);
-  refreshPrompts();
-};
 $('year-format').onchange = refreshPrompts;
 $('year').onclose = () => {
   if (composeLink()) {
@@ -817,12 +816,12 @@ async function copyKit(mode = 'guide') {
       manual.value = text;
       manual.focus();
       manual.select();
-      $('year-status').textContent = 'Press and hold to copy the selected prompt.';
+      $('year-status').textContent = tr('Press and hold to copy the selected prompt.');
       return;
     }
   }
-  const message = ok ? 'Copied. Paste into your AI chat, then bring the score back here.'
-    : 'Clipboard unavailable. Send the downloaded text file to your AI.';
+  const message = ok ? tr('Copied. Paste into your AI chat, then bring the score back here.')
+    : tr('Clipboard unavailable. Send the downloaded text file to your AI.');
   if (mode !== 'guide') $('year-status').textContent = message;
   else toast(message);
   if (!ok) download('Melody of Life — ' + mode + '.md', new Blob([text], { type: 'text/markdown' }));
@@ -962,7 +961,7 @@ function renderPieces() {
     });
   }
   h += '<h3>bring one in</h3>';
-  h += '<button class="wide" id="pc-year">Play your story</button>';
+  h += '<button class="wide" id="pc-year">' + tr('Make one from your story') + '</button>';
   h += '<button class="wide" id="pc-open">open a .mld file…<small>or drop one anywhere on the window</small></button>';
   h += '<button class="wide" id="pc-new">write one here<small>opens the score with a blank page</small></button>';
   h += '<button class="wide" id="pc-kit">copy the composer kit<small>the language and an example, for a fresh AI and a story</small></button>';
@@ -1027,7 +1026,7 @@ function renderMore() {
   h += `<button class="wide" id="m-sound">as sound<small>${mixNames[player.mix]} · WAV</small></button>`;
   if (last) h += `<button class="wide" id="m-moment">${'the moment at '}${clock(last.t)}${', as sound'}<small>from how we got there to a little after</small></button>`;
   h += '<h3>compose</h3>';
-  h += '<button class="wide" id="m-year">Play your story</button>';
+  h += '<button class="wide" id="m-year">' + tr('Make one from your story') + '</button>';
   h += '<button class="wide" id="m-returns">what came back<small>open the composer\'s ear · R</small></button>';
   h += '<button class="wide" id="m-ear">listening notes for the composer<small>save a reading of the sound, with no score or story · .md</small></button>';
   h += '<button class="wide" id="m-photo">a frequency photo of this sound<small>time across, pitch up, loudness as brightness · G</small></button>';
@@ -1418,7 +1417,7 @@ function openHelp() {
   ${k('F', 'full screen')}
   </div>
   <h4>composing</h4>
-  <p>Open <b>Play your story</b> and copy the prompt. On a phone, switch to your AI app. On a computer, put the two windows side by side. Share the story with your agent and paste its score back into the player. If the link fails, choose “Full manual” and copy again.</p>
+  <p>Open <b>Make one from your story</b> and copy the prompt. On a phone, switch to your AI app. On a computer, put the two windows side by side. Share the story with your agent and paste its score back into the player. If the link fails, tick “Include the whole guide” and copy again.</p>
   <p>Tested on Linux only. Phone layouts and network conditions were simulated. Reports and pull requests from other platforms are welcome. Please leave personal stories out of examples.</p>
   <p>This instrument plays scores written in a small text language. Copy the <b>composer kit</b> (in ⋯), give it to a fresh AI together with a story, and open the <code>.mld</code> file it writes: drop it on the window. The kit has everything the composer needs, so the conversation can happen anywhere.</p>
   <p>To keep a piece for good, use <b>keep → inside its own page</b>: one .html file with the instrument and the piece together. It needs no network and nothing else.</p>
@@ -1652,6 +1651,12 @@ function openLinkedPiece() {
   return true;
 }
 app.margins = store.get('margins', false);
+I18N.apply();
+for (const b of document.querySelectorAll('.lang-switch')) b.onclick = (e) => { e.stopPropagation(); I18N.set(I18N.lang === 'zh' ? 'en' : 'zh'); };
+I18N.onchange = () => {
+  if ($('veil').classList.contains('show')) showVeil($('veil').dataset.mode || 'start');
+  if ($('year').open) refreshPrompts();
+};
 (function begin() {
   const promptLink = composeLink() ? location.hash : '';
   const emb = embedded();
@@ -1666,7 +1671,7 @@ app.margins = store.get('margins', false);
   // Never open saved private music automatically on a shared screen.
   let pc = DATA.pieces[0];
   if (last && last.kind === 'builtin') pc = DATA.pieces.find((p) => p.id === (last.id === 'the-other-sunday-chamber' ? 'the-other-sunday' : last.id)) || pc;
-  if (pc) openPiece(pc.text, { kind: 'builtin', id: pc.id, title: pc.title });
+  if (pc) openPiece(pc.text, { kind: 'builtin', id: pc.id, title: pc.title }, { welcome: true });
   else openPiece(BLANK, { kind: 'scratch', id: 'blank', title: 'A new piece' });
   if (promptLink) {
     try { history.replaceState(null, '', promptLink); } catch {}

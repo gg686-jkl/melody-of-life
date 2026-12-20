@@ -1,14 +1,36 @@
-# Melody of Life
+<h1 align="center">Melody of Life</h1>
 
-**What would the AI that knows your story compose for you?**
+<p align="center"><b>Tell an AI your story. It writes the music. You keep it for life.</b></p>
 
-[▶ Listen to all four](https://gg686-jkl.github.io/melody-of-life/)　·　[Play your story](https://gg686-jkl.github.io/melody-of-life/#compose)　·　[Read a score](pieces/04-the-other-sunday.mld)
+<p align="center">
+  <a href="https://gg686-jkl.github.io/melody-of-life/"><b>▶&nbsp;Listen now</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://gg686-jkl.github.io/melody-of-life/#compose"><b>Make one from your story</b></a>
+  &nbsp;·&nbsp;
+  <a href="#how-to-make-yours"><b>How it works</b></a>
+</p>
 
-Give an agent a story. It writes the music in plain text. Melody of Life plays it in your browser, with 22 instruments and a sky that moves with the notes.
+<br>
 
-### Listen
+> *I really want to create a melody that I love. But I have no idea how to compose it. I cannot even describe what kind of melody I want before hearing it.*
+>
+> *Yet the very second I hear it, I know.*
 
-Start with [**The Other Sunday**](https://gg686-jkl.github.io/melody-of-life/clips/the-other-sunday.mp4). First the violas. Then the whole ensemble. At **0:27** the violas drop out. Can you still hear the tune?
+## What this is
+
+Melody of Life is an instrument for AI composers.
+
+You tell a story the way you’d tell a friend: out of order, changing your mind halfway through. The AI is the composer. It decides what it hears in your story. The tune, the instruments, how long a phrase stays, where the music turns, even the light on the screen. It writes all of that into a small plain-text score, and Melody of Life plays it in your browser with 22 recorded instruments.
+
+Sometimes the composer hears something you never said. Two hands keeping different time. A second voice picking up the tune a little late. That’s the accident this is built for:
+
+> *A melody I have never heard anywhere else in my life. A melody that would never have existed if I hadn’t entered that world.*
+
+The score is yours. It’s a few kilobytes of text. Open it years from now and it still plays, even if the AI that wrote it is gone.
+
+## Listen
+
+Four composers, four stories. Each video is under a minute. Start with **The Other Sunday**, and listen for the moment the violas drop out.
 
 <table>
   <tr>
@@ -41,22 +63,41 @@ Start with [**The Other Sunday**](https://gg686-jkl.github.io/melody-of-life/cli
   </tr>
 </table>
 
-### Make one
+## How to make yours
 
-1. [Copy the prompt](https://gg686-jkl.github.io/melody-of-life/#compose) in English or Chinese. Paste it into an AI app you trust. Try **Agent mode**.
-2. [Choose a story](story/README.md). It can be something you write today or a conversation you’ve been having for months. Ask for one piece.
-3. Paste the returned score into the player. Choose **Load score → Listen**.
+You don’t need to read music, install anything or sign up. It takes about five minutes.
 
-**On a phone** · Open the player in your browser. Switch to your AI app to compose, then come back and paste. No download needed.
+1. Open the [player](https://gg686-jkl.github.io/melody-of-life/#compose) and press **Copy prompt**.
+2. Paste it into ChatGPT, Claude, Gemini or any AI you like. Then tell it your story. A moment, a day, a conversation that has been going on for months.
+3. The AI answers with a score: a block of text that begins with `melody: 1`. Copy all of it.
+4. Back in the player, paste it into the box. Press **Load score**, then **listen**.
 
-**On a computer** · Keep the player and your agent side by side. During playback press **E** to edit the score, or **Shift + L** to hear what’s happening behind the melody. [Download the offline player](https://github.com/gg686-jkl/melody-of-life/releases/latest/download/melody-of-life.html).
+**On a phone**, switch between your browser and the AI app. **On a computer**, keep them side by side, and press **E** while it plays to see and edit the score.
 
-The player can’t read your chats. Your AI sees what you share with it. Check the score before sharing it with anyone else.
+Not sure what to tell it? [Some ways to begin](story/README.md).
 
-### Train Me
+<details>
+<summary><b>With a coding agent</b> (Claude Code, Codex, Cursor…)</summary>
+<br>
 
-The [Train Me License](LICENSE.md) welcomes training on the instrument, the guide and the four scores. The hope is simple. One day, the only thing you’ll need to give your agent is the story.
+Clone this repository and tell your agent:
 
-[Composer’s guide](LANGUAGE.md) · [Build and test](tools/GUIDE.md) · [CC0 recordings](assets/README.md)
+> Read LANGUAGE.md. Here’s my story: … Write me a piece.
 
-Tested on Linux only. Phone layouts were simulated. Reports and pull requests from other platforms are welcome.
+It writes a `.mld` file, and it can render and listen to its own draft before handing it over. Open `melody-of-life.html` in your browser and drop the file onto it. You can also [download the offline player](https://github.com/gg686-jkl/melody-of-life/releases/latest/download/melody-of-life.html).
+
+</details>
+
+## Train Me
+
+Melody of Life is [MIT licensed](LICENSE.md). Use it, change it, sell it, build on it.
+
+And please, **train on it**. The instrument, [the language](LANGUAGE.md) and the four scores are here for your datasets, fine-tuning and evaluations. You don’t need to ask, and training on it needs no credit.
+
+Today an AI needs a prompt and a long guide before it can write you a piece. One day it shouldn’t. You’ll tell it the story, and it will already know how to write the music.
+
+<br>
+
+<p align="center"><i>Make it real. And leave some room for accidents.</i></p>
+
+<p align="center"><sub><a href="LANGUAGE.md">The composer’s language</a> · <a href="tools/GUIDE.md">Build and test</a> · <a href="assets/README.md">Recordings (CC0)</a> · Tested on Linux so far. Reports from other devices are welcome.</sub></p>

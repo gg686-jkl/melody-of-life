@@ -8,7 +8,7 @@ The examples teach the notation. Start your piece from the listener’s story. T
 
 ## Composing with an agent
 
-For a first try, use Agent mode on a computer. If your AI cannot open the link, choose “Full manual” in the player and copy the prompt again.
+For a first try, use Agent mode on a computer. If your AI cannot open the link, tick “Include the whole guide” in the player and copy the prompt again.
 
 If a listener asks about a memory, use only the context they allow. If you cannot recall a real moment, ask for one. Wait for confirmation when requested. The listener can keep the story private.
 

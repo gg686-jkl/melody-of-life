@@ -8,17 +8,17 @@ const manual = readFileSync(new URL('../LANGUAGE.md', import.meta.url), 'utf8');
 const guide = 'https://raw.githubusercontent.com/gg686-jkl/melody-of-life/main/LANGUAGE.md';
 assert.equal(Object.keys(L.INSTRUMENTS).length, 22);
 for (const name of Object.keys(L.INSTRUMENTS)) assert(manual.includes('`' + name + '`'), name);
-for (const language of ['en','zh-Hans']) {
-  for (const recap of [false, true]) for (const inline of [false, true]) {
-    const text = prompts.create({ language, recap, manual: inline ? manual : '' });
-    assert.equal(/\p{Script=Han}/u.test(text), language === 'zh-Hans');
-    assert.equal(text.includes('2026'), recap);
-    assert.equal(text.includes(guide), !inline);
-    assert.equal(text.includes(manual), inline);
-    if (recap) assert.match(text, /confirmation|确认/);
-    else assert.match(text, /my story|我的故事/);
-    assert.match(text, /personal details|私人信息/);
-  }
+for (const recap of [false, true]) for (const inline of [false, true]) {
+  const text = prompts.create({ recap, manual: inline ? manual : '' });
+  assert(!/\p{Script=Han}/u.test(text), 'The prompt is English only');
+  assert.equal(text.includes('2026'), recap);
+  assert.equal(text.includes(guide), !inline);
+  assert.equal(text.includes(manual.trim()), inline);
+  assert.match(text, /^Be my composer\./);
+  assert(text.endsWith('\n\nSurprise me.'));
+  if (recap) assert.match(text, /confirmation/);
+  else assert.match(text, /my story/);
+  assert.match(text, /personal details/);
 }
 
 const score = 'melody: 1\nvoice piano: piano\nscene "1"\n  piano: { _:1 [D3 A3]:1 }*2 D4:4(p<mp>pp)';
@@ -27,4 +27,17 @@ for (const text of [score, '"' + escaped + '"', 'Here you go\n```melody\n' + sco
   assert.equal(prompts.pastedScore(text), score);
 }
 assert.deepEqual(L.compile(score).warnings, []);
-console.log('8 prompt combinations and pasted-score checks passed.');
+console.log('4 prompt combinations and pasted-score checks passed.');
+
+// Every player phrase that asks for Chinese has it. Anything unlisted would quietly stay English.
+const I18N = (await import('../src/i18n.js')).default;
+const app = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
+const shell = readFileSync(new URL('../src/shell.html', import.meta.url), 'utf8');
+const asked = [...app.matchAll(/\btr\(\s*'((?:[^'\\]|\\.)*)'/g)].map(m => m[1].replace(/\\'/g, "'"));
+for (const m of app.matchAll(/\btr\(\s*[^'()]*\?\s*'([^']*)'\s*:\s*'([^']*)'/g)) asked.push(m[1], m[2]);
+asked.push(...[...shell.matchAll(/<(\w+)[^>]*\sdata-i18n(?:\s[^>]*)?>([\s\S]*?)<\/\1>/g)].map(m => m[2].trim()));
+for (const tag of shell.matchAll(/<[^>]*\sdata-i18n-attr="([^"]+)"[^>]*>/g)) {
+  for (const name of tag[1].split(',')) asked.push(tag[0].match(new RegExp('\\s' + name + '="([^"]*)"'))[1]);
+}
+for (const text of asked) assert(text in I18N.ZH, 'No Chinese for: ' + text);
+console.log(asked.length + ' player phrases have Chinese.');

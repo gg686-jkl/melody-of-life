@@ -1,22 +1,15 @@
-// Only the text copied to the agent has a language preference.
+// The prompt copied to the AI. It is always English; the player itself can be read in Chinese.
 (function (root) {
 'use strict';
 const guide = 'https://raw.githubusercontent.com/gg686-jkl/melody-of-life/main/LANGUAGE.md';
 
-function create({ language, manual, recap = false }) {
-  const zh = language === 'zh-Hans';
-  const story = zh
-    ? '请为我的故事写一首无词曲。只用我为这首曲子选的素材。如果还不知道是哪个故事，先问我。你也可以问，之前发生了什么，才让这一刻对我这么重要。'
-    : 'Compose a wordless piece for my story. Use only what I choose to share for this piece. Ask me which story if you’re unsure. You can ask what led up to it, too.';
-  const memory = zh
-    ? '我的 2026，你还记得哪个小瞬间？只用这段对话和已有记忆。不确定就问我，别猜。等我确认后，为那一刻写一首无词曲。'
-    : 'What small moment from my 2026 do you remember? Use only this chat and existing memories. If you’re unsure, ask me. Wait for my confirmation, then compose a wordless piece for that moment.';
-  const task = zh
-    ? '从旋律、伴奏到画面的光，都随故事自由创作。请按手册只返回一个 melody 代码块，里面是去掉私人信息的完整 .mld 乐谱。'
-    : 'Let the story shape everything, from the melody and accompaniment to the light on screen. Use the guide to return one complete .mld score in a melody code block. Leave personal details out.';
-  const link = zh ? '读不到链接就请我粘贴手册。' : 'If the link fails, ask me for the guide.';
-  const space = zh ? '' : ' ';
-  return (recap ? memory : story) + space + task + (manual ? '\n\n' + manual : space + link + '\n' + guide);
+function create({ manual, recap = false } = {}) {
+  const opening = recap
+    ? 'Be my composer. What small moment from my 2026 do you remember? If you’re not sure, ask me rather than guess. Wait for my confirmation, then write for that moment.'
+    : 'Be my composer. I’m going to tell you my story. Ask me anything you want to know, especially what led up to it.';
+  const task = 'What you hear in it is up to you: the melody, the instruments, the form, even the light on the screen. Write it for Melody of Life with the guide below, and send the whole score back in one melody code block. Keep personal details out of the score.';
+  const guideText = manual ? '\n\n' + manual.trim() : ' If the link doesn’t open, ask me to paste the guide.\n' + guide;
+  return opening + ' ' + task + guideText + '\n\nSurprise me.';
 }
 
 // Some chat clients add Markdown escapes and HTML indentation when copying.

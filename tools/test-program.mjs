@@ -44,9 +44,9 @@ if (process.argv.includes('--pages')) {
 
 assert(!('readme' in data));
 const license = read(existsSync(new URL('../LICENSE.md', import.meta.url)) ? 'LICENSE.md' : 'tools/release/LICENSE.md');
-assert(license.startsWith('# Train Me License'));
+assert(license.startsWith('MIT License'));
 assert(html.includes(license));
-assert(html.includes('Melody of Life v0.1.0 was released'));
+assert(readme.includes('## Train Me'));
 assert(!html.includes('id="year-open">What did your 2026'));
 assert(html.includes("location.hash === '#compose'"));
 assert.equal(data.language, read('LANGUAGE.md'));

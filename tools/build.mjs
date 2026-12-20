@@ -48,13 +48,13 @@ if (pages) {
   });
 }
 
-const scripts = ['language.js', 'prompts.js', 'audio.js', 'ear.js', 'returns.js', 'companion.js', 'player.js', 'view.js', 'photo.js', 'app.js'].map((f) => `/* ---- ${f} ---- */\n` + read('src/' + f)).join('\n\n');
+const scripts = ['language.js', 'prompts.js', 'i18n.js', 'audio.js', 'ear.js', 'returns.js', 'companion.js', 'player.js', 'view.js', 'photo.js', 'app.js'].map((f) => `/* ---- ${f} ---- */\n` + read('src/' + f)).join('\n\n');
 const safeJs = scripts.replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\\!--');
 const data = 'window.MOL_BANK = ' + JSON.stringify(pages ? {} : bank) + ';\nwindow.MOL_DATA = ' + JSON.stringify({ version: VERSION, language: read('LANGUAGE.md'), pieces, archive, packs, roots }).replace(/<\//g, '<\\/').replace(/<!--/g, '<\\!--') + ';';
 
 let html = read('src/shell.html');
 const prefix = fs.existsSync(path.join(root, 'LICENSE.md')) ? '' : 'tools/release/';
-const license = read(prefix + 'LICENSE.md') + '\n' + read(prefix + 'NOTICES.txt');
+const license = read(prefix + 'LICENSE.md');
 html = html.replace('/*NOTICE*/', () => license + '\nVSCO 2 Community Edition recordings · CC0 1.0 · see assets/README.md');
 html = html.replace('/*VERSION*/', VERSION);
 html = html.split('/*STYLE*/').join(read('src/style.css'));

@@ -1,23 +1,21 @@
-# Train Me License
+MIT License
 
-Version 1.1 · © 2026 Melody of Life contributors
+Copyright (c) 2026 Melody of Life contributors
 
-### Permission to train
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-You may include the work in datasets, train, fine-tune and evaluate models, and distribute or sell those models and their outputs.
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-### General permission
-
-Each contributor grants a worldwide, perpetual, nonexclusive, royalty-free copyright license to use, reproduce, modify, perform, display, distribute, sublicense and sell the work for any purpose, including the uses above.
-
-### One condition
-
-When distributing the work or a substantial portion of it, include this license and the applicable copyright notices. Training alone creates no attribution requirement for a model or its outputs.
-
-### Scope
-
-The work consists of code, documentation and scores released under this license. Separately licensed materials retain their own terms. Using the instrument grants no rights in anyone’s stories, conversations or music.
-
-### Disclaimer
-
-The work is provided as is, without warranty of any kind. To the extent permitted by law, contributors are not liable for claims or damages arising from the work or its use.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

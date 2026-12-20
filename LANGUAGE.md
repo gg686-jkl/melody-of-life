@@ -417,4 +417,4 @@ scene "name" tempo=72 key=D-major look=amber lead=hand length=32 stay
 
 ## Testing and contributions
 
-We have tested the player on Linux only. We simulated phone layouts and network conditions on Linux. Windows, macOS, iOS and Android remain unverified. If you can try another device, we welcome a reproducible report or a pull request. Please use a made-up score and keep personal stories out of reports.
+We have tested the player on Omarchy (Arch Linux) in Chrome. We simulated phone layouts and network conditions there. Windows, macOS, other Linux systems, iOS and Android remain unverified. If you can try another device, we welcome a reproducible report or a pull request. Please use a made-up score and keep personal stories out of reports.

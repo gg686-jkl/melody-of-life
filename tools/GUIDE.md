@@ -1,36 +1,34 @@
-# Playing and building Melody of Life
+# More ways to use Melody of Life
 
-[Listen online](https://gg686-jkl.github.io/melody-of-life/) or open a local copy. A score is a plain text `.mld` file. You can write one yourself using the [composer’s guide](../LANGUAGE.md).
+## The website
 
-## On a phone
+Open [Make one from your story](https://gg686-jkl.github.io/melody-of-life/#compose). Copy the prompt, give it to any AI and tell it your story. Paste back the score it writes, press **Load score**, then **listen**. It works the same on a phone and a computer. The score is turned into sound in your browser, so nothing you paste leaves your device. Your AI provider does see what you tell it.
 
-Open the [player](https://gg686-jkl.github.io/melody-of-life/) in your browser and tap **Listen**. No installation or local AI model is needed. If an in-app browser has trouble playing audio or copying text, open the link in your regular browser.
+If your AI can’t open links, tick **Include the whole guide** and copy the prompt again. The language button at the top right switches the player to Chinese. The prompt stays English, and you can tell your story in any language.
 
-For your own piece, open [Make one from your story](https://gg686-jkl.github.io/melody-of-life/#compose). Tap **Copy prompt**, switch to your AI app and paste. Tell it your story. Copy the score it writes, return to the same tab and paste it into the box. Tap **Load score**, then **listen**. The language button switches the player between English and Chinese. The prompt itself is always English, and you can tell the story in any language.
+Need an idea for a story? See [story/README.md](../story/README.md).
 
-## On a computer
+While a piece plays, press **?** for every key. The ones people use most: **W** keeps the moment you just heard, **A** plays it again, **S** stays in a passage, **E** opens the score so you can change it.
 
-Keep the agent and player side by side. Paste a score, open a `.mld` file or drop it into the player. While listening, press **E** to edit, **Ctrl + Enter** to play your edit and **Download** to save the text. Try **L** for the lead, **Shift + L** for the other parts. The **More** menu offers the same listening controls on touch screens.
+## With a coding agent
 
-## If your agent needs help
+If you use Claude Code, Codex or another agent with a terminal, clone this repository and say:
 
-Try Agent mode. If it can’t open the link, tick **Include the whole guide** in the player and copy the prompt again. It includes all 22 instruments. Your AI provider receives what you paste into its chat. The player receives only what you put into the player.
+> Read LANGUAGE.md. Here’s my story: … Write me a piece.
 
-One example for the end of the year is [What did your 2026 sound like?](https://gg686-jkl.github.io/melody-of-life/#2026). Your agent can suggest a moment from memories it already has. You choose whether to use it.
+It writes a `.mld` file and can listen to its own draft first (see [AGENTS.md](../AGENTS.md)). Drop the file onto the website, or onto `melody-of-life.html` to play it offline.
 
-## Play offline
+## Offline
 
-With Node.js 22.4 or newer, run `node tools/build.mjs` from the repository root. Open `melody-of-life.html` in a browser. It contains all four scores, the guide and the instruments.
+Download [melody-of-life.html](https://github.com/gg686-jkl/melody-of-life/releases/latest/download/melody-of-life.html). It holds the instrument, the four pieces and the guide in one file, and plays without a network.
 
-The online player loads two shared sample files. Both versions play scores locally. If a browser cannot decode a recording, the player can use a synthesized sound. Keep private scores outside the repository. Any story you give an AI is shared with that provider.
+## Build and test
 
-## Edit the instrument
-
-Edit `src/` and rebuild. The Pages site serves `docs/` directly. The build checks the four scores against `tools/program.json` and never picks up another score automatically.
+You need Node.js 22.4 or newer. The website is served from `docs/`.
 
 ```sh
-node tools/build.mjs
-node tools/build.mjs --pages
+node tools/build.mjs            # melody-of-life.html
+node tools/build.mjs --pages    # docs/index.html
 node tools/test.mjs
 node tools/test-ear.mjs
 node tools/test-prompts.mjs
@@ -38,7 +36,7 @@ node tools/test-program.mjs
 node tools/test-program.mjs --pages
 ```
 
-## Check a score
+To check a score by ear and eye:
 
 ```sh
 node tools/inspect.mjs pieces/03-two-floors.mld
@@ -46,6 +44,8 @@ node tools/render.mjs pieces/03-two-floors.mld /tmp/excerpt.wav --to 0:20
 node tools/feel.mjs /tmp/excerpt.wav
 ```
 
-The optional renderer uses Chrome, Chromium or Edge. Set `CHROME_PATH` if needed. For compressed audio, install FFmpeg and the FLAC command-line tools.
+Rendering uses Chrome, Chromium or Edge (set `CHROME_PATH` if needed). For compressed audio, install FFmpeg and the FLAC tools.
 
-For a bug report, include the browser, operating system, steps and a small invented example. Keep personal stories out of reports.
+## Tested so far
+
+Omarchy (Arch Linux) in Chrome. Phone screens were simulated there. Windows, macOS, iOS and Android haven’t been tried yet. A report with your browser, system and a small made-up score helps a lot. Please keep personal stories out of reports.

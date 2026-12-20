@@ -9,7 +9,7 @@ export const digest = text => createHash('sha256').update(text).digest('hex');
 export function arrangement(source) {
   const input = source.replace(/\r\n/g, '\n');
   const lines = input.split('\n');
-  const header = lines.filter(line => /^(melody|title|by|tempo|key|room|look|seed): /.test(line));
+  const header = lines.filter(line => /^(melody|title|by|tempo|key|room|look|world|seed): /.test(line));
   const start = lines.findIndex(line => line.startsWith('voice '));
   assert(start >= 0, 'Expected a reviewed arrangement with voice declarations');
   let section = 0;

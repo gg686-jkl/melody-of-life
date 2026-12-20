@@ -37,11 +37,26 @@ const ICON = {
 
 const player = new P.Player();
 const view = new V.View($('sky'));
-try { view.setWallpaper(localStorage.getItem('molWallpaper') || 'universe'); } catch (e) { view.setWallpaper('universe'); }
+// The background follows the score (world: paper) unless the listener picks one.
+// An old choice of the starry sky was the default then, so only "minimal" carries over.
+try { view.setWallpaper(localStorage.getItem('molWorld') || (localStorage.getItem('molWallpaper') === 'minimal' ? 'minimal' : 'auto')); } catch (e) { view.setWallpaper('auto'); }
+function applyWorld() {
+  const paper = view.world() === 'paper';
+  document.body.classList.toggle('paper', paper);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = paper ? '#f6f1e8' : '#04060d';
+}
 function setWallpaper(id) {
   view.setWallpaper(id);
-  try { localStorage.setItem('molWallpaper', view.wallpaper); } catch (e) { /* private mode */ }
+  try { localStorage.setItem('molWorld', view.wallpaper); } catch (e) { /* private mode */ }
+  applyWorld();
   view.draw(player.now());
+}
+function nextWallpaper() {
+  const list = V.WALLPAPERS, i = list.findIndex((w) => w.id === view.wallpaper);
+  const w = list[(i + 1) % list.length];
+  setWallpaper(w.id);
+  toast(tr('background: <b>{0}</b>', tr(w.name)));
 }
 
 const app = {
@@ -119,6 +134,7 @@ function openPiece(text, source, opts = {}) {
   player.load(c, 0);
   player.setMix(opts.concert ? player.mix : 'full');
   view.setPiece(c);
+  applyWorld();
   if (source.kind === 'builtin') store.set('last', { kind: source.kind, id: source.id });
   renderPieceChrome();
   showVeil('start');
@@ -385,6 +401,7 @@ function switchVersion(i, opts = {}) {
   const c = compileVersion(app.versions[i]);
   app.c = c;
   view.setPiece(c);
+  applyWorld();
   const voices = opts.voices !== undefined ? opts.voices : c.voices.map((v, k) => k);
   if (prev && prev.voices.length === c.voices.length && prev.voices.every((v, k) => v.name === c.voices[k].name && v.sample === c.voices[k].sample)) player.replace(c, voices);
   else { const t = player.now(); const was = player.playing; player.load(c, t); if (was) player.play(); }
@@ -1156,7 +1173,7 @@ function renderMore() {
   h += item('m-page', tr('this piece inside its own page'), tr('one .html file that plays offline. It includes the notes and story, so check before sharing.'));
   if (last) h += item('m-moment', tr('the moment at {0}, as sound', clock(last.t)), tr('from how you got there to a little after'));
   h += `<h3>${tr('screen')}</h3>`;
-  h += `<div class="row"><span class="name">${tr('background')}</span>` +
+  h += `<div class="row" style="flex-wrap:wrap"><span class="name" style="flex:1 0 100%">${tr('background')} <kbd>B</kbd></span>` +
     V.WALLPAPERS.map((w) => `<button class="act" data-wp="${w.id}">${view.wallpaper === w.id ? `<b>${tr(w.name)}</b>` : tr(w.name)}</button>`).join('') + '</div>';
   if (app.c.margins.length) h += `<div class="row"><span class="name">${tr('margins')}</span><button class="act" id="m-margins">${app.margins ? tr('shown') : tr('hidden')}</button></div>`;
   h += '</details>';
@@ -1541,6 +1558,7 @@ function openHelp() {
   ${k('R', tr('what came back: returns, and a duet made from them'))}
   ${k('G', tr('a frequency photo of the sound'))}
   ${k('M', tr('margins: the composer’s small notes, where they wrote them'))}
+  ${k('B', tr('background: the one the composer chose, the starry sky, quiet dark, or paper'))}
   ${k('F', tr('full screen'))}
   </div>
   <p>${tr('To keep a piece for good: <b>⋯ → more tools → this piece inside its own page</b>. One .html file that plays offline.')}</p>
@@ -1676,6 +1694,7 @@ window.addEventListener('keydown', (e) => {
     case 'ArrowLeft': handled(); seekBy(e.shiftKey ? 'phrase-' : -5); break;
     case 'ArrowRight': handled(); seekBy(e.shiftKey ? 'phrase+' : 5); break;
     case 'm': case 'M': handled(); setMargins(!app.margins); break;
+    case 'b': case 'B': handled(); nextWallpaper(); break;
     case 'g': case 'G': handled(); if (!e.repeat) openPhoto(); break;
     case 'e': case 'E': handled(); openScore(); break;
     case 'p': case 'P': handled(); togglePanel('p-pieces', renderPieces); break;

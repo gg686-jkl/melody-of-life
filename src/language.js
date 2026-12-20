@@ -508,7 +508,9 @@ const TEMPERAMENTS = {
 };
 
 const HEADER_KEYS = new Set(['melody', 'title', 'subtitle', 'by', 'date', 'story', 'notes', 'wish', 'tempo', 'key', 'seed',
-  'room', 'look', 'tuning', 'temperament', 'vary', 'swap', 'mute', 'moment', 'about', 'for', 'language', 'instrument']);
+  'room', 'look', 'world', 'tuning', 'temperament', 'vary', 'swap', 'mute', 'moment', 'about', 'for', 'language', 'instrument']);
+// Where the music is drawn. A world is a whole way of drawing, not a colour: the look tints it.
+const WORLDS = ['night', 'paper'];
 const BLOCK_KEYS = new Set(['story', 'notes', 'wish', 'about']);
 const RESERVED = new Set([...HEADER_KEYS, 'voice', 'phrase', 'scene', 'echo']);
 
@@ -1263,8 +1265,13 @@ function compile(text, takeIn) {
     seed: H.seed != null && /^\d+$/.test(String(H.seed).trim()) ? parseInt(H.seed, 10) >>> 0 : hash(H.seed || 'melody of life'),
     tuning: parseFloat(H.tuning) > 300 ? parseFloat(H.tuning) : 440,
     temperament: 'equal',
-    room: 'room', roomAmount: 1, look: H.look || 'night', open: false,
+    room: 'room', roomAmount: 1, look: H.look || 'night', world: 'night', open: false,
   };
+  if (H.world) {
+    const w = String(H.world).toLowerCase().trim();
+    if (WORLDS.includes(w)) meta.world = w;
+    else warn(0, `I don't know the world "${H.world}". Drawing it at night (worlds: ${WORLDS.join(', ')}).`);
+  }
   if (H.temperament) {
     const tp = String(H.temperament).toLowerCase().trim();
     if (TEMPERAMENTS[tp]) meta.temperament = tp;
@@ -1589,7 +1596,7 @@ function writeTake(text, take, label) {
 }
 
 const API = {
-  LANGUAGE_VERSION, HORIZON, INSTRUMENTS, ALIASES, TEMPERAMENTS, DYN, MODES,
+  LANGUAGE_VERSION, HORIZON, WORLDS, INSTRUMENTS, ALIASES, TEMPERAMENTS, DYN, MODES,
   compile, firstDifference, writeTake, parseKey, parseDur, parseClock, clock, midiName, instName, hash, rng, fnv,
   _internal: { tokenize, parseItems, readFile, dynCurve, shiftDiatonic, degreeOf },
 };

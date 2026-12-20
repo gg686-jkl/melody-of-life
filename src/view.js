@@ -6,6 +6,10 @@
  * stars cross the open sky when the music turns or breathes.
  *
  * Every frame is a pure function of piece time, so replays and seeks match.
+ *
+ * A score can choose another world (world: paper): cream paper where every
+ * note flies in as an ink bird, lands as it sounds, and drifts left with the
+ * flock. The main melody's note is red while you hear it.
  */
 (function (root) {
 'use strict';
@@ -13,9 +17,12 @@ const L = root.MelodyLanguage;
 const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
 
 const WALLPAPERS = [
+  { id: 'auto',     name: 'as written', note: 'the world the composer chose' },
   { id: 'universe', name: 'universe', note: 'classic still sky, colored by the melody' },
   { id: 'minimal',  name: 'minimal',  note: 'quiet dark, colored by the melody' },
+  { id: 'paper',    name: 'paper',    note: 'ink birds on paper; the main melody turns red' },
 ];
+const PAPER = [246, 241, 232], INK = [29, 26, 23], RED = [226, 64, 31];
 
 const LOOKS = {
   night:  { bg: '#04060d', glow: '#1f3266', tint: '#dce4ff' },
@@ -81,6 +88,43 @@ function pitchAt(pts, rel) {
   }
   return p[1];
 }
+// One ink bird: two wings, thick at the shoulder and thin at the tip. s is the wingspan.
+function inkBird(g, x, y, s, lift, skew, tilt, col, alpha) {
+  if (alpha < 0.01 || s < 0.5) return;
+  const w = Math.max(1, s * 0.072);
+  g.save();
+  g.translate(x, y);
+  g.rotate(tilt);
+  g.strokeStyle = g.fillStyle = css(col, alpha);
+  g.lineCap = 'round';
+  const k = 0.55, lp = (a, b) => a + (b - a) * k;
+  for (const side of [-1, 1]) {
+    const ls = lift * (1 + side * skew);
+    const p1x = side * 0.09 * s, p1y = -0.19 * s * ls, p2x = side * 0.30 * s, p2y = -0.24 * s * ls;
+    const p3x = side * 0.5 * s, p3y = -0.05 * s * ls + 0.035 * s;
+    const ax = lp(0, p1x), ay = lp(0, p1y), bx = lp(p1x, p2x), by = lp(p1y, p2y), cx = lp(p2x, p3x), cy = lp(p2y, p3y);
+    const dx = lp(ax, bx), dy = lp(ay, by), ex = lp(bx, cx), ey = lp(by, cy), fx = lp(dx, ex), fy = lp(dy, ey);
+    g.lineWidth = w;
+    g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(ax, ay, dx, dy, fx, fy); g.stroke();
+    g.lineWidth = w * 0.62;
+    g.beginPath(); g.moveTo(fx, fy); g.bezierCurveTo(ex, ey, cx, cy, p3x, p3y); g.stroke();
+  }
+  g.beginPath(); g.arc(0, 0.01 * s, w * 0.75, 0, Math.PI * 2); g.fill();
+  g.restore();
+}
+
+function penPitch(pts, rel) {
+  let i = 0;
+  while (i + 1 < pts.length && pts[i + 1][0] <= rel) i++;
+  const p = pts[i], next = pts[i + 1];
+  const w = next ? Math.min(0.55, Math.max(0.12, next[2] || 0, (next[0] - p[0]) * 0.45)) : 0;
+  if (next && rel > next[0] - w) {
+    const f = (rel - (next[0] - w)) / w;
+    return p[1] + (next[1] - p[1]) * f * f * (3 - 2 * f);
+  }
+  return p[1];
+}
+
 function lowerBound(list, t) {
   let lo = 0, hi = list.length;
   while (lo < hi) { const mid = (lo + hi) >> 1; if (list[mid].t < t) lo = mid + 1; else hi = mid; }
@@ -91,7 +135,7 @@ class View {
   constructor(canvas) {
     this.cv = canvas;
     this.g = canvas.getContext('2d', { alpha: false });
-    this.wallpaper = 'universe';
+    this.wallpaper = 'auto';
     this.sprites = {};
     this.skyCache = null;
     this.twinklers = [];
@@ -105,7 +149,13 @@ class View {
   }
 
   setWallpaper(id) {
-    this.wallpaper = WALLPAPERS.some((w) => w.id === id) ? id : 'universe';
+    this.wallpaper = WALLPAPERS.some((w) => w.id === id) ? id : 'auto';
+  }
+
+  // The world being drawn: the listener's choice, or else the one the score asks for.
+  world() {
+    if (this.wallpaper !== 'auto') return this.wallpaper;
+    return this.c && this.c.meta && this.c.meta.world === 'paper' ? 'paper' : 'universe';
   }
 
   resize() {
@@ -117,6 +167,7 @@ class View {
     this.cv.height = Math.max(2, Math.round(h * dpr));
     this.W = this.cv.width; this.H = this.cv.height;
     this.skyCache = null;
+    this.paperCache = null;
   }
 
   sprite(col) {
@@ -217,6 +268,42 @@ class View {
     }
 
     this.skyCache = cv;
+    return cv;
+  }
+
+  // Cream paper with a little light in the middle and a faint grain, drawn once on resize.
+  buildPaper() {
+    if (this.paperCache) return this.paperCache;
+    const W = this.W, H = this.H, dpr = this.dpr;
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const g = cv.getContext('2d');
+    g.fillStyle = css(PAPER);
+    g.fillRect(0, 0, W, H);
+    const v = g.createRadialGradient(W * 0.5, H * 0.45, 0, W * 0.5, H * 0.45, Math.hypot(W, H) * 0.62);
+    v.addColorStop(0, 'rgba(255,253,248,0.55)');
+    v.addColorStop(0.6, 'rgba(255,253,248,0)');
+    v.addColorStop(1, 'rgba(120,98,70,0.10)');
+    g.fillStyle = v;
+    g.fillRect(0, 0, W, H);
+    const r = L.rng(20261221);
+    for (let i = 0; i < 1800; i++) {
+      const x = r() * W, y = r() * H, a = 0.018 + r() * 0.035;
+      g.fillStyle = r() < 0.5 ? `rgba(90,72,50,${a.toFixed(3)})` : `rgba(255,255,255,${(a * 2).toFixed(3)})`;
+      const l = (0.6 + r() * 2.4) * dpr;
+      g.save(); g.translate(x, y); g.rotate(r() * Math.PI); g.fillRect(-l / 2, -0.35 * dpr, l, 0.7 * dpr); g.restore();
+    }
+    try {
+      const img = g.getImageData(0, 0, W, H), d = img.data;
+      let n = 0x9e3779b9;
+      for (let i = 0; i < d.length; i += 4) {
+        n ^= n << 13; n ^= n >>> 17; n ^= n << 5;
+        const k = ((n >>> 0) % 5) - 2;
+        d[i] += k; d[i + 1] += k; d[i + 2] += k;
+      }
+      g.putImageData(img, 0, 0);
+    } catch (e) { /* no pixels to dither here */ }
+    this.paperCache = cv;
     return cv;
   }
 
@@ -331,12 +418,14 @@ class View {
     const g = this.g, W = this.W, H = this.H, dpr = this.dpr;
     const look = this.lookAt(t);
     const loud = opts.loudness != null ? opts.loudness : this.loudness(t);
+    const world = this.world();
+    if (world === 'paper') return this.drawPaper(t, look, loud, opts);
     const breath = 0.78 + 0.46 * clamp(loud, 0, 1);
 
     // 1 · Static classic universe (zero stutter!) + dynamic color wash from the melody
     g.globalCompositeOperation = 'source-over';
     g.globalAlpha = 1;
-    if (this.wallpaper === 'universe') {
+    if (world === 'universe') {
       g.drawImage(this.buildUniverse(), 0, 0);
       // Soft dynamic mood tint following the melody's own scene look
       g.globalCompositeOperation = 'lighter';
@@ -592,6 +681,174 @@ class View {
         if (done.has(h.s.v)) continue;
         done.add(h.s.v);
         g.fillStyle = css(h.colr, 0.78);
+        g.fillText(this.c.voices[h.s.v].name, h.x + 14 * dpr, h.y - 10 * dpr);
+      }
+    }
+  }
+
+  // Paper: each note is an ink bird. It flies in from the right a few seconds early,
+  // lands as the note sounds, and drifts left with the rest of the flock. Held notes
+  // draw a thin thread back to where they still sound. The main melody's note is red
+  // while you hear it. Like the night sky, every frame is a pure function of time.
+  drawPaper(t, look, loud, opts) {
+    const g = this.g, W = this.W, H = this.H, dpr = this.dpr;
+    const breath = 0.78 + 0.46 * clamp(loud, 0, 1);
+    g.globalCompositeOperation = 'source-over';
+    g.globalAlpha = 1;
+    g.drawImage(this.buildPaper(), 0, 0);
+    // The look tints the paper, like the light in the room.
+    const wash = g.createRadialGradient(W * 0.6, H * 0.5, 0, W * 0.6, H * 0.5, Math.max(W, H) * 0.8);
+    wash.addColorStop(0, css(look.glow, 0.075 * breath));
+    wash.addColorStop(1, css(look.glow, 0.02));
+    g.fillStyle = wash;
+    g.fillRect(0, 0, W, H);
+    if (!this.c) return;
+
+    const u = Math.min(W, H) / 1080;
+    const pps = W / 25, lookAhead = 6.5, lookBack = W / (pps * 0.70) + 2;
+    const edge = (x) => clamp(x / (W * 0.12), 0, 1);
+    const S = this.short;
+    const heads = [];
+
+    // At each turn of the scene, a few far birds cross the top of the page.
+    for (const cm of this.comets) {
+      const rel = t - cm.t, dur = 7.5;
+      if (rel < 0 || rel > dur) continue;
+      const p = rel / dur, fade = Math.sin(Math.PI * p);
+      const x0 = W * (1.05 - p * 1.25), y0 = H * (cm.y0 + 0.05) - p * H * 0.04;
+      for (let k = 0; k < 6; k++) {
+        const side = k % 2 ? 1 : -1, row = Math.ceil(k / 2);
+        inkBird(g, x0 + row * 26 * u, y0 + side * row * 13 * u, (10 + hash(k * 3.1 + cm.t) * 4) * u,
+          1 + 0.5 * Math.sin(t * 9 + k * 1.7), 0, 0, INK, 0.4 * fade);
+      }
+    }
+
+    const birdOf = (s) => {
+      const h1 = hash(s.id * 3.71 + 0.5), h2 = hash(s.id * 1.93 + 2.1), h3 = hash(s.id * 7.17 + 4.3);
+      return {
+        size: (s.lead ? 46 + 18 * s.vel : 16 + 22 * s.vel) * u * (0.9 + 0.2 * h1),
+        tilt: (h2 - 0.5) * (s.lead ? 0.32 : 0.6),
+        skew: (h3 - 0.5) * 0.36,
+        shape: 0.78 + 0.5 * h1,
+        flap: 0.42 + 0.22 * h2,
+        off: (h3 - 0.5) * H * 0.16,
+        ink: (s.lead ? 0.95 : 0.42 + 0.6 * s.vel),
+      };
+    };
+    const wing = (b, s) => Math.sin((2 * Math.PI * t) / b.flap + s.id);
+
+    // 1 · Birds on their way: small and far, flapping, landing where their note will sound.
+    for (let i = lowerBound(S, t + 0.001); i < S.length && S[i].t <= t + lookAhead; i++) {
+      const s = S[i];
+      const kind = KIND[s.fam];
+      if (this.hidden(s) || kind === 'room' || kind === 'haze') continue;
+      const dt = s.t - t;
+      const { anchor, speedMul } = this.depthOf(s);
+      const x = anchor + dt * pps * speedMul;
+      if (x > W + 60 * dpr) continue;
+      const b = birdOf(s);
+      const near = Math.exp(-dt / 1.6);
+      const fadeIn = clamp((lookAhead - dt) / 2.2, 0, 1);
+      const y = this.y(s.pts[0][1]) + b.off * (1 - near);
+      inkBird(g, x, y, b.size * (0.35 + 0.65 * near), b.shape * (1 + 0.6 * wing(b, s)), b.skew,
+        b.tilt * near - 0.12 * (1 - near), INK, fadeIn * (0.1 + (b.ink * edge(x) - 0.1) * near * near));
+    }
+
+    // 2 · The flock: everything already heard, the side voices first so the tune sits on top.
+    const from = lowerBound(S, t - lookBack - this.maxD);
+    const drawNote = (s) => {
+      const kind = KIND[s.fam];
+      if (kind === 'room') return;
+      const rel = t - s.t;
+      if (rel < 0) return;
+      const dim = this.hidden(s) ? 0.14 : 1;
+      const { anchor, speedMul } = this.depthOf(s);
+      const sp = pps * speedMul;
+      const end = s.t + s.d;
+
+      if (kind === 'haze') {
+        // A held chord is a faint pencil line, like a horizon in a sketch, not a bird.
+        const tEnd = Math.min(t, end + 1.5), t0 = Math.max(s.t, t - lookBack);
+        if (tEnd <= t0) return;
+        const fadeT = t > end ? Math.exp(-(t - end) / 0.6) : 1;
+        const lv = this.level(s, Math.min(rel, s.d));
+        g.strokeStyle = css(INK, (0.08 + 0.12 * lv) * dim * fadeT);
+        g.lineWidth = 0.8 * u;
+        g.lineCap = g.lineJoin = 'round';
+        g.beginPath();
+        const step = (6 * dpr) / sp, n = Math.min(300, Math.ceil((tEnd - t0) / step) + 1);
+        for (let i = 0; i < n; i++) {
+          const tt = Math.min(tEnd, t0 + i * step);
+          const xx = anchor - (t - tt) * sp, yy = this.y(penPitch(s.pts, tt - s.t));
+          if (i) g.lineTo(xx, yy); else g.moveTo(xx, yy);
+        }
+        g.stroke();
+        return;
+      }
+
+      // One bird for every note, even inside a slur: each lands where and when its pitch begins.
+      const pts = kind === 'line' ? s.pts : [s.pts[0]];
+      if (kind === 'line' && pts.length) {
+        const tEnd = Math.min(t, end), fadeT = t > end ? Math.exp(-(t - end) / 0.8) : 1;
+        if (fadeT > 0.02 && tEnd > s.t && anchor - (t - tEnd) * sp > -60 * dpr) {
+          const t0 = Math.max(s.t, t - lookBack);
+          const step = (3 * dpr) / sp, n = Math.min(400, Math.ceil((tEnd - t0) / step) + 1);
+          const xa = anchor - (t - t0) * sp;
+          g.strokeStyle = css(s.lead && t <= end ? mix(INK, RED, 0.7) : INK, 0.34 * fadeT * dim * edge(Math.max(0, xa)));
+          g.lineWidth = (0.8 + 1.4 * Math.pow(this.level(s, Math.min(rel, s.d)), 0.8)) * u;
+          g.lineCap = g.lineJoin = 'round';
+          g.beginPath();
+          for (let i = 0; i < n; i++) {
+            const tt = Math.min(tEnd, t0 + i * step);
+            const xx = anchor - (t - tt) * sp, yy = this.y(penPitch(pts, tt - s.t));
+            if (i) g.lineTo(xx, yy); else g.moveTo(xx, yy);
+          }
+          g.stroke();
+        }
+      }
+      for (let j = 0; j < pts.length; j++) {
+        const p = pts[j];
+        if (j && p[1] === pts[j - 1][1]) continue;
+        const b = j ? birdOf({ id: s.id + j * 0.37, lead: s.lead, vel: s.vel }) : birdOf(s);
+        const relj = rel - p[0];
+        const y = this.y(p[1]);
+        if (relj < 0) {
+          // A note later in the slur: on its way in.
+          const dt = -relj;
+          if (dt > 1.8) continue;
+          const near = Math.exp(-dt / 0.6);
+          inkBird(g, anchor + dt * sp, y + b.off * 0.5 * (1 - near), b.size * (0.35 + 0.65 * near), b.shape * (1 + 0.6 * wing(b, s)),
+            b.skew, b.tilt * near - 0.12 * (1 - near), INK, (0.08 + (b.ink - 0.08) * near * near) * dim);
+          continue;
+        }
+        const x = anchor - relj * sp;
+        if (x < -60 * dpr) continue;
+        const endj = s.t + Math.min(j + 1 < pts.length ? pts[j + 1][0] : s.d, s.d);
+        const sounding = t <= endj ? 1 : clamp(1 - (t - endj) / 0.7, 0, 1);
+        const col = s.lead ? mix(INK, RED, sounding) : INK;
+        const A = b.ink * dim * edge(x);
+        let env = Math.exp(-relj / 0.9);
+        for (let k = 0; k < 2; k++) {
+          const h = hash((s.id + j * 0.37) * (5.3 + k) + 1.1);
+          if (h < 0.45) env += Math.exp(-Math.pow((relj - (2.5 + h * 40)) / 0.45, 2));   // now and then, a bird flaps again
+        }
+        const lift = b.shape * (1 + 0.55 * wing(b, s) * Math.min(1, env));
+        inkBird(g, x, y + 2.2 * u * Math.sin(0.8 * t + s.id + j), b.size, lift, b.skew, b.tilt, col, A);
+        if (A > 0.1 && t <= endj + 0.2) heads.push({ s, x, y });
+      }
+    };
+    for (const lead of [false, true]) {
+      for (let i = from; i < S.length && S[i].t <= t; i++) if (!!S[i].lead === lead) drawNote(S[i]);
+      for (const s of this.long) if (!!s.lead === lead) drawNote(s);
+    }
+
+    if (opts.labels) {
+      g.font = `${11 * dpr}px ui-sans-serif, system-ui, sans-serif`;
+      g.fillStyle = css(INK, 0.6);
+      const done = new Set();
+      for (const h of heads) {
+        if (done.has(h.s.v)) continue;
+        done.add(h.s.v);
         g.fillText(this.c.voices[h.s.v].name, h.x + 14 * dpr, h.y - 10 * dpr);
       }
     }

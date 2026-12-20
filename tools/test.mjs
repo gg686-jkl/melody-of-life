@@ -296,5 +296,62 @@ check('an empty file is fine', (() => { try { L.compile(''); return true; } catc
   }
 }
 
+// The world a score is drawn in: night unless it asks for paper, and a word
+// it doesn't know is said out loud, never silently drawn some other way.
+{
+  const body = '\nvoice a: piano\nvoice b: violin\nscene "s" tempo=80\n  a: C4:1 D4:1 E4:2\n  b: G4:4\n';
+  const world = (head) => L.compile('melody: 1\ntitle: W\n' + head + body);
+  check('a score is drawn at night by default', world('').meta.world === 'night' && !world('').warnings.length);
+  check('world: paper is read, in any case', world('world: paper\n').meta.world === 'paper' && world('world: Paper\n').meta.world === 'paper'
+    && !world('world: paper\n').warnings.length);
+  const odd = world('world: sea\n');
+  check('an unknown world falls back to night with a warning naming the worlds', odd.meta.world === 'night'
+    && odd.warnings.some((w) => /world "sea"/.test(w.msg) && /night, paper/.test(w.msg)), JSON.stringify(odd.warnings));
+  check('world changes nothing that sounds', sig(world('world: paper\n')) === sig(world('')));
+  check('"world" is a header word, so no voice takes it', !world('world: paper\n').voices.some((v) => v.name === 'world'));
+  check('The Other Sunday asks for paper', L.compile(fs.readFileSync(path.join(root, 'pieces/02-the-other-sunday.mld'), 'utf8')).meta.world === 'paper');
+
+  // Draw both worlds without a browser: a stand-in canvas that accepts every call and counts the curves.
+  let curves = 0;
+  const ctx = new Proxy({}, {
+    get: (o, k) => (k in o ? o[k] : k === 'createRadialGradient' || k === 'createLinearGradient' ? () => ({ addColorStop() {} })
+      : k === 'bezierCurveTo' ? () => { curves++; } : () => {}),
+    set: (o, k, v) => { o[k] = v; return true; },
+  });
+  const stub = () => ({ width: 0, height: 0, clientWidth: 1280, clientHeight: 720, getContext: () => ctx });
+  const had = { document: globalThis.document, MelodyLanguage: globalThis.MelodyLanguage };
+  globalThis.document = { createElement: stub };
+  globalThis.MelodyLanguage = L;
+  try {
+    require('../src/view.js');
+    const V = globalThis.MelodyView;
+    check('the listener can pick as written, universe, minimal or paper', V.WALLPAPERS.map((w) => w.id).join() === 'auto,universe,minimal,paper');
+    const v = new V.View(stub());
+    const sunday = L.compile(fs.readFileSync(path.join(root, 'pieces/02-the-other-sunday.mld'), 'utf8'));
+    const floors = L.compile(fs.readFileSync(path.join(root, 'pieces/01-two-floors.mld'), 'utf8'));
+    v.setPiece(sunday);
+    check('as written, a paper score is drawn on paper', v.world() === 'paper');
+    v.setPiece(floors);
+    check('as written, any other score is drawn in the starry sky', v.world() === 'universe');
+    v.setWallpaper('paper');
+    check('the listener can put any score on paper', v.world() === 'paper');
+    v.setWallpaper('nonsense');
+    check('an unknown background choice goes back to as written', v.wallpaper === 'auto');
+    v.setPiece(sunday);
+    let threw = '';
+    curves = 0;
+    try { for (const t of [0, 0.5, 7, 16.2, 29.4, 61, 140, 205]) v.draw(t, { labels: true }); } catch (e) { threw = e.stack; }
+    check('paper draws a whole piece without an error', !threw, threw);
+    check('paper draws birds', curves > 200, String(curves));
+    v.setWallpaper('universe');
+    threw = '';
+    try { for (const t of [0, 16.2, 140]) v.draw(t); } catch (e) { threw = e.stack; }
+    check('the starry sky still draws the same piece', !threw, threw);
+  } finally {
+    globalThis.document = had.document;
+    globalThis.MelodyLanguage = had.MelodyLanguage;
+  }
+}
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

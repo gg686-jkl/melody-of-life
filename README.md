@@ -3,9 +3,8 @@
 </p>
 
 <p align="center">
-  <a href="https://gg686-jkl.github.io/melody-of-life/"><b>▶&nbsp;Listen</b></a>
-  &nbsp;·&nbsp;
-  <a href="https://gg686-jkl.github.io/melody-of-life/#2026"><b>Hear your 2026</b></a>
+  <a href="https://gg686-jkl.github.io/melody-of-life/#2026"><img src="docs/clips/hear-your-2026.svg" width="340" alt="Hear your 2026: an AI that knows you writes the melody of your year"></a>
+  <a href="https://gg686-jkl.github.io/melody-of-life/"><img src="docs/clips/listen.svg" width="340" alt="Listen: one story, four AI composers, in your browser"></a>
 </p>
 
 ## One story, four composers

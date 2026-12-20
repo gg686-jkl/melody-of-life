@@ -805,7 +805,7 @@ earDialog.onclose = () => {
 };
 
 function composeLink() {
-  return location.hash === '#compose' || location.hash === '#2026';
+  return location.hash === '#compose' ? 'story' : location.hash === '#2026' ? 'year' : null;
 }
 // Two ways in: the year (an AI that remembers you writes your 2026, nothing else to do)
 // or a story you tell it. #2026 and #compose open straight into each.
@@ -1778,7 +1778,8 @@ function frame() {
 /* ------------------------------------------------------------ begin */
 
 function openLinkedPiece() {
-  if (composeLink()) { openYear(); return true; }
+  const mode = composeLink();
+  if (mode) { openYear(mode); return true; }
   const pc = DATA.pieces.find(p => p.id === location.hash.slice(1));
   if (!pc) return false;
   closePanels();
@@ -1798,7 +1799,8 @@ I18N.onchange = () => {
   if (photo.dialog.open) photoPlayLabel(player.playing);
 };
 (function begin() {
-  const promptLink = composeLink() ? location.hash : '';
+  const promptMode = composeLink();
+  const promptLink = promptMode ? location.hash : '';
   const emb = embedded();
   if (emb) { openPiece(emb, { kind: 'embedded', id: 'embedded', title: titleOf(emb) }); requestAnimationFrame(frame); return; }
   window.addEventListener('hashchange', openLinkedPiece);
@@ -1815,7 +1817,7 @@ I18N.onchange = () => {
   else openPiece(BLANK, { kind: 'scratch', id: 'blank', title: 'A new piece' });
   if (promptLink) {
     try { history.replaceState(null, '', promptLink); } catch {}
-    openYear(promptLink === '#compose' ? 'story' : 'year');
+    openYear(promptMode);
   }
   requestAnimationFrame(frame);
 })();

@@ -62,7 +62,8 @@ assert(license.startsWith('# Train Me License') && /^Training\. /m.test(license)
 assert(html.includes(license));
 assert(readme.includes('[Train Me License](LICENSE.md)'));
 assert(!html.includes('id="year-open">What did your 2026'));
-assert(html.includes("location.hash === '#compose'"));
+assert(html.includes("location.hash === '#compose' ? 'story' : location.hash === '#2026' ? 'year'"));
+assert(html.includes('openYear(promptMode)') && html.includes('openYear(mode);'), 'Both startup and hash changes honor the linked mode');
 assert.equal(data.language, read('LANGUAGE.md'));
 const bank = {...JSON.parse(read('assets/chamber.json')), ...JSON.parse(read('assets/solo.json'))};
 if (process.argv.includes('--pages')) {

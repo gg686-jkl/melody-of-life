@@ -8,6 +8,14 @@ If your AI can’t open links, open **Read the prompt**, tick **Include the whol
 
 Use an agent when you can. An AI with a computer of its own can play its drafts, listen, look at the sound and fix what it hears, as many times as it needs, before it hands you the score. In a plain chat it writes blind, in one go.
 
+Agent modes, as of December 2026 (names change often):
+
+- **ChatGPT Work** and **Claude Cowork** run in a computer in the cloud and use what the AI remembers about you, so they suit **Your 2026**.
+- **Gemini agent** (turned on as Task mode in some regions) has its own virtual machine and your personal context.
+- **Codex**, **Claude Code** and other coding agents don’t share your chat memory. They’re made for **Your story**.
+
+The agent needs to download the instrument from GitHub and one package from npm. If it says it can’t reach them, turn on its network access in its settings, or let it write the piece in one go.
+
 Need an idea for a story? See [story/README.md](../story/README.md).
 
 While a piece plays, press **?** for every key. The ones people use most: **W** keeps the moment you just heard, **A** plays it again, **S** stays in a passage, **E** opens the score so you can change it.

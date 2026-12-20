@@ -49,9 +49,9 @@ Sometimes it hears something you never said. And the file is yours to keep. It w
 
 ## Try it
 
-**[Hear your 2026](https://gg686-jkl.github.io/melody-of-life/#2026).** Copy one prompt and send it to an AI that remembers you, in its agent mode. With a computer of its own, it plays its drafts and fixes what it hears before it gives you the score. Paste that back, and listen.
+**[Hear your 2026](https://gg686-jkl.github.io/melody-of-life/#2026).** Copy one prompt and send it to an AI that remembers you, in its agent mode: ChatGPT Work, Claude Cowork or Gemini agent, for example. With a computer of its own, it plays its drafts and fixes what it hears before it gives you the score. Paste that back, and listen.
 
-Or **[tell it a story](https://gg686-jkl.github.io/melody-of-life/#compose)** instead: any moment, any AI agent.
+Or **[tell it a story](https://gg686-jkl.github.io/melody-of-life/#compose)** instead: any moment, any AI agent, Codex included.
 
 When it has played, **about this piece** shows what the AI heard. Nothing to install, on your phone or computer. The music is made right there in your browser.
 

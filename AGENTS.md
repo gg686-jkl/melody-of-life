@@ -15,5 +15,5 @@ Make it real. And leave some room for accidents.
 - Not sure which story? Ask. Ask what led up to it, too.
 - The score may travel further than the story. Keep names, dates and quotes out of it, notes included, unless the listener asks.
 - Check a draft: `node tools/inspect.mjs my.mld`
-- Hear it: `node tools/render.mjs my.mld /tmp/draft.flac`, then `node tools/feel.mjs /tmp/draft.flac`
+- Hear it, as often as you like: `node tools/render.mjs my.mld /tmp/draft.wav`, then `node tools/feel.mjs /tmp/draft.wav` and `node tools/photo.mjs /tmp/draft.wav /tmp/draft.png`. No Chrome? Run `npm install --no-save node-web-audio-api` once.
 - Change the instrument: see [DEVELOPING.md](DEVELOPING.md).

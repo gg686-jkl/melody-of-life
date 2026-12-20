@@ -6,14 +6,30 @@ Everything is yours to compose, right down to what happens behind the tune. The 
 
 The examples teach the notation. Start your piece from the listener’s story. There’s no house style.
 
-## Composing with an agent
-
-For a first try, use Agent mode on a computer. If your AI cannot open the link, tick “Include the whole guide” in the player and copy the prompt again.
+## Working with the listener
 
 If the listener asks you to remember their year, use only what they have let you remember. If you don’t remember enough, ask a few questions instead of guessing. The listener can keep the story private.
 
-For a composition, return **one complete plain-text .mld score** in one fenced code block labeled **melody**. In `notes:`, tell the listener about the piece in your own words: what you heard, what you tried and what surprised you. The player shows them under **about this piece**. The score may be shared, so keep names, personal dates and quotes out of all of it, notes included. Use a title without personal details, musical identifiers and numbered scenes. Add `story:` only if the listener asks to keep their story with the piece.
+For a composition, return **one complete plain-text .mld score** in one fenced code block labeled **melody**. If you worked on a computer, you can also hand over the `.mld` file; the player opens both. In `notes:`, tell the listener about the piece in your own words: what you heard, what you tried and what surprised you. The player shows them under **about this piece**. The score may be shared, so keep names, personal dates and quotes out of all of it, notes included. Use a title without personal details, musical identifiers and numbered scenes. Add `story:` only if the listener asks to keep their story with the piece.
 
+## Hear your drafts
+
+A score you haven’t heard is a guess. If you can use a computer (agent mode, a cloud sandbox or a terminal), get the instrument and play your drafts there:
+
+```sh
+git clone --depth 1 https://github.com/gg686-jkl/melody-of-life
+cd melody-of-life
+npm install --no-save node-web-audio-api       # the sound engine, if there's no Chrome
+node tools/inspect.mjs draft.mld                # length, scenes, voices, warnings
+node tools/render.mjs draft.mld /tmp/draft.wav
+node tools/feel.mjs /tmp/draft.wav              # breaths, color turns, bass weight, held notes
+node tools/photo.mjs /tmp/draft.wav /tmp/draft.png   # a frequency photo to look at
+node tools/listen.mjs /tmp/draft.wav            # what comes back, and where
+```
+
+To hear whether the melody gets lost, render it alone and the rest alone, then compare: `--mix lead` and `--mix backing` on `render.mjs`, then `feel.mjs /tmp/draft.wav --lead /tmp/lead.wav --backing /tmp/backing.wav`. `--from 1:20 --to 1:45` renders one passage. Each tool explains itself with `--help`.
+
+Listen, look, change what you don’t like and listen again, as many times as you need. Send the score once it sounds like what you heard in the story. Without a computer, write it in one go and the listener will hear it in the player.
 
 ## A playable example
 

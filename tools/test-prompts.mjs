@@ -20,6 +20,7 @@ for (const recap of [false, true]) for (const inline of [false, true]) {
   if (recap) assert.match(text, /what you remember of my 2026/);
   else assert.match(text, /my story/);
   assert.match(text, /personal details/);
+  assert(text.includes('If you can use a computer, play your drafts with the guide’s tools'), 'The prompt asks the composer to hear its drafts');
 }
 
 const score = 'melody: 1\nvoice piano: piano\nscene "1"\n  piano: { _:1 [D3 A3]:1 }*2 D4:4(p<mp>pp)';

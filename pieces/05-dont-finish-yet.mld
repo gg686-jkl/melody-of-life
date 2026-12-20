@@ -1,0 +1,285 @@
+melody: 1
+title: Don't Finish Yet
+by: Gemini Helium
+tempo: 84
+key: C major
+room: night 1.05
+look: #0a0f1c/#334469
+seed: 121917
+
+voice hand:    piano   sample=upright  pan=-0.10 bright=0.36 vol=0.92 loose=0.58 space=0.48 color=#ffd89b
+voice bow:     violin  sample=solo     pan=0.06  vib=0.68    vol=1.18 loose=0.22 space=0.62 color=#ff9e7d
+voice shadow:  viola   sample=violas   pan=-0.28 vib=0.50    vol=0.68 loose=0.34 space=0.66 color=#c3a8ff
+voice nudge:   harp    sample=harp     pan=0.22  vol=0.72    loose=0.62 space=0.56 color=#8de2d8
+voice breath:  flute   sample=flute    pan=-0.20 bright=0.32 vol=0.96 loose=0.46 space=0.68 color=#f4f7c5
+voice ground:  cello   sample=cellos   pan=0.14  bright=0.30 vol=0.78 loose=0.32 space=0.58 color=#d48973
+voice low:     bass    sample=pizz     pan=-0.04 vol=0.52    loose=0.38 space=0.38 color=#8fa6c9
+voice spark:   glass   sample=glock    pan=0.38  vol=0.30    space=0.80 color=#e8fbff
+voice air:     strings sample=ensemble pan=0.00  bright=0.24 vol=0.48 space=0.82 color=#9c91d4
+voice table:   room    pan=0.00        vol=0.26  space=0.50  color=#b38b6d
+
+phrase say-a:
+  _:1/2 G4:1/2 E5:1+1/2 D5:1/2 C5:1 |
+  B4:1/2 C5:1/2 A4:2 _:1 |
+  _:1/2 A4:1/2 F5:1+1/2 E5:1/2 D5:1 |
+  C5:1/2 D5:1/2 B4:2 _:1
+
+phrase say-b:
+  _:1/2 G4:1/2 E5:1+1/2 D5:1/2 G5:1 |
+  F5:1/2 Eb5:1/2 C5:2 _:1 |
+  _:1/2 G4:1/2 D5:1+1/2 E5:1/2 D5:1 |
+  C5:1/2 B4:1/2 G4:2 _:1
+
+phrase bow-a:
+  _:1/2 ( G4:1/2~ E5:1+1/2(p<mf>mp bloom) D5:1/2 C5:1 ) |
+  ( B4:1/2 C5:1/2 A4:2+1/2(mp>pp still) ) _:1/2 |
+  _:1/2 ( A4:1/2~ F5:1+1/2(p<mf>mp bloom) E5:1/2 D5:1 ) |
+  ( C5:1/2 D5:1/2 B4:2+1/2(mp>p wide) ) _:1/2
+
+phrase bow-b:
+  _:1/2 ( G4:1/2~ E5:1+1/2(p<mf) D5:1/2 G5:1(mf<f bloom) ) |
+  ( F5:1/2 Eb5:1/2 C5:2+1/2(mf>pp wide) ) _:1/2 |
+  _:1/2 ( G4:1/2 D5:1+1/2(p<mp) E5:1/2 D5:1 ) |
+  ( C5:1/2 B4:1/2 G4:2+1/2(mp>pp still) ) _:1/2
+
+phrase pulse-home:
+  E4:1+1/2 G4:1+1/2 B4:1 |
+  A3:1+1/2 C4:1+1/2 E4:1 |
+  F3:1+1/2 A3:1+1/2 C4:1 |
+  G3:1+1/2 D4:1+1/2 G4:1 |
+  E3:1+1/2 B3:1+1/2 G4:1 |
+  Ab3:1+1/2 Eb4:1+1/2 G4:1 |
+  G3:1+1/2 C4:1+1/2 D4:1 |
+  C3:1+1/2 G3:1+1/2 E4:1
+
+phrase answers:
+  _:3 { ( G4:1/2 A4:1/2 ) | ( E4:1/2 G4:1/2 ) } |
+  _:3 { ( D5:1/2 C5:1/2 ) | ( C5:1/2 B4:1/2 ) } |
+  _:3 { ( C5:1/2 D5:1/2 ) | ( E5:1/2 D5:1/2 ) } |
+  _:3 ( G4:1/2 A4:1/2 ) |
+  _:3 { ( B4:1/2 C5:1/2 ) | ( D5:1/2 B4:1/2 ) } |
+  _:3 ( Eb5:1/2 C5:1/2 ) |
+  _:3 { ( A4:1/2 B4:1/2 ) | ( D5:1/2 E5:1/2 ) } |
+  _:3 ( G4:1/2 E4:1/2 )
+
+phrase chords-home:
+  ped [C3 G3 D4]:4 |
+  ped [F2 C3 A3]:4 |
+  ped [D3 A3 C4]:4 |
+  ped [G2 D3 A3]:4 |
+  ped [E2 B2 G3]:4 |
+  ped [Ab2 Eb3 G3]:4 |
+  ped [G2 D3 C4]:4 |
+  ped [C3 G3 E4]:4 unped
+
+phrase chords-home-open:
+  ped [C3 G3 B3 E4]:4/ |
+  ped [F2 C3 A3 E4]:4/ |
+  ped [D3 A3 E4 F4]:4/ |
+  ped [G2 D3 G3 B3]:4/ |
+  ped [E2 B2 G3 D4]:4/ |
+  ped [Ab2 Eb3 G3 C4]:4/ |
+  ped [G2 D3 C4 F4]:4/ |
+  ped [C3 G3 B3 E4]:4/ unped
+
+phrase bass-home:
+  C2:2 G2:2 | F2:2 C2:2 | D2:2 A2:2 | G1:2 B1:2 |
+  E2:2 B1:2 | Ab2:2 Eb2:2 | G1:2 B1:2 | C2:2 G2:2
+
+phrase bridge-a:
+  G4:1+1/2 Bb4:1+1/2 D5:1 |
+  C5:1+1/2 Bb4:1+1/2 G4:1 |
+  F4:1+1/2 C5:1+1/2 Eb5:1 |
+  D5:1/2 Eb5:1/2 F5:2 _:1
+
+phrase bridge-b:
+  G5:1+1/2 Eb5:1+1/2 C5:1 |
+  Bb4:1+1/2 C5:1+1/2 G4:1 |
+  Ab4:1+1/2 C5:1+1/2 Eb5:1 |
+  D5:2 B4:1 G4:1
+
+phrase bridge-a-bow:
+  ( G4:1+1/2~ Bb4:1+1/2 D5:1(p<mf) ) |
+  ( C5:1+1/2 Bb4:1+1/2 G4:1(mp>p) ) |
+  ( F4:1+1/2~ C5:1+1/2 Eb5:1(p<mf bloom) ) |
+  ( D5:1/2 Eb5:1/2 F5:2(mf>p wide) ) _:1
+
+phrase bridge-b-bow:
+  ( G5:1+1/2 Eb5:1+1/2 C5:1(mf>mp) ) |
+  ( Bb4:1+1/2 C5:1+1/2 G4:1(mp>p) ) |
+  ( Ab4:1+1/2~ C5:1+1/2 Eb5:1(p<mf bloom) ) |
+  ( D5:2(mf>mp wide) B4:1 G4:1(p) )
+
+phrase bridge-harp:
+  Eb3:1+1/2 Bb3:1+1/2 D4:1 |
+  G3:1+1/2 D4:1+1/2 Bb4:1 |
+  Ab3:1+1/2 Eb4:1+1/2 G4:1 |
+  Bb3:1+1/2 F4:1+1/2 Eb4:1 |
+  C3:1+1/2 G3:1+1/2 Bb3:1 |
+  Ab3:1+1/2 Eb4:1+1/2 G4:1 |
+  F3:1+1/2 C4:1+1/2 Eb4:1 |
+  G3:1+1/2 D4:1+1/2 F4:1
+
+phrase bridge-chords:
+  ped [Eb2 Bb2 G3]:4 |
+  ped [G2 D3 Bb3]:4 |
+  ped [Ab2 Eb3 C4]:4 |
+  ped [Bb2 F3 Eb4]:4 |
+  ped [C3 G3 Eb4]:4 |
+  ped [Ab2 Eb3 C4]:4 |
+  ped [F2 C3 Ab3]:4 |
+  ped [G2 D3 B3]:4 unped
+
+phrase bridge-chords-turn:
+  ped [Eb2 Bb2 G3]:4 |
+  ped [G2 D3 Bb3]:4 |
+  ped [Ab2 Eb3 C4]:4 |
+  ped [Bb2 F3 D4]:4 |
+  ped [C3 G3 Eb4]:4 |
+  ped [Ab2 Eb3 C4]:4 |
+  ped [F2 C3 Ab3]:4 |
+  ped [G2 D3 F3 B3]:4 unped
+
+phrase bridge-bass:
+  Eb2:2 Bb1:2 | G1:2 Bb1:2 | Ab2:2 Eb2:2 | Bb1:2 F2:2 |
+  C2:2 G1:2 | Ab2:2 Eb2:2 | F2:2 C2:2 | G1:2 B1:2
+
+scene "1" tempo=76 length=25 look=#0a0f1c/#334469 lead=hand
+  hand:
+
+    p ped _:1/2 G4:1/2 E5:2 _:3
+    ped _:1/2 G4:1/2 E5:1+1/2 D5:1/2 C5:1 _:2
+    mp ped _:1/2 G4:1/2 E5:1+1/2 D5:1/2 C5:1 | B4:1/2 C5:1/2 A4:3 _:3 unped
+  spark:
+    at=20 pp E6:3?85
+  air:
+    _:10 ppp [C3 G3]:15(ppp<pp>ppp)
+
+scene "2" tempo=84 length=32 look=night lead=hand
+  hand:
+
+    mp ped say-a say-b unped
+  nudge:
+    p pulse-home
+  low:
+    p bass-home
+  spark:
+    pp { _:7 E6:1?65 | _:7 G6:1?55 | _:7 D6:1?50 }*4
+  air:
+    ppp C4:16(ppp<pp>ppp) [C4 Ab3]:4(ppp<pp) [C4 G3]:12(pp>ppp)
+
+scene "3" tempo=80 length=32 look=dusk lead=bow
+  bow:
+
+    mp bow-a bow-b
+  hand:
+    pp chords-home-open
+  low:
+    pp bass-home
+  ground:
+    _:16 p E2:4(ppp<p) Ab2:4(p<mp) G2:4(mp>p) C3:4(p>ppp)
+  shadow:
+    at=7 pp A3:2 at=15 pp B3:2 at=23 pp C4:2 at=30 pp G3:2
+  nudge:
+    at=15 pp ( G4:1/2 A4:1/2 ) at=23 pp ( Eb5:1/2 C5:1/2 ) at=31 pp ( G4:1/2 E4:1/2 )
+
+scene "4" tempo=84 length=32 stay look=amber
+  hand:
+
+    p chords-home
+  nudge:
+    mp pulse-home
+  breath:
+    p answers
+  low:
+    p bass-home
+  table:
+    pp C4:32(ppp<pp>ppp)
+  spark:
+    pp { _:4 wander(2, from G5, to E6, span 10, calm, rest 35%) _:2 }*4
+
+scene "5" tempo=90 key=Eb-major length=32 look=#10212e/#f0b56d lead=breath
+  breath:
+
+    mf bridge-a bridge-b
+  nudge:
+    p bridge-harp
+  hand:
+    p bridge-chords
+  low:
+    p bridge-bass
+  spark:
+    pp { _:2 wander(2, from Bb5, to G6, span 12, flowing, rest 30%) }*8
+
+scene "6" tempo=92 key=Eb-major length=32 look=#182b3a/#f7c982 lead=bow
+  bow:
+
+    mp bridge-a-bow mf bridge-b-bow
+  breath:
+    _:16 p bridge-b(-12)
+  nudge:
+    p bridge-harp
+  hand:
+    p bridge-chords-turn
+  low:
+    p bridge-bass
+  ground:
+    p ( Eb2:4 G2:4 Ab2:4 Bb2:4 ) ( C3:4 Ab2:4 F2:4 G2:4 )
+  shadow:
+    pp [Eb3 Bb3]:4 [G3 D4]:4 [Ab3 Eb4]:4 [Bb3 F4]:4
+       [C4 G4]:4 [Ab3 Eb4]:4 [F3 C4]:4 [G3 B3]:4
+  spark:
+    pp { _:2 wander(2, from Bb5, to G6, span 12, flowing, rest 25%) }*8
+
+scene "7" tempo=84 length=32 look=dawn lead=bow
+  bow:
+
+    mf bow-a bow-b
+  breath:
+    at=7 p ( D5:1/2 C5:1/2 ) at=15 ( G4:1/2 A4:1/2 )
+    at=23 ( Eb5:1/2 C5:1/2 ) at=29 mp ( G5:3(p<mp>pp) )
+  nudge:
+    p pulse-home
+  hand:
+    p chords-home-open
+  low:
+    p bass-home
+  ground:
+    p ( C3:4 F2:4 D3:4 G2:4 ) ( E2:4 Ab2:4 G2:4 C3:4 )
+  shadow:
+    pp ( G3:4 A3:4 F3:4 D4:4 ) ( B3:4 Eb4:4 C4:4 E3:4 )
+  air:
+    ppp [C4 G4]:16(pp<p) [Eb4 Ab4]:4(p<mp) [D4 G4]:4(mp>p) [C4 E4]:8(p>pp)
+  table:
+    pp C4:32(pp>ppp)
+  spark:
+    pp { _:3 wander(1, from C6, to G6, span 9, calm, rest 40%) }*8
+
+scene "8" tempo=78 length=18 look=#181b2d/#c79a72 lead=bow
+  bow:
+    p ( E5:4(pp<mp>p bloom) D5:4(p) C5:7(p>ppp wide) )
+  hand:
+    p ped [Ab2 Eb3 G3 C4]:4/ [G2 D3 C4 F4]:4/ [C3 G3 B3 E4]:7/ unped
+  ground:
+    p Ab2:4(pp<p) G2:4(p) C3:7(p>ppp)
+  shadow:
+    pp C4:4(pp) B3:4(pp) G3:7(pp>ppp)
+  nudge:
+    _:10 pp ( G4:1 C5:1 E5:4 )
+
+scene "9" tempo=68 length=22 look=late lead=hand
+  hand:
+
+    _:0.5s p ped _:1/2 G4:1/2 E5:1+1/2 D5:1/2 C5:1 |
+    B4:1/2 C5:1/2 ( G4:4 )
+    at=10.5 pp [C3 G3 D4]:8/ unped
+  bow:
+    at=6.5 p E5:12(pp<p>ppp still)
+  ground:
+    at=6.5 pp C3:11(ppp<pp>ppp)
+  nudge:
+    at=11.5 pp ( E4:1 G4:1 B4:1 D5:3 )
+  spark:
+    at=15.5 pp E6:5?95
+  air:
+    at=2 ppp [C3 G3 B3]:18(ppp<pp>ppp)

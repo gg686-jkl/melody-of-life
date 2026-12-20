@@ -1,0 +1,194 @@
+// The promises the language makes, checked. Run: node tools/test.mjs
+//
+//   - every piece compiles without warnings
+//   - the same file and the same take always give the same piece
+//   - "vary from t" never changes anything before t
+//   - a kept version (written back into the file) plays exactly like the live one
+//   - swapping an instrument changes nothing but that voice's sound
+//   - nonsense never crashes the compiler; it gets warnings
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+const L = require('../src/language.js');
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+let failed = 0, passed = 0;
+function check(name, ok, detail = '') {
+  if (ok) { passed++; return; }
+  failed++;
+  console.log(`  ✗ ${name}${detail ? ': ' + detail : ''}`);
+}
+const sig = (c) => JSON.stringify(c.sounds.map((s) => [s.v, s.inst, +s.t.toFixed(4), +s.d.toFixed(4), s.pts.map((p) => p[1]), +s.vel.toFixed(4)]));
+
+const pieces = fs.readdirSync(path.join(root, 'pieces')).filter((f) => f.endsWith('.mld')).sort();
+for (const f of pieces) {
+  const text = fs.readFileSync(path.join(root, 'pieces', f), 'utf8');
+  console.log(f);
+  const a = L.compile(text);
+  check(`${f} compiles cleanly`, a.warnings.length === 0, a.warnings.map((w) => `line ${w.line}: ${w.msg}`).join('; '));
+  check(`${f} has sounds`, a.sounds.length > 0);
+  check(`${f} is deterministic`, sig(a) === sig(L.compile(text)));
+  check(`${f} has a finite length`, isFinite(a.duration) && a.duration > 5, String(a.duration));
+  for (const s of a.sounds) {
+    if (!(s.d > 0) || !isFinite(s.t) || s.t < 0 || s.pts.some((p) => !isFinite(p[1]))) { check(`${f} sound ${s.id} is sane`, false, JSON.stringify(s).slice(0, 160)); break; }
+  }
+
+  // vary from several points: nothing before t may change
+  for (const frac of [0.1, 0.35, 0.6, 0.85]) {
+    const t = Math.round(a.duration * frac * 100) / 100;
+    for (const seed of [1, 99, 123456]) {
+      const take = { vary: [{ t, seed }] };
+      const b = L.compile(text, take);
+      const d = L.firstDifference(a, b);
+      check(`${f} vary from ${L.clock(t, true)} (seed ${seed}) leaves the past alone`, d >= t - 0.05, `first difference at ${L.clock(d, true)}`);
+      // and a kept version replays exactly
+      const kept = L.writeTake(text, take, 'test');
+      const k = L.compile(kept);
+      check(`${f} kept version at ${L.clock(t, true)} replays exactly`, sig(k) === sig(b));
+      check(`${f} kept version reads cleanly`, k.warnings.length === 0, k.warnings.map((w) => w.msg).join('; '));
+    }
+  }
+
+  // a swap changes only that voice's instrument
+  const v = a.voices[0];
+  const other = v.inst === 'violin' ? 'piano' : 'violin';
+  const sw = L.compile(text, { swap: { [v.name]: other } });
+  const mine = (c) => sig({ sounds: c.sounds.filter((s) => s.v !== v.index) });
+  check(`${f} swapping ${v.name} leaves the others alone`, mine(sw) === mine(a));
+  check(`${f} swapping ${v.name} changes it`, sw.sounds.filter((s) => s.v === v.index).every((s) => s.inst === other));
+}
+
+// Recordings are opt-in and never change the written notes.
+const part = 'voice hand: piano\nscene "solo"\n  hand: A4:3 D5:3 C5:1 A4:2';
+const acoustic = part.replace('piano', 'piano sample=upright');
+const sampled = L.compile(acoustic);
+check('recordings preserve the timeline', sig(sampled) === sig(L.compile(part)));
+check('synthesis remains the default', !L.compile(part).voices[0].sample);
+check('recording survives a kept version', L.compile(L.writeTake(acoustic, {}, 'test')).voices[0].sample === 'upright');
+check('unavailable recording warns', L.compile(acoustic.replace('upright', 'missing')).warnings.length > 0);
+const bank = JSON.parse(fs.readFileSync(path.join(root, 'assets/chamber.json'), 'utf8'));
+for (const [name, notes] of Object.entries(bank)) {
+  check(name + ' contains pitched Ogg samples', Object.keys(notes).length > 0 &&
+    Object.entries(notes).every(([m, data]) => Number.isFinite(+m) && Buffer.from(data, 'base64').subarray(0, 4).toString() === 'OggS'));
+}
+
+const solo = JSON.parse(fs.readFileSync(path.join(root, 'assets/solo.json'), 'utf8'));
+for (const [name, notes] of Object.entries(solo)) {
+  for (const [key, row] of Object.entries(notes)) {
+    check(`${name} ${key} has audio`, Buffer.from(row.audio, 'base64').subarray(0, 4).toString() === 'OggS');
+    if (name !== 'pizz') check(`${name} ${key} pitch contour`, row.cents.length >= 1000 &&
+      row.cents.every(n => Number.isFinite(n) && Math.abs(n) < 100));
+  }
+}
+for (const f of pieces) {
+  const c = L.compile(fs.readFileSync(path.join(root, 'pieces', f), 'utf8'));
+  for (const v of c.voices.filter(v => v.sample)) {
+    check(`${f} has recordings for ${v.name}`, v.sample === 'ensemble' || !!bank[v.sample] || !!solo[v.sample]);
+  }
+}
+
+// A listener can repeat an entire scene without changing the home take.
+const circle = 'melody: 1\ntempo: 60\nscene "once"\n  piano: A4:2\nscene "again" stay length=8\n  piano: D3:4 A3:4\nscene "on"\n  piano: B4:2';
+const circling = L.compile(circle);
+check('stay marks only the requested scene', circling.scenes.map(s => s.stay).join() === 'false,true,false');
+check('stay covers the written beats', circling.scenes[1].t === 2 && circling.scenes[1].end === 10);
+check('stay leaves a hands-free performance alone', sig(circling) === sig(L.compile(circle.replace(' stay', ''))));
+
+// Melodic roles are attached to the performance, never inferred from pitch.
+const guide = fs.readFileSync(path.join(root, 'LANGUAGE.md'), 'utf8');
+const example = L.compile(guide.split('```melody\n')[1].split('```')[0]);
+check('first example plays cleanly', !example.warnings.length && example.hasLead);
+check('the tune changes hands', example.scenes.length === 2 && example.scenes.every((s, i) => s.lead.length === 1 && s.lead[0] === example.voices[i].name) && example.voices[0].name !== example.voices[1].name);
+const duet = L.compile('scene "one" lead=piano+violin\n  piano: C4\n  violin: E4\n  harp: C3');
+check('both players carry a doubled line', duet.sounds.filter(s => s.lead).length === 2);
+check('an absent player warns', L.compile('scene "one" lead=harp\n  piano: C4').warnings.length === 1);
+const overlap = L.compile('scene "one" lead=piano\n  piano: D4:4\nscene "two" overlap=2\n  piano: B4:4');
+check('a note keeps its role across an overlap', overlap.sounds[0].lead && !overlap.sounds[1].lead);
+for (const text of pieces.map(f => fs.readFileSync(path.join(root, 'pieces', f), 'utf8'))) {
+  const c = L.compile(text);
+  const bare = L.compile(text.replace(/^(scene .*) lead=[\w+-]+$/gm, '$1'));
+  check(c.meta.title + ' roles preserve the performance', sig(c) === sig(bare) && !bare.hasLead);
+}
+
+const rhythmExample = L.compile(`voice piano: piano
+voice harp: harp
+voice drums: kit
+scene "side" lead=piano
+  piano: C4:4
+  harp: E4:4
+  drums: C2 D2 F#2 A#2
+scene "main" lead=harp
+  piano: G4:4
+  harp: D4:4`);
+check('the rhythm example compiles', !rhythmExample.warnings.length && rhythmExample.hasLead);
+check('kit uses all four strokes', new Set(rhythmExample.sounds.filter(s => s.inst === 'kit').map(s => s.pts[0][1])).size === 4);
+const harp = rhythmExample.sounds.filter(s => s.inst === 'harp');
+check('the harp moves from side to main melody', harp.some(s => s.lead) && harp.some(s => !s.lead));
+
+// A map turned round on the table: mirror in the key, turn = mirror + backwards.
+const mapOf = (body) => L.compile('key: D major\ntempo: 60\nphrase m: D5:1/2 E5 ( F#5:1 A5:2~ ) G5:1/2\nvoice a: violin\nscene "s"\n  a: ' + body);
+const pitches = (c) => c.sounds.map((s) => s.pts.map((p) => L.midiName(p[1])).join('>'));
+const plain = mapOf('m'), mirrorF = mapOf('m(mirror F#5)'), turned = mapOf('m(turn)'), twice = mapOf('m(turn, turn)');
+check('mirror flips around the axis, in key', pitches(mirrorF).join(' ') === 'A5 G5 F#5>D5>E5', pitches(mirrorF).join(' '));
+check('turn twice brings the map home', sig(twice) === sig(plain) && !twice.warnings.length);
+check('turn plays the phrase backwards', turned.sounds.map((s) => s.t.toFixed(2)).join(',') === '0.00,3.50,4.00', turned.sounds.map((s) => s.t.toFixed(2)).join(','));
+check('turn keeps the length of the phrase', Math.abs(turned.duration - plain.duration) < 0.01);
+check('turn keeps the slur and moves the slide', pitches(turned).join(' ') === 'E5>D5>F#5 G5 A5', pitches(turned).join(' '));
+check('mirror between two pitches', pitches(mapOf('m(mirror D5 E5, first 2)')).join(' ') === 'E5 D5', pitches(mapOf('m(mirror D5 E5, first 2)')).join(' '));
+check('transposition moves the turned result', pitches(mapOf('m(turn F#5, -12)')).join(' ') === 'E4>D4>F#4 G4 A4', pitches(mapOf('m(turn F#5, -12)')).join(' '));
+check('a bad axis warns', mapOf('m(mirror Q4)').warnings.length === 1);
+
+// Microtonal cents, phone= perspective, and hard (cut) stop.
+const contemp = L.compile('melody: 1\nvoice v: violin phone=0.8\nvoice r: room bright=0.9\nscene "s"\n  v: Bb4-31c:2 E5+11c:2\n  r: p C4:3s!(cut)');
+check('contemporary features compile cleanly', contemp.warnings.length === 0, contemp.warnings.map((w) => w.msg).join('; '));
+check('phone= parameter is preserved on voice', Math.abs(contemp.voices[0].phone - 0.8) < 1e-6);
+const cv = contemp.sounds.filter((s) => s.inst === 'violin');
+const cr = contemp.sounds.find((s) => s.inst === 'room');
+check('microtonal cents shift midi precisely', cv.length === 2 && Math.abs(cv[0].pts[0][1] - (70 - 0.31)) < 1e-4 && Math.abs(cv[1].pts[0][1] - (76 + 0.11)) < 1e-4);
+check('cut shape keyword is preserved on room', !!(cr && cr.words.cut));
+
+// nonsense: the compiler must answer with warnings, never throw
+console.log('nonsense');
+const r = L.rng(7);
+const bits = ['A4', ':2', '[', ']', '{', '}', '(', ')', '|', '*loop', '*3', 'scene', '"x', '"', 'voice', 'phrase', 'p', '<', '>', 'ped', 'echo', 'at=', 'tempo=0', 'tempo=-5', 'muffle=2', 'wander(', 'wander(0)', ':0', ':-1', '_', '?', '^', '/', '~', ',', '\n', '\n  ', 'x:', 'piano:', 'oct=99', 'key=Z', 'length=0', 'Cb-1', 'G#12', '1/0', ':1/0'];
+for (let i = 0; i < 400; i++) {
+  let s = i % 3 ? 'melody: 1\nvoice a: piano\nscene "s"\n  a: ' : '';
+  const n = 5 + Math.floor(r() * 60);
+  for (let j = 0; j < n; j++) s += bits[Math.floor(r() * bits.length)] + (r() < 0.6 ? ' ' : '');
+  try {
+    const c = L.compile(s);
+    if (c.sounds.some((x) => !isFinite(x.t) || !isFinite(x.d))) { check('nonsense gives finite sounds', false, JSON.stringify(s)); }
+    else passed++;
+  } catch (e) {
+    check('nonsense never throws', false, `${e.message} for ${JSON.stringify(s).slice(0, 200)}`);
+  }
+}
+// real pieces, damaged the way a hurried edit damages them
+console.log('damaged pieces');
+const texts = pieces.map((f) => fs.readFileSync(path.join(root, 'pieces', f), 'utf8'));
+for (let i = 0; i < 240; i++) {
+  let s = texts[i % texts.length];
+  const edits = 1 + Math.floor(r() * 12);
+  for (let j = 0; j < edits; j++) {
+    const at = Math.floor(r() * s.length);
+    const len = 1 + Math.floor(r() * 30);
+    const k = r();
+    if (k < 0.4) s = s.slice(0, at) + s.slice(at + len);
+    else if (k < 0.7) s = s.slice(0, at) + s.slice(at, at + len) + s.slice(at);
+    else { const b = Math.floor(r() * s.length); s = s.slice(0, at) + s.slice(b, b + len) + s.slice(at); }
+  }
+  try {
+    const c = L.compile(s);
+    if (c.sounds.some((x) => !isFinite(x.t) || !isFinite(x.d) || x.d <= 0)) check('damaged pieces give sane sounds', false, `case ${i}`);
+    else passed++;
+  } catch (e) {
+    check('damaged pieces never throw', false, `case ${i}: ${e.stack.split('\n').slice(0, 3).join(' / ')}`);
+  }
+}
+check('an empty file is fine', (() => { try { L.compile(''); return true; } catch (e) { return false; } })());
+
+console.log(`\n${passed} passed, ${failed} failed`);
+process.exit(failed ? 1 : 0);

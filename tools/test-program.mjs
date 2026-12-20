@@ -1,0 +1,52 @@
+// Run after tools/build.mjs. Check what actually reached the player.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { arrangement, digest } from './program.mjs';
+import L from '../src/language.js';
+
+const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+const program = JSON.parse(read('tools/program.json'));
+const html = read(process.argv.includes('--pages') ? 'docs/index.html' : 'melody-of-life.html');
+const data = JSON.parse(html.split('window.MOL_DATA = ')[1].split(';</script>')[0]);
+assert.deepEqual(data.archive, []);
+assert.deepEqual(data.pieces.map(p => p.id), Object.keys(program).map(f => f.replace(/^\d+-|\.mld$/g, '')));
+for (const [i, name] of Object.keys(program).entries()) {
+  const source = read('pieces/' + name);
+  const piece = data.pieces[i];
+  const text = arrangement(source);
+  assert.equal(piece.text, text);
+  assert.equal(digest(text), program[name]);
+  const { meta, margins, warnings, scenes } = L.compile(text);
+  assert.equal(piece.title, meta.title);
+  assert.equal(piece.line, meta.by);
+  assert(!meta.story && !meta.subtitle && !meta.wish && !meta.notes && !meta.date);
+  assert.equal(margins.length + warnings.length, 0);
+  assert(scenes.every((s, j) => s.name === String(j + 1)));
+  const probe = text.replace('voice ', 'story: |\n  PRIVATE_TEST\nnotes: |\n  PRIVATE_TEST\n# PRIVATE_TEST\nvoice ')
+    .replace('scene "1"', 'scene "PRIVATE_TEST"')
+    .replace(/(scene "[^"]+"[^\n]*\n\s+\w+:)/, '$1 "PRIVATE_TEST"');
+  assert.equal(arrangement(probe), text);
+  assert.notEqual(digest(arrangement(text.replace('title: ', 'title: PRIVATE_TEST '))), program[name]);
+}
+console.log('Verified the embedded program and privacy checks for ' + data.pieces.length + ' scores.');
+
+assert.equal(data.pieces.length, 4);
+assert(!('readme' in data));
+assert.equal(data.language, read('LANGUAGE.md'));
+const bank = {...JSON.parse(read('assets/chamber.json')), ...JSON.parse(read('assets/solo.json'))};
+if (process.argv.includes('--pages')) {
+  assert.equal(data.packs.length, 2);
+  const restored = {};
+  for (const pack of data.packs) {
+    const [file, version] = pack.split('?v=');
+    const text = read('docs/' + file);
+    assert.equal(digest(text).slice(0, 12), version);
+    for (const [key, rows] of Object.entries(JSON.parse(text))) Object.assign(restored[key] ??= {}, rows);
+  }
+  assert.deepEqual(restored, bank);
+  assert(html.includes('window.MOL_BANK = {};'));
+} else {
+  assert.deepEqual(data.packs, []);
+  assert.deepEqual(JSON.parse(html.split('window.MOL_BANK = ')[1].split(';\nwindow.MOL_DATA')[0]), bank);
+}
+console.log('Recording banks match the source.');

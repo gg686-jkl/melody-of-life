@@ -1,0 +1,110 @@
+melody: 1
+title: Two Floors
+by: Claude · arranged by Codex
+tempo: 84
+key: A major
+room: night 1.29
+look: night
+seed: 202
+
+voice work: piano sample=upright pan=-0.16 bright=0.38 vol=0.94 loose=0.59 space=0.46
+voice ideas: glass sample=glock pan=0.33 space=0.65 vol=0.32
+voice clock:   tick pan=0.35 vol=0.36
+voice friends: flute sample=flute pan=0.15 muffle=0.78 vol=0.92 space=0.6
+voice below: harp sample=harp pan=-0.08 muffle=0.78 vol=0.69 loose=0.74 space=0.52
+voice someone: violin sample=solo vib=0.64 space=0.65 vol=1.13
+voice sky: strings sample=ensemble vol=0.69 space=0.76 bright=0.24
+voice earth: cello sample=cellos vol=0.84 pan=0.19 space=0.56 bright=0.32
+
+voice tide: cello sample=bass pan=-0.03 vol=0.82 space=0.51 bright=0.29 color=#8169ad
+voice rail: piano sample=upright pan=0.14 space=0.54 vol=0.72 bright=0.24 loose=0.52 color=#e3be8d
+voice high: violin sample=violins pan=-0.25 vol=0.7 space=0.7 bright=0.38 color=#ffd79f
+
+phrase build-A: A3:1/2 E4:1/2 A4:1/2 B4:1/2 C#5:1/2 B4:1/2 A4:1/2 E4:1/2
+phrase build-F: F#3:1/2 C#4:1/2 F#4:1/2 A4:1/2 C#5:1/2 A4:1/2 F#4:1/2 C#4:1/2
+phrase build-D: D3:1/2 A3:1/2 D4:1/2 F#4:1/2 A4:1/2 F#4:1/2 D4:1/2 A3:1/2
+phrase build-E: E3:1/2 B3:1/2 E4:1/2 G#4:1/2 B4:1/2 G#4:1/2 E4:1/2 B3:1/2
+phrase building: { build-A build-F build-D build-E | build-A build-D build-F build-E | build-F build-D build-A build-E }
+
+phrase tune-a: ( E4:1 A4:1 B4:1 ) | C#5:2 B4:1 | ( A4:1 F#4:1 E4:1 ) | E4:3
+phrase tune-b: ( E4:1 A4:1 B4:1 ) | C#5:1 E5:1 D5:1 | ( C#5:1 B4:1 A4:1 ) | B4:3
+phrase tune-c: C#5:1 D5:1 E5:1 | F#5:2 E5:1 | ( D5:1 C#5:1 B4:1 ) | A4:3
+phrase tune: tune-a tune-b
+phrase answer: tune-a tune-c
+
+phrase w-A:  A2:1 [C#4 E4 A4]:1' [C#4 E4 A4]:1'
+phrase w-D:  D3:1 [D4 F#4 A4]:1' [D4 F#4 A4]:1'
+phrase w-E:  E2:1 [D4 E4 G#4 B4]:1' [D4 E4 G#4 B4]:1'
+phrase w-E0: E2:1 [E4 G#4 B4]:1' [E4 G#4 B4]:1'
+phrase w-F:  F#2:1 [C#4 F#4 A4]:1' [C#4 F#4 A4]:1'
+phrase waltz: w-A w-A w-D w-E0 w-A w-A w-F w-E0
+phrase waltz-answer: w-A w-A w-D w-E0 w-A w-D w-E w-A
+
+scene "1" tempo=56 length=12 look=#080d19/#35436e lead=work
+  work: p E4:1 A4:1 B4:1 _:5 pp E4:2
+  below: _:3 pp [A2 E3]:6/
+  sky: _:3 A3:8(ppp<pp>ppp)
+
+scene "2" length=64 look=night lead=friends
+  work:    p < building building mp building*loop
+  ideas:   pp { _:6 wander(2, from E5, to B5, span 12, busy, rest 30%) }*loop
+  clock:   pp { E6:1' }*loop
+  below:   tempo=63 p waltz*loop
+  friends: tempo=63 p _:12 tune*loop
+
+scene "3" length=32 lead=friends
+  work:    mp building < building mf
+  ideas:   p { _:2 wander(2, from A5, to E6, span 12, busy, rest 20%) }*loop
+  clock:   p { E6:1' }*loop
+  below:   tempo=63 muffle=0.88~12 pp waltz*loop
+  friends: tempo=63 muffle=0.88~12 pp tune*loop
+
+scene "4" tempo=50 look=space lead=someone
+  sky:     _:1 pp [A2 E3 B3]:15(pp<p>pp)
+  someone: _:2
+           mp ( E5:1 C#5:1/2 B4:1/2 ) ( C#5:1/2 A4:1/2 ) | ( E5:1 D5:1/2 C#5:1/2 B4:1/2 ) ( F#5:1 E5:1/2 ) | A5:6(p<mf>ppp bloom)
+  ideas:   _:12 pp E6:1/2 B6:3
+
+scene "5" tempo=63 look=amber length=51 lead=work+friends
+  below: muffle=0~12 p waltz w-A waltz-answer
+  work: tempo=84 tempo=63~24 mp tune
+        at=27 mp answer
+  friends: muffle=0~12 at=27 mp answer
+  earth: at=27 p ( A2:6 D3:3 E3:3 ) ( A2:3 D3:3 E3:3 A2:3 )
+
+scene "6" tempo=63 length=24 stay look=#0d1221/#ad805f
+  below: p waltz-answer
+  earth: pp ( A2:6 D3:3 E3:3 ) ( A2:3 D3:3 E3:3 A2:3 )
+  sky: [A3 E4]:6(ppp<p>pp) [F#3 A3]:3(pp) [G#3 B3]:3(pp)
+       [A3 C#4]:3(pp) [D3 F#3]:3(pp) [G#3 B3]:3(pp) [A3 E4]:3(pp>ppp)
+
+scene "7" tempo=64 look=dawn lead=someone
+  someone: p < tune-a(slow 2) mp < tune-c(slow 2) mf
+  tide: D2:12(pp<p) ( F#1:6 E1:6 ) A1:6(p<mp) D2:6(mp) E2:6(mp) F#2:6(mp>p)
+  earth: p ( F#3:6 E3:6 ) ( D3:6 B2:6 ) mp ( C#3:6 D3:6 E3:6 F#3:6 )
+  sky: [D3 A3]:12(pp<p) [F#3 C#4]:6(p) [E3 B3]:6(p>pp)
+       [A3 E4]:6(pp<mp) [D3 A3]:6(p<mp) [E3 G#3]:6(mp) [F#3 C#4]:6(mp>p)
+  rail: p ped D3:2 A3:2 E4:2 ped D3:2 A3:2 E4:2
+        ped F#2:2 C#3:2 A3:2 ped E2:2 B2:2 G#3:2
+        mp ped A2:2 E3:2 B3:2 ped D3:2 A3:2 E4:2
+        ped E2:2 B2:2 E3:2 ped F#2:2 C#3:2 F#3:2 unped
+  friends: _:24 pp ( E5:6 D5:6 ) C#5:4 B4:2 A4:6(p<mp>p)
+  high: _:30 A4:12(ppp<mp bloom) C#5:6(mp>p)
+
+scene "8" tempo=64 length=24 look=#422032/#ffc983 lead=friends+someone
+  work: tempo=85.333333 mp build-A build-A build-D build-E build-A build-D build-E build-A
+  below: mp waltz-answer
+  friends: mf answer
+  someone: mp answer
+  high: p ( C#5:6 D5:3 B4:3 ) ( A4:3 D5:3 B4:3 C#5:3 )
+  sky: [A3 E4]:6(mp) [D3 A3]:3(mp) [E3 B3]:3(mp)
+       [A3 E4]:3(mp) [D3 A3]:3(mp) [E3 G#3]:3(mp) [A3 E4]:3(mp>pp)
+  tide: ( A1:6 D2:3 E2:3 ) ( A1:3 D2:3 E2:3 A1:3 )
+  earth: mp ( A2:3 E3:3 F#3:3 E3:3 ) ( A3:3 D3:3 E3:3 C#3:3 )
+
+scene "9" tempo=56 look=late lead=work+someone
+  work: _:3 p E4:1 A4:1 B4:1 _:4 pp A4:3
+  someone: _:6 C#5:2(pp<p) ( B4:1 A4:6(p>ppp still) )
+  below: pp [A2 E3]:6/ _:3 D3:4
+  sky: E4:8(p>ppp) _:1 [D3 A3]:8(ppp<pp>ppp)
+  rail: _:14 pp A3:3

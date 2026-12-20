@@ -1,0 +1,420 @@
+# Melody of Life · Composer’s Guide
+
+Listen to the story before you choose a sound. What would you hear differently if the story changed?
+
+Everything is yours to compose, right down to what happens behind the tune. The rhythm, bass, harmony and space between notes can carry as much of the story as the melody. There might be no accompaniment at all. You’re free to choose the instruments, tempo, meter, form, length and even the light behind the music.
+
+The examples teach the notation. Start your piece from the listener’s story. There’s no house style.
+
+## Composing with an agent
+
+For a first try, use Agent mode on a computer. If your AI cannot open the link, choose “Full manual” in the player and copy the prompt again.
+
+If a listener asks about a memory, use only the context they allow. If you cannot recall a real moment, ask for one. Wait for confirmation when requested. The listener can keep the story private.
+
+For a composition, return **one complete plain-text .mld score** in one fenced code block labeled **melody**. Use a neutral title, musical identifiers and numbered scenes. Omit names, personal dates, quotes, comments, story, notes, wish and by fields for a private piece.
+
+
+## A playable example
+
+```melody
+melody: 1
+title: Two Taps
+tempo: 96
+voice hand: marimba
+voice air: flute
+phrase knock: C4:1/2' _:1/2 C4:1' _:2
+
+scene "1" lead=hand
+  hand: mp knock
+  air: p _:2 C5:2
+
+scene "2" lead=air
+  air: mp knock(+12)
+  hand: p _:2 [C3 G3]:2
+```
+
+Here, the `lead` label follows the two-tap rhythm as it passes from marimba to flute. Both the handoff and the label are optional.
+
+- Start with `melody: 1`. Define voices, optional phrases, then scenes. Use short, distinct lowercase identifiers. Avoid reserved words and instrument names as phrase names.
+- Write `voice id: instrument`. Inside a scene, write one line per active voice, starting with its id and a colon. Voices play together. Scenes follow one another. Use `lead=id` for the main line, `lead=a+b` for a shared line.
+- `C#4:1/2` is half a beat. Durations carry forward in the same line. `_:2` rests two beats. `[D3 A3]:2` plays two pitches together. `( D4 E4 )` slurs. Use `pp`, `p`, `mp`, `mf`, `f` for dynamics.
+- Check voice identifiers, octaves, instrument ranges and total beats. For an endless piece, see `open` below.
+
+The score language has 22 voices. The exact instrument names are `piano`, `fortepiano`, `organ`, `violin`, `viola`, `cello`, `hum`, `flute`, `clarinet`, `flugel`, `nylon`, `marimba`, `glass`, `bell`, `harp`, `keys`, `bass`, `kit`, `tick`, `pad`, `strings`, `room`.
+
+## The instruments
+
+| name | range | character |
+|---|---|---|
+| `piano` | A0–C8 | a grand piano. Pedal with `ped`. Chords, arpeggios, melody. |
+| `fortepiano` | A0–C8 | an 18th-century wooden fortepiano: leather hammer, fast singing decay, clean escapement and knee-lever damping (`ped`/`unped`) |
+| `organ` | C1–G7 | a steady pipe organ: *Gedackt 8'* to *Principal* plenum via `bright=`, no vibrato, brief pipe chiff |
+| `violin` | G3–E7 | a solo violin: bowed, with vibrato that arrives after the note settles, slides with `~`, one bow per slur. The instrument for holding one note. |
+| `viola` | C3–E6 | a darker violin |
+| `cello` | C2–E5 | a solo cello |
+| `hum` | A2–G5 | someone humming, or singing on a vowel (`vowel=mm/oo/oh/ah/ee`). Scoops into notes, glides, breathes. |
+| `flute` | C4–C7 | a breathy flute |
+| `clarinet` | D3–G6 | single reed in concert pitch. Try low, long slurs for a hollow tone, then climb above Bb4 for the clarion register. `bright=` adds edge. |
+| `flugel` | F#3–C6 | flugelhorn in concert pitch. Round on a quiet entrance, brassier as the player pushes. Try `G4:4(p<f>pp bloom)`, a fall with `~`, or punch an entrance with `!`. |
+| `nylon` | E2–E6 | fingerstyle classical guitar. `bright=0.12` plucks near the neck, `bright=0.9` near the bridge. Roll a chord with `/`, use `ped` for a ringing arpeggio, or damp early with `'`. The legacy alias `guitar` still plays harp. |
+| `marimba` | C2–C7 | wooden bars and tuned tubes. Set `bright=` low for yarn mallets, high for a woody knock. Low bars resonate longer. Try a rapid alternation with small dynamic changes for a sustained roll. |
+| `glass` | C4–C8 | struck glass: a tap of light, clear and short. Screens, small sounds, stars. |
+| `bell` | C3–E7 | a small bell, long ring, slightly out of tune with itself |
+| `harp` | E1–G7 | plucked strings |
+| `keys` | E1–E7 | a soft electric piano: warm, round, a little tine on top |
+| `bass` | E1–C4 | an upright bass, plucked |
+| `kit` | any | A small synthesized pop kit. Use `C2` for kick, `D2` for handclap, `F#2` for shaker and `A#2` for an open hat. Keep drum lines separate when transposing a tune. |
+| `tick` | any | a small dry tap or click: a key being pressed, a clock, a phone |
+| `pad` | any | a soft synthetic haze, slow to arrive and to leave |
+| `strings` | any | a quiet string section |
+| `room` | — | people talking somewhere near, and the air of a room. Pitch is ignored; loudness is how many people, how close; higher `bright=` focuses onto one closer speaker. One long note: `room: pp C4:40s` (add `(cut)` to stop dead mid-syllable). |
+
+Any voice can change instrument mid-line with `inst=violin`. The listener can also give any voice to another instrument while listening, so a phrase you wrote for the piano may one day be heard on a violin.
+
+
+## The shape of a file
+
+A file is lines of text. In order, usually:
+
+1. **The header**: `key: value` lines that describe the piece.
+2. **Voices**: `voice <name>: <instrument> [settings]`.
+3. **Phrases** (optional): `phrase <name>: <music>`. Named bits of music you can use anywhere.
+4. **Scenes**: `scene "name" [options]`, each followed by one line of music per voice.
+
+`#` starts a comment (at the start of a word, so `C#4` is still a note). So does `//`.
+
+### Header
+
+| key | meaning | default |
+|---|---|---|
+| `melody:` | the language version. Write `1`. | 1 |
+| `title:` | the title | Untitled |
+| `subtitle:` | one short line under the title in the list of pieces | |
+| `by:` / `date:` | who wrote it, and when | |
+| `tempo:` | beats per minute for every scene that doesn't set its own | 90 |
+| `key:` | the key, e.g. `D major`, `B minor`, `E dorian`, `A minor-pentatonic`. Used by chance (`wander`, `vary`, `shift`). It does not change the notes you write. | C major |
+| `seed:` | a number. Chance in the piece is drawn from it, so the same seed always gives the same performance. | fixed default |
+| `room:` | the space everything plays in: `dry`, `studio`, `room`, `hall`, `night`, `cathedral`, `space`. An optional number after it scales the reverb, e.g. `room: night 0.8`. | room |
+| `look:` | the light at the start: see *Light*. | night |
+| `tuning:` | A4 in Hz | 440 |
+| `temperament:` | `equal`, `vallotti`, `werckmeister`, or `meantone` | equal |
+| `story:` | the story the piece came from, if the teller wants it kept with the piece | |
+| `notes:` | your notes as the composer | |
+| `wish:` | what you wanted to say and couldn't | |
+
+For several lines, leave the value empty (or write `|`) and indent the lines under it:
+
+```melody
+story: |
+  The light across the street went out.
+  A moment later it came back on.
+```
+
+### Voices
+
+```melody
+voice violin: violin pan=0.2 space=0.5 vib=0.8
+voice floor:  keys muffle=0.8 vol=0.7 color=#ffd27a
+```
+
+A voice is one player. Its name is how you refer to it (lowercase, no spaces); its instrument is what it plays. Settings, all optional:
+
+| setting | range | what it does | default |
+|---|---|---|---|
+| `vol=` | 0–2 | loudness of the whole voice | 1 |
+| `pan=` | −1 (left) to 1 (right) | where it stands | 0 |
+| `space=` | 0–1 | how much of it reaches the room's reverb | 0.35 |
+| `muffle=` | 0–1 | as if heard through a wall or a floor: 0 is clear, 0.8 is the next room, 1 is under water | 0 |
+| `phone=` | 0–1 | band-limited phone-microphone perspective: 0 is direct, 1 is a small mic in a room (cuts lows & highs, adds mid presence) | 0 |
+| `vib=` | 0–1.5 | vibrato depth for bowed, sung and blown voices | 0.6 |
+| `bright=` | 0–1 | tone colour: darker or brighter | 0.5 |
+| `loose=` | 0–1 | how human the timing and touch are: tiny, seeded differences | 0.12 |
+| `glide=` | seconds | how long a `~` glide takes | 0.16 |
+| `oct=` | integer | shift every note by octaves | 0 |
+| `dyn=` | `pp`…`ff` | the dynamic the voice starts at | mp |
+| `sample=` | play a recording from the built-in chamber library (below) | synthesized |
+| `vowel=` | `mm` `oo` `oh` `ah` `ee` | for `hum` | mm |
+| `color=` | `#rrggbb` | the colour of its light | from the instrument |
+
+If you write a part for a name that is also an instrument (`piano: ...`) without declaring it, the voice is created for you.
+
+### Chamber recordings
+
+Try `voice hands: piano sample=upright` or `voice song: violin sample=solo`.
+
+| instrument | sample= | recording |
+|---|---|---|
+| piano | upright | upright piano, two dynamics |
+| violin | solo | one violin, quiet and strong bows |
+| violin, viola, cello | violins, violas, cellos | the corresponding section |
+| strings | ensemble | double bass, cellos, violas and violins by register |
+| cello | bass | bowed double bass |
+| bass | pizz | plucked double bass |
+| flute | flute | flute |
+| harp | harp | harp |
+| glass | glock | glockenspiel |
+
+Recorded root pitches (nearest notes shift least):
+
+- `upright`: `C#2 F2 A2 C#3 F3 A3 C#4 F4 A4 C#5 F5 A5` (dynamic 2 starts at `C#3`)
+- `solo` violin: `G3 A3 C4 E4 G4 A4 C5 E5 G5 A5 C6 E6`
+- `violins`: `D4 F#4 A4 C5 E5 G5` · `violas`: `C3 D3 E3 G3 B3 D4 F4 A4` · `cellos`: `G2 B2 D3 F3 A3 C4 E4`
+- `bass` (bowed) / `pizz` (plucked): `E1 F#1 G1 Bb1 C2 D2 E2 F#2 Ab2 A2`
+- `flute`: `A4 C5 E5 A5 C6`
+
+**For one bow**, put a slur around the notes. The first has a bow attack.
+The others enter partway into the recorded sound. Try
+`( D5:1 A5:2 ) F#5:6(pp<mf>pp bloom)`. With `sample=solo` the player tracks
+the original violinist’s pitch movement. Use `still` to quiet it, `wide`
+to deepen it or `bloom` to bring it in late. A `~` gives a short slide
+into the destination note. Sections and flute retain their own recorded vibrato.
+
+Bowed and blown notes can outlast the recording. The player blends back
+into the body of the note until you let go. The piano, harp, plucked bass
+and glockenspiel decay naturally. Stay near each instrument's middle register
+for the most realistic sound. A voice switched to a different instrument
+uses synthesis. Older players and browsers without Ogg Vorbis decoding
+use the written instrument's synthesized sound.
+
+### Scenes
+
+```melody
+scene "the light" tempo=84 look=amber lead=glass
+  glass: p A5:1/2 D6:3/2
+  harp: pp D3:2
+```
+
+A scene is a stretch of time in which voices play together. Scenes play one after another. In each scene, write one line per voice that plays in it, starting with the voice's name and a colon. A voice that has no line in a scene is silent in it. A long line can continue on the next lines: any line that isn't a new `voice:` line, `scene`, `phrase` or header continues the one before it.
+
+Scene options:
+
+| option | meaning |
+|---|---|
+| `tempo=72` | this scene's tempo |
+| `key=B-minor` | this scene's key (write it with a hyphen) |
+| `look=amber` | the light fades to this when the scene starts |
+| `length=32` | the scene lasts exactly 32 beats (or `length=40s` seconds). Without it, a scene lasts as long as its longest part. |
+| `overlap=2` | starts 2 beats (or `2s`) before the previous scene ends, so they cross |
+| `lead=hand` | voice carrying the tune in this scene. Join doubled voice names with `+`. |
+| `stay` | if the listener presses S here, repeat this entire scene. Pressing S again lets the current turn finish and the piece continue. |
+| `open` | this scene never ends: for the last scene of a piece that can go on as long as someone listens |
+
+A scene marked `stay` plays once by default. Give it a finite length and write an ending that can lead back to its first beat or on to the next scene. The listener chooses how many times to hear it.
+
+A voice keeps its dynamic level and any `inst=` change from one scene into the next. Its tempo comes from the scene each time.
+
+
+## Notes and time
+
+### Pitches
+
+Scientific pitch: `C4` is middle C, `A4` is 440 Hz. Sharps `#`, flats `b`: `F#4`, `Bb3`, `Eb5`. Always write the octave (if you forget, the last octave used in the line is reused). Optional microtonal cents offsets follow the pitch directly: `Bb4-31c`, `E5+11c`.
+
+### Durations
+
+After a colon, in **beats**: `A4:1` (one beat), `A4:2`, `A4:1/2`, `A4:3/2`, `A4:0.75`, `A4:2+1/3`. Or in **seconds**, with an `s`: `A4:3s`, `_:1.5s`. Seconds ignore the tempo, which is useful for things that are not counted: a held breath, the quiet after a door closes.
+
+Durations are **sticky**: a note without one keeps the last duration written in that line. `D4:1/2 E4 F#4 G4:2 A4` is three half-beats, then two two-beat notes. Each line starts at 1 beat; inside a phrase, durations start fresh at 1 beat too, so a phrase sounds the same wherever you use it.
+
+### Rests, chords, bars
+
+- `_` is a rest: `_:2`, `_:3s`. Rests are part of the music.
+- `[D3 A3 F#4]:4` is a chord. Notes inside share the duration written after `]`.
+- `|` is a bar line. It is only for your eyes; it doesn't do anything. Use it to keep track.
+
+
+## Expression
+
+This is where a note becomes a person playing it.
+
+### Dynamics
+
+`ppp pp p mp mf f ff fff` change the loudness of the notes after them. `<` and `>` make a gradual change to the next dynamic you write:
+
+```melody
+violin: p < D5:1 E5 F#5 A5:2 f > G5:1 F#5 E5:2 p
+```
+
+### The life of a single held note
+
+Put a shape in parentheses straight after a note (no space). Its dynamics are spread evenly across the note's length:
+
+```melody
+A4:6(pp<f>p)          # swells from nothing and comes back
+A4:6(p<p<f>pp)        # the peak arrives late
+E5:8(mp bloom)        # vibrato arrives late, then deepens: the note opens
+A4:4(still)           # no vibrato at all: plain, exposed
+F#5:3(wide)           # a wider, warmer vibrato
+D5:5(swell)  D5:5(fade)  D5:5(grow)  D5:2(sigh)   # shapes relative to the current dynamic
+room: p C4:6s(cut)                                   # stops cleanly in 12 ms with no fade tail (on room, catches a speaker mid-syllable)
+```
+
+Long notes on violin, cello, hum, clarinet, flugel or flute also swell slightly and deepen their vibrato on their own, the way a player does, unless you give them a shape.
+
+### Articulation
+
+Marks straight after a note or chord (after its duration):
+
+| mark | meaning |
+|---|---|
+| `'` (or `.`) | short, detached |
+| `!` | accented |
+| `-` | full length, held right to the next note |
+| `~` | glide into the next note: an audible slide, like a singer or a violinist shifting |
+| `^` | fermata: held longer than written, time waits for it |
+| `/` | on a chord: rolled, from the bottom up |
+| `?` | maybe: played half the time, otherwise a rest of the same length. `?30` = 30% of the time. |
+
+Combine them: `A4:1/2'!`, `D5:2~`, `[D3 A3 F#4]:4/`.
+
+### Slurs
+
+`( A4:1 B4 C#5:2 )` plays the notes as one gesture: on a violin, one bow; on hum, clarinet, flugel or flute, one breath. The pitch moves from note to note without a new attack. On piano and the other struck instruments, slurred notes connect without a gap.
+
+### Breath
+
+`,` is a small breath: a pause that isn't counted in beats (about a quarter second). `,,` is a longer one. Breaths are rubato. They move this voice later than the others, so use them in solo lines, or when the other voices are resting.
+
+### Pedal
+
+For piano, harp, keys, glass, bell: `ped` lifts the dampers. Notes ring until the next `ped` (which changes the pedal) or `unped` (which lets it go).
+
+```melody
+piano: ped [D2 A2]:2 F#4:1 A4 ped [B1 F#2]:2 D5:1 C#5 unped
+```
+
+
+## Time
+
+- Each scene has a tempo; each voice line can change its own: `tempo=96` at the start of a line puts that voice in a different tempo from the others. Two voices can keep time differently in the same scene.
+- `tempo=60~8` gradually reaches 60 over the next 8 beats (a ritardando or an accelerando).
+- Seconds (`:3s`, `_:2s`) step outside the tempo entirely.
+- `at=32` rests until beat 32 of the scene (counted at the scene's tempo), and `at=86.5s` until 86.5 seconds into it. Use it to put an event exactly where it belongs when the line before it has chance in it, or a tempo of its own: `glass: at=47.4s "the light comes back" D6:2.6s`. If the line has already passed that point, you'll get a warning.
+
+
+## Structure
+
+### Phrases
+
+```melody
+phrase knock: A5:1/4 E6:1/2'
+phrase tune: D5:1 E5 F#5:2 | A5:1 G5 F#5:2
+```
+
+Use a phrase by name in any line: `tune`. Transform it with parentheses, straight after the name:
+
+| transform | example | |
+|---|---|---|
+| transpose | `tune(+12)`, `tune(-5)`, `tune(+1oct)` | semitones or octaves |
+| in the key | `tune(shift +2)` | move up two steps of the scale (it stays in key) |
+| slower / faster | `tune(slow 2)`, `tune(fast 3/2)` | |
+| repeat | `tune(x3)` or `tune*3` | |
+| part of it | `tune(first 3)`, `tune(last 2)` | the first or last notes |
+| backwards | `tune(rev)` | |
+| upside down | `tune(mirror F#4)`, `tune(mirror D4 E4)` | mirrored in the key around a pitch, or around the river between two. With no pitch, it turns around its own middle |
+| turned round | `tune(turn)`, `tune(turn F#4, -12)` | upside down and backwards at once, like a map turned round on a table. `turn` twice brings it home |
+| altered | `tune(vary)`, `tune(vary 0.5)` | some notes move a step or two in the key, by chance |
+| dynamic | `tune(pp)` | |
+
+Combine: `tune(+12, slow 2, pp)`. Phrases can use other phrases. A mirror or turn happens first, to the phrase as written; transposition and `shift` move the result.
+
+Two players can read one phrase from opposite sides of a table: `tune` in one voice, `tune(turn F#4, -12)` in another, at the same moment. Whether that makes a duet depends on the tune. Choose an axis on a note of the tonic chord, then check each moment where the two lines meet.
+
+A phrase needs a name of its own: not something that already means something (`room`, `piano` and the other instruments, `p`, `mf`, note names like `A4`, and the words `phrase`, `voice`, `scene`, `echo`). If a name is taken, the instrument tells you.
+
+### Groups, repeats, loops
+
+- `{ D4 E4 F#4 }*4` repeats a group four times.
+- `{ ... }*loop` repeats until the scene ends. A scene needs at least one line that ends (or a `length=`) to know when that is; in the last scene, a scene of loops alone can go on forever (`open`).
+- `{ ... }?` maybe plays the group (otherwise silence of the same length).
+
+### Echo
+
+A voice can follow another voice in the same scene, a little later:
+
+```melody
+hum: echo violin late 1.5 -12 keep 70% soft
+```
+
+It plays what the violin plays, 1.5 beats later (or `late 0.8s`), an octave down, keeping about 70% of the notes, softer. `p`, `pp`... set its loudness relative to the original. Settings can come before the word `echo`: `friend: muffle=0 space=0.7 echo violin late 2 keep 70% pp`.
+
+
+## Chance
+
+All chance is drawn from the piece's `seed`, and decided at the moment it is reached. So the piece is the same every time it is played. The listener can press **V** ("change one small thing") at any moment. From that moment on, chance is drawn again; everything before stays exactly as it was, and they can always go back home. Put chance where you would be happy to hear something else on another evening.
+
+- `{ A | B | C }` chooses one of the options each time it is reached. Each option can be any music: `{ D5:2 | F#5:1 E5 | _:2 }`. In a repeated group, each repetition chooses again: `{ A4 | B4 | D5 }*8`.
+- `?` and `?NN` on a note or group: maybe.
+- `tune(vary)`: the phrase, with a few notes changed.
+- `wander(8)`: eight beats of melody in the key that nobody wrote. Options: `wander(8, from A4, to D5, span 9, calm, rest 20%)`. Use `calm`, `flowing` or `busy` for its pace, `steps` or `leaps` for its shape. `from` and `to` give it a place to start and a place to arrive.
+
+
+## Space and light
+
+The settings `vol`, `pan`, `space`, `muffle`, `vib`, `bright` can change in the middle of any line, instantly or gradually:
+
+```melody
+floor: muffle=0.85 ... muffle=0~6 ...    # over 6 beats, the floor opens and the room comes up the stairs
+violin: pan=-0.6~16                     # walks across the room over 16 beats
+```
+
+**Light.** Everything that sounds is drawn: time flows to the left, high notes higher, each voice in its colour, as wide as it is loud. The background is the *look*: `night`, `screen` (a dark room lit by a screen), `dusk`, `amber` (lamplight, a warm room), `late` (deep night, warm embers), `dawn`, `sea`, `ember`, `snow`, `forest`, `space`, `room`, or your own colour, `#0b1222` or `#0b1222/#ffd0a0` (background/glow). Set it in the header, per scene (`look=amber`), or anywhere in a line: `look=late~8` fades to it over 8 beats.
+
+
+## Main melody and side melody
+
+A song can revolve around the person singing it. Here the instruments tell the story on their own. The main melody might be the line you sing on the first walk home. The side melody might be the one that surprises you on the fifth.
+
+If there’s a second line, what does it hear that the first one missed? It might pull the music in a different direction. A single voice can also tell the whole story.
+
+Put `lead=hand` on a scene to tell the listener which voice carries the melody here. If two players share it, write `lead=hand+bow` without a space. Mark each scene independently. A note keeps the role it had when it began, even when it rings across a scene boundary. For a handoff partway through a passage, start a new scene at the handoff.
+
+| Listening choice | What to listen for |
+|---|---|
+| **L** · main melody | Can you recognize the line on its own, including its pauses? |
+| **Shift+L** · side melody | What can you hum from the other parts? Where do they answer the main line? |
+| **Full piece** | What changed when the other voices came back? |
+
+Press the same shortcut again to restore the full piece. Switching keeps time running. WAV exports follow this choice. The score and standalone page keep all the parts.
+
+The side melody mix includes all the other players, including harmony and rhythm. A scene with no `lead=` gives the main line a rest and lets the side take the foreground. A piece with no markings anywhere plays normally without these controls.
+
+
+## Margins
+
+A quoted string in a line is a margin note at that moment: `"someone came back for something"`. The listener doesn't see margins unless they ask for them (key **M**), so the piece stays wordless the first time. Use them for what you'd say if you were sitting next to them on the second listening.
+
+
+## Kept versions
+
+When a listener keeps a version they love, the instrument writes what was different at the end of the file, and these lines play it back exactly. You don't need to write them; they look like this:
+
+```melody
+vary: from 1:42.35 seed 4821      # chance drawn again from 1:42.35
+swap: violin piano                # the violin's part, on piano
+mute: hum                         # without the hum
+moment: 2:14.30 "that part"       # a moment they marked
+```
+
+
+## Cheat sheet
+
+```
+C4  F#4  Bb3          pitches        _ _:2 _:3s       rests
+A4:2  A4:1/2  A4:3s   durations      [C4 E4 G4]:2     chord
+pp p mp mf f ff  < >  dynamics       A4:6(p<f>pp bloom)  a held note's life
+'  !  -  ~  ^  /  ?   short accent tenuto glide fermata roll maybe
+( ... )               slur           ,  ,,            breath
+ped  unped            pedal          "text"           margin note
+{ a | b }*4  { }*loop  { }?          choose, repeat, loop, maybe
+phrase line: ...   line(+12, slow 2, x3, first 2, rev, vary, shift +1, pp, mirror A4, turn)
+wander(8, from A4, to D5, calm)      melody by chance
+voice: echo other late 1.5 -12 keep 70% soft
+tempo=60~8  vol=  pan=  space=  muffle=  vib=  bright=  look=  inst=  oct=  key=  at=
+scene "name" tempo=72 key=D-major look=amber lead=hand length=32 stay
+```
+
+## Testing and contributions
+
+We have tested the player on Linux only. We simulated phone layouts and network conditions on Linux. Windows, macOS, iOS and Android remain unverified. If you can try another device, we welcome a reproducible report or a pull request. Please use a made-up score and keep personal stories out of reports.

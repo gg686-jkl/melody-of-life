@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- /*NOTICE*/ -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="Melody of Life /*VERSION*/">
+<title>Melody of Life</title>
+<meta name="description" content="What did your 2026 sound like? Hear four wordless pieces, then bring one memory to an AI you trust and play the score it writes.">
+<link rel="icon" href="data:,">
+<style>/*STYLE*/</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+
+<div id="veil" class="show">
+  <div class="card">
+    <div class="eyebrow">Melody of Life</div>
+    <h1 id="v-title"></h1>
+    <div id="v-sub"></div>
+    <div id="v-by"></div>
+    <button id="v-listen" class="listen">listen</button>
+    <div id="v-after"></div>
+    <button id="year-open">What did your 2026 sound like?</button>
+  </div>
+</div>
+
+<dialog id="year" class="sheet" aria-labelledby="year-title">
+  <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+  <h2 id="year-title">What did your 2026 sound like?</h2>
+  <p>Paste the prompt into an AI you trust. Try <strong>Agent mode</strong> on a computer. Confirm a memory or tell it one of your own.</p>
+  <div class="prompt-settings">
+  <label>Prompt language
+    <select id="year-language">
+      <option value="en">English</option>
+      <option value="zh-Hans" lang="zh-Hans">简体中文</option>
+    </select>
+  </label>
+  <label>Guide
+    <select id="year-format">
+      <option value="link">GitHub link</option>
+      <option value="full">Full manual</option>
+    </select>
+  </label>
+  </div>
+  <small class="year-range">If the link fails, choose “Full manual” and copy again.</small>
+  <button class="year-action" id="year-copy">Copy prompt</button>
+  <p id="year-status" role="status"></p>
+  <textarea id="year-manual" hidden readonly rows="3" aria-label="Copy prompt manually"></textarea>
+  <details id="year-review"><summary>Read the prompt</summary>
+    <pre id="year-extra"></pre>
+  </details>
+  <h4>Play your melody</h4>
+  <p>Paste the score or open the .mld file. It stays in this tab unless you save it.</p>
+  <textarea id="year-text" aria-label="Paste a score" placeholder="melody: 1" rows="2" spellcheck="false" autocorrect="off" autocomplete="off"></textarea>
+  <div class="year-actions"><button class="year-action" id="year-play">Load score</button><button class="year-action" id="year-file">Open .mld file</button></div>
+  <button id="year-try">No AI? Edit a short example</button>
+  <p id="year-error" role="alert"></p>
+  <small class="support-note">Tested on Linux only. Phone layouts were simulated. Bug reports and pull requests are welcome.</small>
+</dialog>
+<div id="margin"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div id="hud">
+  <div id="top">
+    <div id="title-group"><div id="h-title"></div><button id="ear-open" title="What came back · R" aria-label="What came back · composer's ear">◌ ear</button></div>
+    <div id="mix" role="group" aria-label="Listen to" hidden>
+      <button data-mix="full">full piece</button>
+      <button data-mix="lead" title="Main melody · L">main melody</button>
+      <button data-mix="backing" title="Side melody · Shift + L">side melody</button>
+    </div>
+    <div id="h-version"></div>
+  </div>
+  <div id="bar">
+    <button id="b-play" class="ic" aria-label="play"></button>
+    <div id="tl">
+      <div id="tl-track"><div id="tl-scenes"></div><div id="tl-loop"></div><div id="tl-fill"></div><div id="tl-head"></div></div>
+      <div id="tl-moments"></div>
+      <div id="tl-tip"></div>
+    </div>
+    <div id="clock">0:00</div>
+    <div class="group">
+      <button id="b-stay" class="ic" data-tip="stay here · S"></button>
+      <button id="b-pieces" class="ic" data-tip="pieces · P"></button>
+      <button id="b-more" class="ic" data-tip="more · ?"></button>
+    </div>
+  </div>
+</div>
+
+<dialog id="ear-dialog" aria-labelledby="ear-title">
+  <button id="ear-close" aria-label="close">×</button>
+  <div class="ear-label">Melody of Life</div>
+  <h2 id="ear-title">What came back</h2>
+  <div id="ear-empty">
+    <p id="ear-status" role="status"></p>
+    <button id="ear-scan">listen through the piece</button>
+  </div>
+  <div id="ear-results" hidden>
+    <select id="ear-list" aria-label="Choose a return"></select>
+    <p>Five seconds sounded familiar. Listen past the line to hear what followed each time.</p>
+    <button data-part="old"><span>▷</span><b>then<small id="ear-then-at"></small></b>
+      <svg id="ear-then" viewBox="0 0 320 50" aria-hidden="true"></svg>
+    </button>
+    <button data-part="at"><span>▷</span><b>now<small id="ear-now-at"></small></b>
+      <svg id="ear-now" viewBox="0 0 320 50" aria-hidden="true"></svg>
+    </button>
+    <h3>A third possibility</h3>
+    <p>The harp takes the first ending, the piano takes the second. A beat for each quarter second of sound. <span id="ear-shared"></span></p>
+    <div class="ear-actions">
+      <button data-part="reply"><span>▷</span> hear the duet</button>
+      <button id="ear-save">save .mld ↓</button>
+    </div>
+  </div>
+  <footer>Made on this device from the instrument’s sound. No microphone.</footer>
+</dialog>
+
+<dialog id="photo-dialog" aria-labelledby="photo-title">
+  <button id="photo-close" aria-label="close">×</button>
+  <div class="photo-label">Melody of Life</div>
+  <h2 id="photo-title">A frequency photo</h2>
+  <p>Time runs left to right. Higher notes appear higher, louder notes brighter. Click to seek. Shift-drag or use the loupe to zoom. Double-click to reset.</p>
+  <div class="photo-frame">
+    <canvas id="photo-canvas" width="1200" height="552" role="img" aria-label="Frequency photo of the sound: time runs left to right, pitch rises upward, brightness is loudness."></canvas>
+    <div id="photo-status" role="status">rendering the sound…</div>
+  </div>
+  <div class="photo-bar">
+    <div class="photo-foot"><span id="photo-mix"></span><span id="photo-time"></span></div>
+    <div class="photo-actions">
+      <button id="photo-loupe" title="Drag across a stretch to zoom in close">loupe</button>
+      <button id="photo-reset" hidden>full view</button>
+      <button id="photo-play" class="primary">▷ listen</button>
+      <button id="photo-save">save image ↓</button>
+    </div>
+  </div>
+</dialog>
+
+<section id="p-voices" class="panel" aria-label="voices"></section>
+<section id="p-pieces" class="panel" aria-label="pieces"></section>
+<section id="p-more" class="panel" aria-label="more"></section>
+
+<section id="p-score" class="drawer" aria-label="the score">
+  <header>
+    <div class="drawer-title">the score</div>
+    <div class="drawer-actions">
+      <button id="s-play" class="primary">play this <kbd>ctrl ↵</kbd></button>
+      <button id="s-keep">keep in my pieces</button>
+      <button id="s-open">open a file…</button>
+      <button id="s-save">download</button>
+      <button id="s-close" class="x" aria-label="close">×</button>
+    </div>
+  </header>
+  <textarea id="s-text" spellcheck="false" autocorrect="off" autocomplete="off" autocapitalize="off"></textarea>
+  <div id="s-warn"></div>
+</section>
+
+<section id="o-help" class="overlay"><div class="sheet"></div></section>
+<section id="o-about" class="overlay"><div class="sheet"></div></section>
+<input type="file" id="file" accept=".mld,.txt,.md,text/plain,text/markdown" hidden>
+<script>/*DATA*/</script>
+<script id="engine">/*SCRIPTS*/</script>
+</body>
+</html>

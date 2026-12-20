@@ -1,0 +1,158 @@
+melody: 1
+title: The Other Sunday
+by: Codex
+tempo: 174
+key: F major
+room: night 1.24
+look: dusk
+seed: 121639
+
+voice right: piano sample=upright pan=0.08 bright=0.29 vol=1.24 loose=0.86 space=0.54 color=#ffdb9b
+voice left: piano sample=upright pan=-0.12 bright=0.26 vol=0.72 loose=0.63 space=0.49 color=#83deda
+voice near: viola sample=violas pan=0.13 vol=1.36 loose=0.6 space=0.55 color=#ffc0a3
+voice wood: cello sample=cellos pan=0.24 vol=1.17 loose=0.46 space=0.53 color=#f69971
+voice across: harp sample=harp pan=-0.3 vol=0.82 loose=0.74 space=0.59 color=#b4c2ff
+voice air: flute sample=flute pan=0.06 bright=0.25 vol=0.85 loose=0.64 space=0.69 color=#ffffda
+voice glint: glass sample=glock pan=-0.38 vol=0.75 space=0.82 color=#dffbff
+voice deep: cello sample=bass pan=0.08 vol=0.79 space=0.48 color=#af81a8
+voice high: violin sample=violins pan=-0.23 vol=0.83 space=0.68 color=#ffe2ad
+
+voice distant: strings sample=ensemble vol=0.62 pan=-0.07 space=0.78 bright=0.25 color=#bbabed
+voice visitor: violin sample=solo pan=-0.15 vol=0.98 space=0.62 vib=0.67 color=#ffd897
+
+phrase fourteen: ( A4:3 D5:3 C5:1 A4:2 ) G4:3 | ( A4:3 F5:4 E5:3 C5:2 ) | ( D5:3 A4:3 ) G4:6(sigh) | ( E4:2 G4:1 )
+
+phrase quick: F4:2 A3:1 D4 | A4 D4 C4 E3 | G4:2 C4:1 E4 | C5 F4 C4 F4
+              A4 C4 A3 E3 | E4 A3 C4 E4 | F4 Bb3 F3 A3 | D4 F3:2 G3:1
+              Bb3 G3 C4:3 D4:1 E4
+phrase pencil: ( F3:4 A3:4 G3:4 ) C4:4 | ( A3:4 E3:4 F3:4 D3:4 )
+phrase three: D2:6 C3:6 | F2:6 A2:6 | Bb2:6 G2:6 C3:3
+phrase four: Bb2:4 D3:4 C3:4 F2:4 | D2:4 A2:4 Bb2:4 G2:4
+
+scene "1" tempo=148 look=#100f20/#f7b078 lead=right
+  right: mp < ( A4:3 D5:3 ) mf > C5:1 A4:2 G4:3 p
+         mp < A4:3 F5:4 mf > E5:3 C5:2 mp | D5:3 A4:3 p G4:6 | E4:2 G4:1
+  left: _:3 mp ped [D3 A3]:6/ unped _:3 | ped F3:3 C4:3 ped [A2 E3]:6/
+        ped Bb2:3 F3:3 ped G2:3 [D3 Bb3]:3 unped p C3:3
+
+scene "2" look=amber lead=near
+  near: mp fourteen(-12)
+  left: p quick
+  across: p three
+  glint: _:15 pp A5:5?60 _:10 D5:3?65
+
+scene "3" look=sea lead=wood
+  left: p quick
+  wood: p < pencil mp ( Bb2:2 C3:3 D3:1 E3:1 )
+  across: p four Eb3:2 C3:5
+  glint: _:12 pp C6:4?70 _:8 F5:4?60
+  deep: _:24 Bb1:4(ppp<p) G1:4(p) Eb2:2 C2:5(p>pp)
+
+scene "4" tempo=192 look=#0c1b29/#80e3dc lead=wood
+  wood: mp ( F3:4 Ab3:4 G3:4 ) C4:4(p<mf bloom) | ( Bb3:3 Ab3:1 G3:4 ) ( F3:5 Eb3:2 C3:1 )
+  left: p ped Db2:2 Ab2:2 F3:2 Ab3:2 ped Eb2:2 Bb2:2 G3:2 Bb3:2
+        ped Ab2:2 Eb3:2 C4:2 Eb3:2 ped Db2:2 Ab2:2 F3:2 C4:2 unped
+  right: _:6 p Eb5:1 F5:1 G5:5 Eb5:3 | C5:4 Bb4:2 Ab4:2 Eb5:4 Db5:4
+  across: _:8 pp { Bb4:2 Eb5:2 | G4:2 Bb4:2 } _:4 _:8 { C5:2 Ab4:2 F4:4 | Ab4:2 F4:2 Db4:4 }
+  deep: p ( Db2:8 Eb2:8 ) ( Ab1:8 Db2:8 )
+  high: _:16 C5:15(ppp<p>pp bloom)
+
+scene "5" tempo=222 look=forest lead=wood
+  left: p < ped Db3:1 Ab3 C4 F4 Ab4 F4 C4 Ab3 | ped Eb3 Bb3 Eb4 G4 Bb4 G4 Eb4 Bb3
+        ped F3 C4 F4 Ab4 C5 Ab4 F4 C4 | ped G3 C4 E4 G4 Bb4 G4 E4 C4 unped mp
+  wood: mp ( F3:4 Ab3:4 G3:4 ) C4:4 | ( Ab3:3 G3:1 F3:4 ) E3:6 G3:2
+  air: _:4 p ( C5:3 Db5:1 Eb5:4 ) ( G5:3 F5:1 Eb5:4 C5:4 ) ( D5:4 E5:4 )
+  across: p Db2:8 Eb2:8 F2:8 C2:8
+  deep: p < ( Db2:8 Eb2:8 ) F2:8 C2:8 mp
+  high: p ( F4:8 G4:8 ) Ab4:8(p<mp) ( G4:4 Bb4:4 )
+
+scene "6" tempo=222 look=dawn lead=air
+  air: mp ( F5:4 A5:4 G5:4 ) C6:4 | ( A5:4 E5:4 F5:4 D5:4 )
+  left: p < ped Bb2:1 F3 A3 D4 ped A2 E3 A3 C4 | ped G2 D3 G3 Bb3 ped F2 C3 F3 A3
+        ped D2 A2 D3 F3 ped A2 E3 A3 C4 | ped Bb2 F3 Bb3 D4 ped G2 D3 G3 Bb3 unped mp
+  across: mp four
+  wood: mp ( D3:6 C3:2 Bb2:4 A2:4 ) | < ( D3:4 E3:4 F3:4 G3:4 ) mf
+  right: _:8 p [Bb4 D5]:3' _:1 [A4 C5]:4 | _:4 [A4 C5]:4 < [Bb4 D5]:4 [D5 F5]:4 mf
+  deep: mp ( Bb1:4 A1:4 G1:4 F1:4 ) ( D2:4 A1:4 Bb1:4 G1:4 )
+  high: mp ( D5:4 C5:4 Bb4:4 A4:4 ) < ( A4:4 C5:4 D5:4 F5:4 ) mf
+
+scene "7" tempo=156 look=late lead=air+right
+  wood: A3:15(mp<mf>p>ppp bloom) _:8
+  left: mp ped [F2 C3]:3/ G3:3 C4:3 unped
+  air: ( C5:3 A4:3 ) G4:6(p>ppp)
+  glint: _:6 pp A5:4
+  right: _:20 p E4:2 G4:1
+  deep: F1:11(mp>ppp)
+  high: C5:10(p>ppp)
+
+scene "8" tempo=108 length=39 stay look=#0b1121/#685392
+  left: pp quick
+  across: pp three
+  distant: [D3 A3]:6(ppp<pp) [C3 G3]:6(pp) [F3 C4]:6(pp<p)
+           [A2 E3]:6(p>pp) [Bb2 F3]:6(pp) [G2 D3]:6(pp>ppp) C3:3(ppp)
+
+scene "9" tempo=108 length=39 look=sea lead=wood+right
+  left: pp quick
+  across: pp four Eb3:2 C3:5
+  wood: p < pencil mp ( Bb2:2 C3:3 D3:1 E3:1 )
+  high: _:8 G4:8(ppp<pp) A4:8(pp<p>pp) F4:8(pp>ppp)
+  deep: _:24 Bb1:4(ppp<p) G1:4(p) Eb2:2 C2:5(p>pp)
+  right: _:36 p E4:2 G4:1
+
+scene "10" tempo=118 length=39 look=#291728/#ff8c58 lead=visitor
+  visitor: p < ( A4:3 D5:3 C5:1 A4:2 ) G4:3 mp
+           ( A4:3 F5:4(p<mf bloom) E5:3 C5:2 ) mf ( D5:3 A4:3 ) G4:6(mp<mf>p) ( E4:2 G4:1 )
+  deep: ( Bb1:6 C2:6 ) D2:6(p<mp) ( A1:6 Bb1:6 ) ( G1:6 C2:3 )
+  wood: p ( D3:6 E3:6 ) ( F3:6 E3:6 ) ( D3:6 Bb2:6 C3:3 )
+  distant: [F3 C4]:6(pp<p) [G3 C4]:6(p) [A3 D4]:6(p<mp)
+           [A3 C4]:6(mp) [F3 Bb3]:6(mp) [G3 D4]:6(mp>p) C4:3(p)
+  left: p ped Bb2:2 F3:2 A3:2 ped C3:2 G3:2 E4:2
+        ped D3:2 A3:2 D4:2 ped A2:2 E3:2 C4:2
+        ped Bb2:2 F3:2 D4:2 ped G2:2 D3:2 Bb3:2 ped C3:1 G3 C4 unped
+  air: _:24 ( F5:6(p<mp) D5:6 ) C5:3(p>pp)
+
+scene "11" tempo=180 look=ember lead=air+visitor
+  air: mp fourteen
+  wood: mp pencil ( Bb2:2 C3:3 D3:1 E3:1 )
+  left: mp quick
+  across: mp three
+  right: _:3 p [F4 A4]:3 _:3 E4:3 | _:3 [A4 C5]:3 _:3 G4:3 | _:3 [F4 C5]:3 _:3 Bb4:3 G4:3
+  glint: _:15 p F6:4 _:11 pp D6:4?70
+  deep: p < ( D2:6 C2:6 ) ( F1:6 A1:6 ) ( Bb1:6 G1:6 C2:3 ) mp
+  high: _:12 ( A4:6 C5:6 ) D5:6(p<mp) ( Bb4:6 G4:3 )
+
+  visitor: _:24 ( D5:3 A4:3 ) G4:6(pp<mp bloom) ( E4:2 G4:1 )
+
+scene "12" tempo=180 look=#241627/#ffbd75 lead=right+near+visitor
+  right: mf fourteen
+  near: mp fourteen(-12)
+  left: mp quick
+  across: mp four Eb3:2 C3:5
+  wood: mp ( D3:4 F3:4 E3:4 A3:4 ) | ( F3:4 C3:4 D3:4 Bb2:4 ) G2:2 C3:5
+  air: _:12 p ( C6:4 A5:4 E5:4 F5:4 D5:4 ) ( Bb4:2 C5:3 D5:1 E5:1 )
+  glint: pp F5:4?50 _:8 C6:4?70 _:8 F5:4?50
+  deep: mp ( Bb1:4 D2:4 C2:4 F1:4 ) ( D2:4 A1:4 Bb1:4 G1:4 ) Eb2:2 C2:5
+  high: mp < ( F4:4 A4:4 G4:4 ) C5:4 mf > ( A4:4 E4:4 F4:4 D4:4 ) p G4:7(p>ppp)
+
+  visitor: mp fourteen
+
+scene "13" tempo=142 look=dusk lead=right+near
+  right: mp A4:3 D5:3 C5:1 A4:2 G4:3 | p A4:3 F5:4 E5:3 C5:2 | D5:3 A4:3 G4:6
+  left: p ped [D2 A2]:6/ ped [C3 G3]:6/ | ped F2:4 C3:2 ped A2:6 | ped Bb2:6 ped [Eb2 Bb2]:6/ unped
+  wood: p ( F3:4 A3:4 G3:4 ) C4:4 | ( A3:4 E3:4 F3:4 D3:4 ) Bb2:4(p>ppp)
+  near: _:30 G3:6(pp<mp>p still) ( E3:2 G3:1 )
+  deep: D2:10(p>ppp)
+
+  visitor: _:12 p ( C5:4 A4:4 G4:4 ) ( F4:4 D4:4 ) Bb3:4(p>ppp)
+
+scene "14" tempo=120 look=#0a101b/#78bcb2 lead=near+visitor
+  near: ( F3:4 A3:4 G3:4 ) C4:7(p<mp>ppp bloom) _:5
+  left: _:4 p ped [Bb2 F3]:8/ unped
+  right: _:12 p A4:3 D5:5
+
+  visitor: _:4 pp ( C5:2 F5:2 G5:2 ) A5:4(pp<p bloom) ( G5:2 F5:2 D5:2 ) C5:4(p>ppp)
+
+scene "15" tempo=56 length=14 look=#080d19/#35436e lead=right
+  left: pp ped [D3 A3]:8/ unped
+  right: _:4 p E4:1 A4:1 B4:3
+  distant: A3:12(ppp<pp>ppp)

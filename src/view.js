@@ -1,0 +1,602 @@
+/* Melody of Life · the sky
+ *
+ * A calm, static universe rendered once at resize (fast, silky, zero stutter),
+ * washed softly by each melody's own changing colors. Notes arrive gently as
+ * stars and ribbons flowing right to left into memory; rare quiet shooting
+ * stars cross the open sky when the music turns or breathes.
+ *
+ * Every frame is a pure function of piece time, so replays and seeks match.
+ */
+(function (root) {
+'use strict';
+const L = root.MelodyLanguage;
+const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
+
+const WALLPAPERS = [
+  { id: 'universe', name: 'universe', note: 'classic still sky, colored by the melody' },
+  { id: 'minimal',  name: 'minimal',  note: 'quiet dark, colored by the melody' },
+];
+
+const LOOKS = {
+  night:  { bg: '#04060d', glow: '#1f3266', tint: '#dce4ff' },
+  screen: { bg: '#03060b', glow: '#22527e', tint: '#bce2ff' },
+  dusk:   { bg: '#090511', glow: '#6e2c44', tint: '#ffd6c2' },
+  amber:  { bg: '#0b0603', glow: '#9a521c', tint: '#ffe0b0' },
+  late:   { bg: '#05030b', glow: '#50295c', tint: '#ffd4e6' },
+  dawn:   { bg: '#100a14', glow: '#be765a', tint: '#ffeedc' },
+  sea:    { bg: '#01070a', glow: '#165864', tint: '#c4fff4' },
+  ember:  { bg: '#0a0302', glow: '#84260e', tint: '#ffc69c' },
+  snow:   { bg: '#090c12', glow: '#5e7690', tint: '#ffffff' },
+  forest: { bg: '#020704', glow: '#225236', tint: '#d8ffe2' },
+  space:  { bg: '#010205', glow: '#1f1848', tint: '#e4e8ff' },
+  room:   { bg: '#070509', glow: '#5a3e2e', tint: '#ffe6cc' },
+};
+
+const KIND = { bowed: 'line', sung: 'line', blown: 'line', struck: 'star', held: 'haze', ambient: 'room' };
+const DECAY = { piano: 1.1, fortepiano: 0.72, glass: 0.55, bell: 1.7, harp: 0.8, keys: 0.95, bass: 0.6, tick: 0.12, kit: 0.15 };
+
+function rgb(h) {
+  h = String(h).replace('#', '');
+  if (h.length === 3) h = h.split('').map((c) => c + c).join('');
+  const n = parseInt(h.slice(0, 6), 16);
+  return isFinite(n) ? [(n >> 16) & 255, (n >> 8) & 255, n & 255] : [220, 226, 246];
+}
+const mix = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+const css = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${clamp(a, 0, 1).toFixed(3)})`;
+const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453123; return s - Math.floor(s); };
+
+function resolveLook(name) {
+  const s = String(name || 'night').trim().toLowerCase();
+  if (LOOKS[s]) return { bg: rgb(LOOKS[s].bg), glow: rgb(LOOKS[s].glow), tint: rgb(LOOKS[s].tint) };
+  if (s[0] === '#') {
+    const [a, b] = s.split('/');
+    const bg = rgb(a);
+    return { bg, glow: b ? rgb(b) : mix(bg, [255, 255, 255], 0.3), tint: [240, 244, 255] };
+  }
+  return { bg: rgb(LOOKS.night.bg), glow: rgb(LOOKS.night.glow), tint: rgb(LOOKS.night.tint) };
+}
+function blendLook(a, b, f) {
+  return { bg: mix(a.bg, b.bg, f), glow: mix(a.glow, b.glow, f), tint: mix(a.tint, b.tint, f) };
+}
+
+function ptAt(points, x) {
+  if (!points.length) return 0;
+  if (x <= points[0][0]) return points[0][1];
+  for (let i = 1; i < points.length; i++) {
+    if (points[i][0] >= x) {
+      const a = points[i - 1], b = points[i];
+      return b[0] <= a[0] ? b[1] : a[1] + (b[1] - a[1]) * ((x - a[0]) / (b[0] - a[0]));
+    }
+  }
+  return points[points.length - 1][1];
+}
+function pitchAt(pts, rel) {
+  if (pts.length === 1) return pts[0][1];
+  let i = 0;
+  while (i + 1 < pts.length && pts[i + 1][0] <= rel) i++;
+  const p = pts[i];
+  if (i > 0 && p[2] > 0 && rel < p[0] + p[2]) {
+    const f = (rel - p[0]) / p[2];
+    return pts[i - 1][1] + (p[1] - pts[i - 1][1]) * (f * f * (3 - 2 * f));
+  }
+  return p[1];
+}
+function lowerBound(list, t) {
+  let lo = 0, hi = list.length;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (list[mid].t < t) lo = mid + 1; else hi = mid; }
+  return lo;
+}
+
+class View {
+  constructor(canvas) {
+    this.cv = canvas;
+    this.g = canvas.getContext('2d', { alpha: false });
+    this.wallpaper = 'universe';
+    this.sprites = {};
+    this.skyCache = null;
+    this.twinklers = [];
+    this.comets = [];
+    this.xs = new Float32Array(1400);
+    this.ys = new Float32Array(1400);
+    this.ws = new Float32Array(1400);
+    this._d = { anchor: 0, speedMul: 1 };
+    this.resize();
+    root.addEventListener && root.addEventListener('resize', () => this.resize());
+  }
+
+  setWallpaper(id) {
+    this.wallpaper = WALLPAPERS.some((w) => w.id === id) ? id : 'universe';
+  }
+
+  resize() {
+    const dpr = Math.min(2, root.devicePixelRatio || 1);
+    const w = this.cv.clientWidth || root.innerWidth || 1280;
+    const h = this.cv.clientHeight || root.innerHeight || 720;
+    this.dpr = dpr;
+    this.cv.width = Math.max(2, Math.round(w * dpr));
+    this.cv.height = Math.max(2, Math.round(h * dpr));
+    this.W = this.cv.width; this.H = this.cv.height;
+    this.skyCache = null;
+  }
+
+  sprite(col) {
+    const key = (col[0] | 0) + ',' + (col[1] | 0) + ',' + (col[2] | 0);
+    if (this.sprites[key]) return this.sprites[key];
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const g = c.getContext('2d');
+    const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, css(mix(col, [255, 255, 255], 0.78), 1));
+    gr.addColorStop(0.11, css(mix(col, [255, 255, 255], 0.28), 0.72));
+    gr.addColorStop(0.38, css(col, 0.18));
+    gr.addColorStop(1, css(col, 0));
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 128, 128);
+    this.sprites[key] = c;
+    return c;
+  }
+
+  // Static classic universe drawn ONCE on resize (fast, silky, zero stutter).
+  buildUniverse() {
+    if (this.skyCache) return this.skyCache;
+    const W = this.W, H = this.H, dpr = this.dpr;
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const g = cv.getContext('2d');
+    const r = L.rng(20261219);
+
+    g.fillStyle = '#010206';
+    g.fillRect(0, 0, W, H);
+
+    // Rich, calm Milky Way haze arching gently across the entire sky
+    g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 24; i++) {
+      const u = i / 23;
+      const cx = (u * 1.12 - 0.06) * W;
+      const cy = H * (0.78 - u * 0.58 + Math.sin(u * Math.PI) * 0.05) + (r() - 0.5) * H * 0.14;
+      const rad = (0.16 + r() * 0.18) * Math.max(W, H);
+      const gr = g.createRadialGradient(cx, cy, 0, cx, cy, rad);
+      const nearCore = Math.exp(-Math.pow((u - 0.58) * 2.8, 2));
+      if (nearCore > 0.35) {
+        gr.addColorStop(0, `rgba(218, 178, 136, ${(0.048 * nearCore).toFixed(3)})`);
+        gr.addColorStop(0.38, `rgba(116, 84, 96, ${(0.026 * nearCore).toFixed(3)})`);
+      } else {
+        gr.addColorStop(0, 'rgba(68, 108, 186, 0.042)');
+        gr.addColorStop(0.42, 'rgba(34, 52, 104, 0.020)');
+      }
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr;
+      g.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
+    }
+
+    // Soft dark dust rift slicing lightly through the core for quiet depth
+    g.globalCompositeOperation = 'source-over';
+    for (let i = 0; i < 12; i++) {
+      const u = 0.22 + (i / 11) * 0.58;
+      const cx = u * W;
+      const cy = H * (0.78 - u * 0.58 + Math.sin(u * Math.PI) * 0.05) + (r() - 0.5) * H * 0.045;
+      const rad = (0.055 + r() * 0.075) * Math.max(W, H);
+      const gr = g.createRadialGradient(cx, cy, 0, cx, cy, rad);
+      gr.addColorStop(0, 'rgba(2, 3, 8, 0.42)');
+      gr.addColorStop(1, 'rgba(2, 3, 8, 0)');
+      g.fillStyle = gr;
+      g.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
+    }
+
+    // Fine pinprick starfield (2,600 dust/field stars + a few quiet gem stars)
+    g.globalCompositeOperation = 'lighter';
+    this.twinklers = [];
+    for (let i = 0; i < 2600; i++) {
+      const inBand = i < 1700;
+      const u = r();
+      const x = u * W;
+      const spineY = H * (0.78 - u * 0.58 + Math.sin(u * Math.PI) * 0.05);
+      const spread = ((r() + r() + r()) / 3 - 0.5) * H * (inBand ? 0.34 : 1.3);
+      const y = inBand ? spineY + spread : r() * H;
+      if (y < 0 || y > H) continue;
+      const bright = Math.pow(r(), inBand ? 4.2 : 3.8);
+      const rad = (0.28 + bright * 1.15) * dpr;
+      const temp = r();
+      const col = temp < 0.24 ? [255, 224, 188] : temp > 0.74 ? [184, 214, 255] : [238, 242, 255];
+      const al = (inBand ? 0.08 : 0.11) + bright * 0.68;
+      g.fillStyle = css(col, al);
+      if (rad < 0.72 * dpr) g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+      else { g.beginPath(); g.arc(x, y, rad, 0, Math.PI * 2); g.fill(); }
+      if (bright > 0.68) {
+        // Delicate halo only on the rarest hero stars
+        const hr = rad * 4.2;
+        const hg = g.createRadialGradient(x, y, 0, x, y, hr);
+        hg.addColorStop(0, css(col, al * 0.30));
+        hg.addColorStop(1, css(col, 0));
+        g.fillStyle = hg;
+        g.beginPath(); g.arc(x, y, hr, 0, Math.PI * 2); g.fill();
+      }
+      if (bright > 0.52 && this.twinklers.length < 36) {
+        this.twinklers.push({ x, y, rad, col, ph: r() * 6.283, sp: 0.35 + r() * 0.95 });
+      }
+    }
+
+    this.skyCache = cv;
+    return cv;
+  }
+
+  setPiece(c) {
+    this.c = c;
+    this.cols = c.voices.map((v) => rgb(v.color));
+    const lo = c.range[0], hi = c.range[1];
+    const span = Math.max(14, hi - lo + 6);
+    const mid = (lo + hi) / 2;
+    this.lo = mid - span / 2; this.hi = mid + span / 2;
+    this.short = []; this.long = [];
+    for (const s of c.sounds) (s.d > 20 || s.fam === 'ambient' ? this.long : this.short).push(s);
+    this.maxD = 0;
+    for (const s of this.short) this.maxD = Math.max(this.maxD, s.d + 2);
+    this.looks = c.looks.map((lk) => ({ t: lk.t, fade: Math.max(0.001, lk.fade || 0.001), look: resolveLook(lk.look) }));
+
+    // Each voice breathes at its own depth plane (breaks any single vertical birth wall)
+    this.voiceDepth = c.voices.map((_, i) => {
+      const u = (i * 0.61803398875 + 0.23) % 1;
+      return {
+        anchorFrac: 0.44 + u * 0.34, // spread softly across 44%–78% of the sky
+        speedMul: 0.80 + ((i * 0.381966 + 0.17) % 1) * 0.30, // gentle parallax depth
+      };
+    });
+
+    // Quiet surprise: a rare shooting star gliding across the open upper sky at each scene turn
+    this.comets = c.scenes.slice(1).map((sc, i) => ({
+      t: sc.t,
+      x0: 0.74 + hash(i * 7.3 + 1) * 0.24,
+      y0: 0.04 + hash(i * 11.7 + 2) * 0.16,
+      ang: Math.PI - (0.16 + hash(i * 5.9 + 3) * 0.16),
+      len: 0.40 + hash(i * 13.1 + 4) * 0.24,
+      dur: 2.0 + hash(i * 17.3 + 5) * 0.7,
+    }));
+  }
+
+  depthOf(s) {
+    const d = (this.voiceDepth && this.voiceDepth[s.v]) || { anchorFrac: 0.62, speedMul: 1 };
+    const kind = KIND[s.fam];
+    const out = this._d;
+    if (kind === 'star') {
+      // Struck stars scatter gently across the open sky so chords wake up like constellations, never a wall
+      const spread = s.lead ? 0.18 : 0.32;
+      const jitter = (hash(s.id * 3.71 + s.pts[0][1] * 1.13) - 0.5) * spread;
+      out.anchor = clamp(d.anchorFrac + jitter, 0.26, 0.84) * this.W;
+      out.speedMul = d.speedMul;
+      return out;
+    }
+    if (kind === 'haze') {
+      const jitter = (hash(s.id * 2.13 + 7.7) - 0.5) * 0.18;
+      out.anchor = clamp(d.anchorFrac + jitter, 0.34, 0.80) * this.W;
+      out.speedMul = 0.70;
+      return out;
+    }
+    // Bowed/sung/blown lines stay continuous within their own voice plane
+    out.anchor = d.anchorFrac * this.W;
+    out.speedMul = d.speedMul;
+    return out;
+  }
+
+  lookAt(t) {
+    const list = this.looks || [];
+    if (!list.length) return resolveLook('night');
+    let cur = list[0].look;
+    for (let i = 1; i < list.length; i++) {
+      const lk = list[i];
+      if (lk.t > t) break;
+      const f = clamp((t - lk.t) / lk.fade, 0, 1);
+      const next = list[i + 1];
+      if (next && next.t <= t) cur = blendLook(cur, lk.look, clamp((next.t - lk.t) / lk.fade, 0, 1));
+      else cur = blendLook(cur, lk.look, f);
+    }
+    return cur;
+  }
+
+  y(m) {
+    return this.H * 0.78 - ((m - this.lo) / (this.hi - this.lo)) * this.H * 0.60;
+  }
+
+  level(s, rel) {
+    if (rel < 0) return 0;
+    const kind = KIND[s.fam];
+    if (kind === 'star') {
+      const tau = DECAY[s.inst] || 0.85;
+      let v = s.vel * Math.exp(-rel / tau);
+      if (rel > s.d) v *= Math.exp(-(rel - s.d) / 0.14);
+      return v;
+    }
+    const attack = kind === 'haze' ? 0.6 : 0.09;
+    const a = Math.min(1, rel / attack);
+    if (rel > s.d) return ptAt(s.amp, s.d) * Math.exp(-(rel - s.d) / (kind === 'haze' ? 0.65 : 0.18));
+    return a * ptAt(s.amp, rel);
+  }
+
+  hidden(s) {
+    return s.muted || (this.mix === 'lead' && !s.lead) || (this.mix === 'backing' && s.lead);
+  }
+
+  loudness(t) {
+    if (!this.c) return 0;
+    let sum = 0;
+    const S = this.short;
+    for (let i = Math.max(0, lowerBound(S, t - 8)); i < S.length && S[i].t <= t; i++) {
+      const s = S[i];
+      if (!this.hidden(s)) sum += this.level(s, t - s.t) * (KIND[s.fam] === 'star' ? 0.6 : 1);
+    }
+    for (const s of this.long) if (!this.hidden(s) && s.t <= t && s.t + s.d >= t) sum += this.level(s, t - s.t) * 0.45;
+    return clamp(sum * 0.45, 0, 1.3);
+  }
+
+  draw(t, opts = {}) {
+    const g = this.g, W = this.W, H = this.H, dpr = this.dpr;
+    const look = this.lookAt(t);
+    const loud = opts.loudness != null ? opts.loudness : this.loudness(t);
+    const breath = 0.78 + 0.46 * clamp(loud, 0, 1);
+
+    // 1 · Static classic universe (zero stutter!) + dynamic color wash from the melody
+    g.globalCompositeOperation = 'source-over';
+    g.globalAlpha = 1;
+    if (this.wallpaper === 'universe') {
+      g.drawImage(this.buildUniverse(), 0, 0);
+      // Soft dynamic mood tint following the melody's own scene look
+      g.globalCompositeOperation = 'lighter';
+      const wash = g.createRadialGradient(W * 0.64, H * 0.56, 0, W * 0.64, H * 0.56, Math.max(W, H) * 0.85);
+      wash.addColorStop(0, css(look.glow, 0.24 * breath));
+      wash.addColorStop(0.5, css(look.glow, 0.09 * breath));
+      wash.addColorStop(1, css(look.bg, 0));
+      g.fillStyle = wash;
+      g.fillRect(0, 0, W, H);
+
+      // Gentle twinkle on the brightest static stars only (super cheap, pure stillness)
+      for (const st of this.twinklers) {
+        const tw = Math.pow(0.5 + 0.5 * Math.sin(t * st.sp + st.ph), 2.4);
+        const a = tw * 0.35 * (0.8 + 0.35 * loud);
+        if (a < 0.04) continue;
+        const fl = st.rad * (2.6 + tw * 2.2);
+        g.strokeStyle = css(st.col, a);
+        g.lineWidth = 0.7 * dpr;
+        g.beginPath();
+        g.moveTo(st.x - fl, st.y); g.lineTo(st.x + fl, st.y);
+        g.moveTo(st.x, st.y - fl); g.lineTo(st.x, st.y + fl);
+        g.stroke();
+      }
+    } else {
+      const bg = g.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, css(mix(look.bg, [0, 0, 0], 0.45)));
+      bg.addColorStop(1, css(look.bg));
+      g.fillStyle = bg;
+      g.fillRect(0, 0, W, H);
+      g.globalCompositeOperation = 'lighter';
+      const wash = g.createRadialGradient(W * 0.62, H * 0.55, 0, W * 0.62, H * 0.55, Math.max(W, H) * 0.8);
+      wash.addColorStop(0, css(look.glow, 0.26 * breath));
+      wash.addColorStop(1, css(look.glow, 0));
+      g.fillStyle = wash;
+      g.fillRect(0, 0, W, H);
+    }
+
+    if (!this.c) return;
+
+    // 2 · Quiet surprise: a rare delicate shooting star crossing on scene turns
+    for (const cm of this.comets) {
+      const rel = t - cm.t;
+      if (rel < 0 || rel > cm.dur) continue;
+      const u = rel / cm.dur;
+      const ease = 1 - Math.pow(1 - u, 1.8);
+      const dist = cm.len * Math.max(W, H) * ease;
+      const hx = cm.x0 * W + Math.cos(cm.ang) * dist;
+      const hy = cm.y0 * H + Math.sin(cm.ang) * dist;
+      const tailLen = Math.min(dist, 165 * dpr);
+      const tx = hx - Math.cos(cm.ang) * tailLen;
+      const ty = hy - Math.sin(cm.ang) * tailLen;
+      const fade = Math.sin(Math.PI * u);
+      const gr = g.createLinearGradient(tx, ty, hx, hy);
+      gr.addColorStop(0, css(look.tint, 0));
+      gr.addColorStop(0.7, css(look.tint, fade * 0.28));
+      gr.addColorStop(1, `rgba(255,252,244,${(fade * 0.85).toFixed(3)})`);
+      g.strokeStyle = gr;
+      g.lineWidth = 1.6 * dpr;
+      g.lineCap = 'round';
+      g.beginPath(); g.moveTo(tx, ty); g.lineTo(hx, hy); g.stroke();
+      const spr = this.sprite(look.tint);
+      if (spr) {
+        const r = (10 + 10 * fade) * dpr;
+        g.globalAlpha = fade * 0.8;
+        g.drawImage(spr, hx - r, hy - r, r * 2, r * 2);
+        g.globalAlpha = 1;
+      }
+    }
+
+    const pps = W / 25;
+    const lookAhead = 6.5;
+    const lookBack = W / (pps * 0.70) + 2;
+    const edge = (x) => clamp(x / (W * 0.16), 0, 1);
+    const S = this.short;
+    const heads = [];
+
+    // 3 · Sleeping stars gliding freely across the whole sky before waking up to be heard
+    // (No vertical line, no fixed nozzle: each star inhales softly right where its own depth carries it.)
+    for (let i = lowerBound(S, t + 0.001); i < S.length && S[i].t <= t + lookAhead; i++) {
+      const s = S[i];
+      const kind = KIND[s.fam];
+      if (this.hidden(s) || kind === 'room' || kind === 'haze') continue;
+      const dt = s.t - t;
+      const { anchor, speedMul } = this.depthOf(s);
+      const x = anchor + dt * pps * speedMul;
+      if (x > W + 40 * dpr) continue;
+      const y = this.y(s.pts[0][1]);
+      const wake = Math.exp(-dt / 1.55);
+      const fadeIn = clamp((lookAhead - dt) / 2.2, 0, 1);
+      const colr = mix(this.cols[s.v], look.tint, 0.58 * (1 - wake * 0.65));
+      const al = fadeIn * (0.04 + 0.42 * wake * wake) * (0.55 + 0.45 * s.vel);
+      const spr = this.sprite(colr);
+      const r = (2.8 + 14 * wake * wake) * dpr * (0.65 + 0.35 * s.vel);
+      g.globalAlpha = clamp(al * 1.35, 0, 0.82);
+      if (spr) g.drawImage(spr, x - r, y - r, r * 2, r * 2);
+      if (wake > 0.28) {
+        g.globalAlpha = clamp(al * 0.9, 0, 0.72);
+        g.fillStyle = css(mix(colr, [255, 252, 244], 0.68));
+        g.beginPath(); g.arc(x, y, (0.6 + 1.2 * wake) * dpr, 0, Math.PI * 2); g.fill();
+      }
+      g.globalAlpha = 1;
+    }
+
+    // 4 · Living stars (struck notes drift freely and bloom) + silky breathing ribbons (bowed/sung/blown)
+    const from = lowerBound(S, t - lookBack - this.maxD);
+    const drawNote = (s) => {
+      const end = s.t + s.d;
+      const kind = KIND[s.fam];
+      if (kind === 'room') return;
+      const dim = this.hidden(s) ? 0.14 : 1;
+      const colr = this.cols[s.v];
+      const { anchor, speedMul } = this.depthOf(s);
+      const sp = pps * speedMul;
+
+      // Struck notes (piano, harp, bell, glass, bass, etc.): a real drifting star that opens right in space
+      if (kind === 'star') {
+        const rel = t - s.t;
+        if (rel < 0) return;
+        const tau = DECAY[s.inst] || 0.85;
+        const maxLife = Math.max(s.d + 0.9, tau * 6.5);
+        if (rel > maxLife) return;
+        const x = anchor - rel * sp;
+        if (x < -80 * dpr || x > W + 80 * dpr) return;
+        const y = this.y(s.pts[0][1]);
+        const lv = this.level(s, rel);
+        if (lv < 0.006) return;
+        const bloom = 1 - Math.exp(-rel / 0.055);
+        // Perceptual brightness lift so tender piano notes shine unmistakably above the still sky
+        const glow = clamp(Math.pow(lv, 0.56) * bloom * dim * edge(x), 0, 1);
+        if (glow < 0.02) return;
+
+        // Silky fading stardust wake trailing behind the gliding star (to the right)
+        const desiredTail = (26 + 96 * Math.pow(glow, 0.72) * (0.7 + 0.3 * s.vel)) * dpr;
+        const tailLen = Math.min(desiredTail, Math.max(10 * dpr, rel * sp * 1.35));
+        if (tailLen > 2 * dpr) {
+          const tg = g.createLinearGradient(x, y, x + tailLen, y);
+          tg.addColorStop(0, css(mix(colr, [255, 252, 244], 0.42), clamp(glow * 0.68, 0, 0.78)));
+          tg.addColorStop(0.28, css(colr, clamp(glow * 0.34, 0, 0.44)));
+          tg.addColorStop(1, css(colr, 0));
+          g.strokeStyle = tg;
+          g.lineWidth = (1.3 + 2.8 * Math.pow(glow, 0.82)) * dpr;
+          g.lineCap = 'round';
+          g.beginPath(); g.moveTo(x, y); g.lineTo(x + tailLen, y); g.stroke();
+        }
+
+        // Luminous voice-colored star halo + crisp warm pinpoint core
+        const spr = this.sprite(colr);
+        const r = (16 + 56 * Math.pow(glow, 0.72)) * dpr;
+        g.globalAlpha = clamp(glow * 0.96, 0, 1);
+        if (spr) g.drawImage(spr, x - r, y - r, r * 2, r * 2);
+        g.globalAlpha = 1;
+        g.fillStyle = css(mix(colr, [255, 252, 244], 0.78), clamp(glow, 0, 1));
+        g.beginPath(); g.arc(x, y, (1.4 + 3.0 * Math.pow(glow, 0.82)) * dpr, 0, Math.PI * 2); g.fill();
+
+        // Delicate softly-tilted cross-glint (never aligned into a ruler across simultaneous stars)
+        if (s.vel > 0.22 && rel < 1.05) {
+          const f = rel / 1.05;
+          const tilt = (hash(s.id * 9.31) - 0.5) * 0.75;
+          const fl = (1 - f) * bloom * (12 + 22 * Math.pow(s.vel, 0.65)) * dpr;
+          const ca = Math.cos(tilt), sa = Math.sin(tilt);
+          g.strokeStyle = css(mix(colr, [255, 252, 244], 0.82), (1 - f) * (1 - f) * 0.62 * dim);
+          g.lineWidth = 0.9 * dpr;
+          g.lineCap = 'round';
+          g.beginPath();
+          g.moveTo(x - ca * fl, y - sa * fl); g.lineTo(x + ca * fl, y + sa * fl);
+          g.moveTo(x + sa * fl * 0.75, y - ca * fl * 0.75); g.lineTo(x - sa * fl * 0.75, y + ca * fl * 0.75);
+          g.stroke();
+        }
+        if (glow > 0.04) heads.push({ s, x, y, lv: glow, colr, kind });
+        return;
+      }
+
+      // Bowed / sung / blown / haze notes: continuous silk melody ribbon per voice plane
+      const tail = kind === 'haze' ? 3.2 : 1.1;
+      if (s.t > t || end + tail < t - lookBack) return;
+      const tEnd = Math.min(t, end + tail);
+      const t0 = Math.max(s.t, t - lookBack);
+      if (tEnd <= t0) return;
+
+      const X = (tt) => anchor - (t - tt) * sp;
+      const step = ((kind === 'line' ? 1.5 : 3.2) * dpr) / sp;
+      const n = Math.min(1400, Math.ceil((tEnd - t0) / step) + 1);
+      const xs = this.xs, ys = this.ys, ws = this.ws;
+      let maxW = 0;
+      const vibD = kind === 'line' ? (s.words && s.words.still ? 0 : (0.12 + 0.2 * (s.vib || 0.6)) * (s.words && s.words.wide ? 1.7 : 1)) : 0;
+      const wScale = (kind === 'haze' ? 22 : 8.5) * dpr;
+      for (let i = 0; i < n; i++) {
+        const tt = Math.min(tEnd, t0 + i * step);
+        const rel = tt - s.t;
+        const m = pitchAt(s.pts, rel);
+        let wob = 0;
+        if (vibD) {
+          const ve = clamp((rel - 0.3) / 0.8, 0, 1) * (rel < s.d ? 1 : 0.4);
+          wob = Math.sin(rel * 2 * Math.PI * (sp / (28 * dpr)) + s.id) * (0.5 + 3.5 * vibD) * dpr * ve;
+        }
+        const lv = this.level(s, rel);
+        // Smooth organic taper at the very front so the ribbon spins out softly from light, never cut flat
+        const noseTaper = tEnd >= t - 0.001 ? clamp((t - tt) / (kind === 'haze' ? 0.55 : 0.24), 0, 1) : 1;
+        const sNose = 0.28 + 0.72 * (noseTaper * noseTaper * (3 - 2 * noseTaper));
+        xs[i] = X(tt); ys[i] = this.y(m) + wob;
+        ws[i] = 0.4 * dpr + wScale * Math.pow(lv, 0.9) * sNose;
+        if (ws[i] > maxW) maxW = ws[i];
+      }
+      if (maxW < 0.35 * dpr) return;
+
+      const xa = xs[0], xb = xs[n - 1];
+      const liveHead = tEnd >= t - 0.001;
+      const fade = (age) => Math.exp(-age / 9.5);
+      for (const pass of [0, 1]) {
+        const k = pass === 0 ? (kind === 'haze' ? 4.2 : 3.4) : 1;
+        const base = pass === 0 ? (kind === 'haze' ? 0.09 : 0.11) : kind === 'haze' ? 0.14 : 0.78;
+        const hwA = (ws[0] * k) / 2;
+        const hwB = (ws[n - 1] * k) / 2;
+        const capA = Math.min(hwA * 1.2, pass === 0 ? 18 * dpr : 10 * dpr);
+        const capB = liveHead ? Math.min(hwB * 1.6, pass === 0 ? 22 * dpr : 12 * dpr) : Math.min(hwB * 1.1, 10 * dpr);
+        const grad = g.createLinearGradient(xa - capA, 0, xb + capB, 0);
+        grad.addColorStop(0, css(colr, 0));
+        grad.addColorStop(Math.min(0.45, Math.max(0.05, (xa + capA * 0.5 - (xa - capA)) / Math.max(1, xb + capB - (xa - capA)))), css(colr, base * fade(t - t0) * edge(xa) * dim));
+        grad.addColorStop(Math.min(0.92, Math.max(0.55, (xb - (xa - capA)) / Math.max(1, xb + capB - (xa - capA)))), css(pass === 1 ? mix(colr, [255, 252, 244], 0.24) : colr, base * fade(t - tEnd) * edge(xb) * dim * (liveHead ? 0.85 : 1)));
+        grad.addColorStop(1, css(colr, 0));
+        g.fillStyle = grad;
+        g.beginPath();
+        g.moveTo(xs[0], ys[0] - hwA);
+        for (let i = 1; i < n; i++) g.lineTo(xs[i], ys[i] - (ws[i] * k) / 2);
+        const cB = 0.5523;
+        g.bezierCurveTo(xb + capB * cB, ys[n - 1] - hwB, xb + capB, ys[n - 1] - hwB * cB, xb + capB, ys[n - 1]);
+        g.bezierCurveTo(xb + capB, ys[n - 1] + hwB * cB, xb + capB * cB, ys[n - 1] + hwB, xb, ys[n - 1] + hwB);
+        for (let i = n - 2; i >= 0; i--) g.lineTo(xs[i], ys[i] + (ws[i] * k) / 2);
+        g.bezierCurveTo(xa - capA * cB, ys[0] + hwA, xa - capA, ys[0] + hwA * cB, xa - capA, ys[0]);
+        g.bezierCurveTo(xa - capA, ys[0] - hwA * cB, xa - capA * cB, ys[0] - hwA, xa, ys[0] - hwA);
+        g.closePath();
+        g.fill();
+      }
+      const rel = t - s.t;
+      const lvNow = this.level(s, rel);
+      if (lvNow > 0.015 && liveHead) {
+        const spr = this.sprite(colr);
+        const r = (10 + 42 * Math.pow(lvNow * dim, 0.82)) * dpr * (kind === 'haze' ? 1.4 : 1);
+        g.globalAlpha = clamp(lvNow * dim * (kind === 'haze' ? 0.42 : 0.88), 0, 1);
+        if (spr) g.drawImage(spr, xb - r, ys[n - 1] - r, r * 2, r * 2);
+        g.globalAlpha = 1;
+        heads.push({ s, x: xb, y: ys[n - 1], lv: lvNow * dim, colr, kind });
+      }
+    };
+    for (let i = from; i < S.length && S[i].t <= t; i++) drawNote(S[i]);
+    for (const s of this.long) drawNote(s);
+
+    if (opts.labels) {
+      g.globalCompositeOperation = 'source-over';
+      g.font = `${11 * dpr}px ui-sans-serif, system-ui, sans-serif`;
+      const done = new Set();
+      for (const h of heads) {
+        if (done.has(h.s.v)) continue;
+        done.add(h.s.v);
+        g.fillStyle = css(h.colr, 0.78);
+        g.fillText(this.c.voices[h.s.v].name, h.x + 14 * dpr, h.y - 10 * dpr);
+      }
+    }
+  }
+}
+
+root.MelodyView = { View, WALLPAPERS };
+})(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -1,0 +1,262 @@
+melody: 1
+title: Someone Already Ordered Yours
+by: DeepSeek
+tempo: 132
+key: E major
+room: night 1.18
+look: night
+seed: 121906
+
+voice down:    piano   sample=upright pan=0.08  bright=0.43 vol=1.00 loose=0.60 space=0.52 color=#ffd79a
+voice up:      piano   sample=upright pan=-0.13 bright=0.31 vol=0.88 loose=0.26 space=0.46 color=#9ba9d6
+voice desk:    keys    pan=0.20  bright=0.50 vol=0.48 loose=0.38 space=0.50 color=#7d8fc4
+voice clock:   tick    pan=0.30  vol=0.24 space=0.30 color=#b7c4e8
+voice spark:   glass   sample=glock pan=0.34 vol=0.30 space=0.80 color=#e9fbff
+voice someone: viola   sample=violas pan=-0.22 vol=0.88 loose=0.45 space=0.62 color=#c2b2ff
+voice singer:  violin  sample=solo pan=0.10  vib=0.68 vol=1.20 loose=0.24 space=0.62 color=#ffb18c
+voice earth:   cello   sample=cellos pan=-0.04 vol=0.84 loose=0.38 space=0.57 color=#d18d78
+voice harp:    harp    sample=harp pan=0.24  vol=0.66 loose=0.58 space=0.54 color=#8fdfd5
+voice bass:    bass    sample=pizz pan=0.02  vol=0.60 loose=0.42 space=0.38 color=#8fa6c9
+voice air:     strings sample=ensemble pan=-0.08 bright=0.24 vol=0.52 loose=0.50 space=0.78 color=#9a90d2
+voice friend:  flute   sample=flute pan=0.22 bright=0.32 vol=0.95 loose=0.50 space=0.68 muffle=0.18 color=#f1efc0
+
+phrase say-head:
+  B4:1/2 E5:1/2 G#5:1+1/2 F#5:1/2 |
+  E5:1/2 C#5:1/2 B4:2 |
+  B4:1/2 E5:1/2 G#5:1 A5:1/2 G#5:1/2 |
+  F#5:1/2 E5:1/2 D#5:1 C#5:1/2 B4:1/2
+
+phrase say-rise:
+  E5:1/2 G#5:1/2 B5:1 A5:1/2 G#5:1/2 |
+  F#5:1/2 A5:1/2 G#5:1 F#5:1/2 E5:1/2 |
+  D#5:1/2 F#5:1/2 A5:1 G#5:1/2 F#5:1/2
+
+phrase say-open:
+  E5:1/2 D#5:1/2 C#5:1 B4:1
+
+phrase say-home:
+  E5:1/2 D#5:1/2 E5:2
+
+phrase say-a: say-head say-rise say-open
+phrase say-b: say-head say-rise say-home
+
+phrase bow-head:
+  ( B4:1/2 E5:1/2 G#5:1+1/2(mp<mf>mp bloom) F#5:1/2 ) |
+  ( E5:1/2 C#5:1/2 B4:2(mf>mp still) ) |
+  ( B4:1/2 E5:1/2 G#5:1 A5:1/2 G#5:1/2 ) |
+  ( F#5:1/2 E5:1/2 D#5:1 C#5:1/2 B4:1/2 )
+
+phrase bow-rise:
+  ( E5:1/2 G#5:1/2 B5:1 A5:1/2 G#5:1/2 ) |
+  ( F#5:1/2 A5:1/2 G#5:1 F#5:1/2 E5:1/2 ) |
+  ( D#5:1/2 F#5:1/2 A5:1 G#5:1/2 F#5:1/2 )
+
+phrase bow-open:
+  ( E5:1/2 D#5:1/2 C#5:1 B4:1 )
+
+phrase bow-home:
+  ( E5:1/2 D#5:1/2 E5:2(f>p wide) )
+
+phrase bow-a: bow-head bow-rise bow-open
+phrase bow-b: bow-head bow-rise bow-home
+
+phrase sky-line:
+  ( B3:1+1/2 E4:1/2 F#4:1 G#4:1 ) B4:3(p<mf>mp bloom) G#4:1 |
+  ( A4:1+1/2 G#4:1/2 F#4:1 E4:1 ) F#4:2 E4:2(pp<p>ppp wide)
+
+phrase somewhere-a:
+  ( B3:1+1/2 E4:1/2 F#4:1 ) |
+  ( G#4:1+1/2 E4:1/2 C#4:1 ) |
+  ( A4:1+1/2 G#4:1/2 F#4:1 ) |
+  ( E4:1+1/2 F#4:1/2 B4:1 ) |
+  ( B4:3(p<mf>mp bloom) ) |
+  ( A4:1+1/2 G#4:1/2 F#4:1 ) |
+  ( F#4:1+1/2 G#4:1/2 B4:1 ) |
+  ( G#4:3(pp<mp>p wide) )
+
+phrase study:
+  C#3:1/2 G#3:1/2 C#4:1/2 E4:1/2 G#4:1/2 E4:1/2 C#4:1/2 G#3:1/2 |
+  A2:1/2 E3:1/2 A3:1/2 C#4:1/2 E4:1/2 C#4:1/2 A3:1/2 E3:1/2 |
+  E3:1/2 B3:1/2 E4:1/2 G#4:1/2 B4:1/2 G#4:1/2 E4:1/2 B3:1/2 |
+  { B2:1/2 F#3:1/2 B3:1/2 D#4:1/2 F#4:1/2 D#4:1/2 B3:1/2 F#3:1/2 |
+    B2:1/2 F#3:1/2 B3:1/2 D#4:1/2 F#4:1/2 D#4:1/2 B3:1/2 B4:1/2 }
+
+phrase work-a:
+  G#4:1/2 C#5:1/2 E5:1+1/2 D#5:1/2 C#5:1 |
+  B4:1/2 A4:1/2 G#4:3 |
+  G#4:1/2 C#5:1/2 E5:1 F#5:1/2 E5:1/2 D#5:1 |
+  C#5:1/2 B4:1/2 A4:1 G#4:2 |
+  G#4:1/2 C#5:1/2 E5:1+1/2 D#5:1/2 C#5:1 |
+  B4:1/2 A4:1/2 G#4:2 E4:1 |
+  A4:1/2 B4:1/2 C#5:1 D#5:1/2 C#5:1/2 B4:1 |
+  A4:1/2 G#4:1/2 F#4:1 G#4:2
+
+phrase work-b:
+  G#4:1/2 C#5:1/2 E5:1+1/2 D#5:1/2 C#5:1 |
+  B4:1/2 A4:1/2 G#4:1 _:2
+
+phrase upper-pad:
+  [C#3 G#3]:4 | [A2 E3]:4 | [E3 B3]:4 | [B2 F#3]:4
+
+phrase bass-groove:
+  E2:1+1/2 B2:1/2 E3:1 |
+  C#2:1+1/2 G#2:1/2 C#3:1 |
+  A1:1+1/2 E2:1/2 A2:1 |
+  B1:1+1/2 F#2:1/2 B2:1 |
+  E2:1+1/2 B2:1/2 E3:1 |
+  A1:1+1/2 E2:1/2 A2:1 |
+  B1:1+1/2 F#2:1/2 B2:1 |
+  E2:1+1/2 B2:1/2 E3:1
+
+phrase harp-groove:
+  E3:1/2 B3:1/2 E4:1/2 G#4:1/2 B4:1/2 G#4:1/2 |
+  C#3:1/2 G#3:1/2 C#4:1/2 E4:1/2 G#4:1/2 E4:1/2 |
+  A2:1/2 E3:1/2 A3:1/2 C#4:1/2 E4:1/2 C#4:1/2 |
+  B2:1/2 F#3:1/2 B3:1/2 D#4:1/2 F#4:1/2 D#4:1/2 |
+  E3:1/2 B3:1/2 E4:1/2 G#4:1/2 B4:1/2 G#4:1/2 |
+  A2:1/2 E3:1/2 A3:1/2 C#4:1/2 E4:1/2 C#4:1/2 |
+  B2:1/2 F#3:1/2 B3:1/2 D#4:1/2 F#4:1/2 D#4:1/2 |
+  E3:1/2 B3:1/2 E4:1/2 G#4:1/2 B4:1/2 { G#4:1/2 | E5:1/2 }
+
+phrase pad-groove:
+  [E3 B3]:3 | [C#3 G#3]:3 | [A2 E3]:3 | [B2 F#3]:3 |
+  [E3 B3]:3 | [A2 E3]:3 | [B2 F#3]:3 | [E3 B3]:3
+
+phrase bass-g:
+  G2:1+1/2 D3:1/2 G3:1 |
+  E2:1+1/2 B2:1/2 E3:1 |
+  C2:1+1/2 G2:1/2 C3:1 |
+  D2:1+1/2 A2:1/2 D3:1 |
+  G2:1+1/2 D3:1/2 G3:1 |
+  C2:1+1/2 G2:1/2 C3:1 |
+  D2:1+1/2 A2:1/2 D3:1 |
+  G2:1+1/2 D3:1/2 G3:1
+
+phrase harp-g:
+  G3:1/2 D4:1/2 G4:1/2 B4:1/2 D5:1/2 B4:1/2 |
+  E3:1/2 B3:1/2 E4:1/2 G4:1/2 B4:1/2 G4:1/2 |
+  C3:1/2 G3:1/2 C4:1/2 E4:1/2 G4:1/2 E4:1/2 |
+  D3:1/2 A3:1/2 D4:1/2 F#4:1/2 A4:1/2 F#4:1/2 |
+  G3:1/2 D4:1/2 G4:1/2 B4:1/2 D5:1/2 B4:1/2 |
+  C3:1/2 G3:1/2 C4:1/2 E4:1/2 G4:1/2 E4:1/2 |
+  D3:1/2 A3:1/2 D4:1/2 F#4:1/2 A4:1/2 F#4:1/2 |
+  G3:1/2 D4:1/2 G4:1/2 B4:1/2 { D5:1/2 B4:1/2 | D5:1/2 G5:1/2 }
+
+phrase pad-g:
+  [G3 D4]:3 | [G3 B3]:3 | [G3 E4]:3 | [A3 F#4]:3 |
+  [G3 D4]:3 | [G3 E4]:3 | [A3 F#4]:3 | [G3 D4]:3
+
+phrase hold:
+  ( D5:1/2 G5:1/2~ B5:4(p<mf>mp bloom) ) A5:1 |
+  ( G5:1/2 E5:1/2 D5:5(p<mp>pp still) ) |
+  ( D5:1/2 G5:1/2 B5:2 C6:1 B5:2 ) |
+  ( A5:1/2 G5:1/2 F#5:2~ E5:1 D5:2 ) |
+  ( G5:1/2 B5:1/2 D6:2(mp<mf>mp bloom) C6:1 B5:2 ) |
+  ( A5:1/2 C6:1/2 B5:2 A5:1 G5:2 ) |
+  ( F#5:1/2 A5:1/2 C6:2 B5:1 A5:2(mp<mf>p) ) |
+  ( G5:1/2 F#5:1/2 G5:5(p<mp>pp wide) )
+
+phrase hush:
+  ped G2:1+1/2 D3:1+1/2 G3:1+1/2 B3:1+1/2 |
+  ped E2:1+1/2 B2:1+1/2 E3:1+1/2 G3:1+1/2 |
+  ped C2:1+1/2 G2:1+1/2 C3:1+1/2 E3:1+1/2 |
+  ped D2:1+1/2 A2:1+1/2 D3:1+1/2 F#3:1+1/2 |
+  ped G2:1+1/2 D3:1+1/2 G3:1+1/2 B3:1+1/2 |
+  ped C2:1+1/2 G2:1+1/2 C3:1+1/2 E3:1+1/2 |
+  ped D2:1+1/2 A2:1+1/2 D3:1+1/2 F#3:1+1/2 |
+  ped [G2 D3 G3 B3]:6/ unped
+
+phrase earth-slow:
+  G2:6(pp<p>pp) | E2:6(p) | C2:6(p<mf>p) | D2:6(pp) |
+  G2:6(p) | C2:6(p) | D2:6(p<mp>p) | G2:6(pp<p>ppp)
+
+phrase air-slow:
+  [G3 D4 B4]:6(pp<p>pp) | [G3 E4 B4]:6(pp) | [G3 E4 C5]:6(p) | [A3 F#4 D5]:6(pp) |
+  [G3 D4 B4]:6(p) | [G3 E4 C5]:6(pp) | [A3 F#4 D5]:6(p) | [G3 D4 B4]:6(pp<p>ppp)
+
+phrase march-home:
+  ped E3:1/2 B3:1/2 E4:1/2 G#4:1/2 B4:1/2 G#4:1/2 |
+  ped C#3:1/2 G#3:1/2 C#4:1/2 E4:1/2 G#4:1/2 E4:1/2 |
+  ped A2:1/2 E3:1/2 A3:1/2 C#4:1/2 E4:1/2 C#4:1/2 |
+  ped B2:1/2 F#3:1/2 B3:1/2 D#4:1/2 F#4:1/2 D#4:1/2 |
+  ped E3:1/2 B3:1/2 E4:1/2 G#4:1/2 B4:1/2 G#4:1/2 |
+  ped A2:1/2 E3:1/2 A3:1/2 C#4:1/2 E4:1/2 C#4:1/2 |
+  ped B2:1/2 F#3:1/2 B3:1/2 D#4:1/2 F#4:1/2 D#4:1/2 |
+  ped E3:1/2 B3:1/2 E4:1/2 G#4:1/2 B4:1/2 E5:1/2 unped
+
+phrase harp-spark:
+  _:2 ( B4:1/2 E5:1/2 ) |
+  _:2 ( G#4:1/2 E5:1/2 ) |
+  _:2 ( A4:1/2 E5:1/2 ) |
+  _:2 ( F#4:1/2 B4:1/2 ) |
+  _:2 ( B4:1/2 E5:1/2 ) |
+  _:2 ( A4:1/2 E5:1/2 ) |
+  _:2 ( F#4:1/2 B4:1/2 ) |
+  _:2 ( B4:1/2 E5:1/2 )
+
+scene "1" tempo=92 look=night length=15 lead=down
+  down: p say-head _:3
+  air: ppp [E3 B3]:15(ppp<pp>ppp)
+  spark: pp at=13 ( B5:1/2 E6:1/2 )
+
+scene "2" tempo=108 look=screen length=44 lead=up
+  up: mp < work-a mf work-b
+  desk: p study*3
+  clock: p { _:3 A5:1 }*11
+  air: p upper-pad*3
+  spark: at=40 p ( B5:1/2 E6:1/2 )
+
+scene "3" tempo=76 look=space length=17 lead=someone
+  someone: mp sky-line
+  down: pp ped [E2 B2 G#3]:4/ [A2 E3 C#4]:4/ [A2 E3 F#4]:4/ [E2 B2 G#3]:4/ unped
+  air: pp [E3 B3]:8(pp<p>pp) [A3 E4]:4(mp) [E3 B3]:4(p>pp)
+
+scene "4" tempo=132 look=amber length=54 lead=down
+  down: _:6 mp say-a mf say-b
+  bass: p E2:1+1/2 B2:1/2 E3:1 | B1:1+1/2 F#2:1/2 B2:1 | mp bass-groove bass-groove
+  harp: pp E3:1/2 B3:1/2 E4:1/2 G#4:1/2 B4:1/2 G#4:1/2 |
+        B2:1/2 F#3:1/2 B3:1/2 D#4:1/2 F#4:1/2 D#4:1/2 |
+        p harp-groove mp harp-groove
+  air: pp [E3 B3]:3 [B2 F#3]:3 p pad-groove mp pad-groove
+  spark: p at=12 { _:5 E6:1 | _:5 B5:1 | _:6 }*6
+
+scene "5" tempo=132 key=G-major look=dusk length=30 lead=singer
+  singer: _:6 mf bow-a(+3)
+  bass: p G2:1+1/2 D3:1/2 G3:1 | D2:1+1/2 A2:1/2 D3:1 | mp bass-g
+  harp: pp G3:1/2 D4:1/2 G4:1/2 B4:1/2 D5:1/2 B4:1/2 |
+        D3:1/2 A3:1/2 D4:1/2 F#4:1/2 A4:1/2 F#4:1/2 |
+        pp harp-g
+  air: pp [G3 D4]:3 [A3 F#4]:3 mp pad-g
+  spark: p ( D6:1/2 G6:1/2 ) at=3 ( D6:1/2 G6:1/2 )
+         at=6 { _:5 E6:1 | _:5 B5:1 | _:6 }*4
+
+scene "6" tempo=72 key=G-major look=late length=60 stay lead=singer
+  singer: at=6 mp hold
+  down: pp ped [G2 D3 G3 B3]:6/ unped at=6 hush
+        pp at=54 ped [G2 D3 B3 E4]:6/ unped
+  earth: pp [G2 D3]:6(p>ppp) at=6 p earth-slow at=54 pp G2:6(p>ppp)
+  air: pp [G3 D4 B4]:6(ppp<pp>ppp) at=6 pp air-slow at=54 pp [G3 D4 B4]:6(pp>ppp)
+  spark: p at=12 { D6:1 | B5:1 | _:1 } at=24 { G6:1 | D6:1 | _:1 }
+         at=36 { B5:1 | D6:1 | _:1 } at=48 { G6:1 | B5:1 | _:1 }
+
+scene "7" tempo=132 look=dawn length=54 lead=singer
+  singer: _:6 mf bow-a mf bow-b
+  someone: _:6 mp somewhere-a mf somewhere-a
+  down: vol=0.82 p ped E3:1/2 B3:1/2 E4:1/2 G#4:1/2 B4:1/2 G#4:1/2 |
+        ped B2:1/2 F#3:1/2 B3:1/2 D#4:1/2 F#4:1/2 D#4:1/2 |
+        pp march-home p march-home
+  harp: _:6 p harp-spark mp harp-spark
+  bass: p E2:1+1/2 B2:1/2 E3:1 | B1:1+1/2 F#2:1/2 B2:1 | p bass-groove mp bass-groove
+  air: pp [E3 B3]:3 [B2 F#3]:3 p pad-groove mp pad-groove
+  spark: p at=6 { _:5 E6:1 | _:5 B5:1 | _:6 }*8
+
+scene "8" tempo=84 look=#111827/#d9a373 length=36 lead=down+singer+friend
+  down: vol=1 pp ped [E2 B2 E3 G#3 B3 E4]:6/ unped p say-head
+        pp at=18 E2:1+1/2 B2:1+1/2 E3:1+1/2 G#3:1+1/2
+        at=30 pp ped [E2 B2 E3 G#3 B3 F#4]:6/ unped
+  singer: at=18 mp ( E5:1/2 D#5:1/2 E5:5(p<mf>mp wide) )
+  friend: at=24 mp ( B4:1/2 E5:1/2 G#5:1+1/2 F#5:1/2 ) ( E5:1/2 C#5:1/2 B4:2 )
+  earth: pp [E2 B2]:6(p>ppp) at=18 pp E2:6(pp) at=30 pp [E2 B2]:6(pp<p>ppp)
+  air: pp [E3 B3 G#4]:6(ppp<pp>ppp) at=6 pp [E3 B3]:12(ppp<pp>ppp) at=18 pp [E3 B3 G#4]:6(pp)
+       at=30 pp [E3 B3 F#4 G#4]:6(ppp<mp>ppp)
+  spark: at=30 pp E6:1 at=31.5 { B6:1 | E6:1 | _:1 }

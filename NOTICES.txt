@@ -1,3 +1,6 @@
+Melody of Life v0.1.0 was released under the following terms.
+This notice is retained for material from that release.
+
 MIT License
 
 Copyright (c) 2026 Melody of Life contributors

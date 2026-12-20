@@ -9,13 +9,14 @@ const guide = 'https://raw.githubusercontent.com/gg686-jkl/melody-of-life/main/L
 assert.equal(Object.keys(L.INSTRUMENTS).length, 22);
 for (const name of Object.keys(L.INSTRUMENTS)) assert(manual.includes('`' + name + '`'), name);
 for (const language of ['en','zh-Hans']) {
-  for (const inline of [false, true]) {
-    const text = prompts.create({ language, manual: inline ? manual : '' });
+  for (const recap of [false, true]) for (const inline of [false, true]) {
+    const text = prompts.create({ language, recap, manual: inline ? manual : '' });
     assert.equal(/\p{Script=Han}/u.test(text), language === 'zh-Hans');
-    assert(text.includes('2026'));
+    assert.equal(text.includes('2026'), recap);
     assert.equal(text.includes(guide), !inline);
     assert.equal(text.includes(manual), inline);
-    assert.match(text, /confirmation|确认/);
+    if (recap) assert.match(text, /confirmation|确认/);
+    else assert.match(text, /my story|我的故事/);
     assert.match(text, /personal details|私人信息/);
   }
 }
@@ -26,4 +27,4 @@ for (const text of [score, '"' + escaped + '"', 'Here you go\n```melody\n' + sco
   assert.equal(prompts.pastedScore(text), score);
 }
 assert.deepEqual(L.compile(score).warnings, []);
-console.log('4 prompt combinations and pasted-score checks passed.');
+console.log('8 prompt combinations and pasted-score checks passed.');

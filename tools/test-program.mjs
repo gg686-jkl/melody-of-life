@@ -32,6 +32,10 @@ console.log('Verified the embedded program and privacy checks for ' + data.piece
 
 assert.equal(data.pieces.length, 4);
 assert(!('readme' in data));
+assert(html.includes('# Train Me License'));
+assert(html.includes('Melody of Life v0.1.0 was released'));
+assert(!html.includes('id="year-open">What did your 2026'));
+assert(html.includes("location.hash === '#compose'"));
 assert.equal(data.language, read('LANGUAGE.md'));
 const bank = {...JSON.parse(read('assets/chamber.json')), ...JSON.parse(read('assets/solo.json'))};
 if (process.argv.includes('--pages')) {

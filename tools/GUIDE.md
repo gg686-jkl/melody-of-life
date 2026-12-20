@@ -2,6 +2,12 @@
 
 [Listen online](https://gg686-jkl.github.io/melody-of-life/) or open a local copy. A score is a plain text `.mld` file. You can write one yourself using the [composer’s guide](../LANGUAGE.md).
 
+## Compose with an agent
+
+[Open the prompt](https://gg686-jkl.github.io/melody-of-life/#compose). Bring a memory, a made-up world, a letter, or anything you want to hear. Try Agent mode on a computer. If the agent can’t reach the guide, choose **Full manual** and copy again.
+
+One example for the end of the year is [What did your 2026 sound like?](https://gg686-jkl.github.io/melody-of-life/#2026). Your agent can suggest a moment from memories it already has. You choose whether to use it.
+
 ## Play offline
 
 With Node.js 22.4 or newer, run `node tools/build.mjs` from the repository root. Open `melody-of-life.html` in a browser. It contains all four scores, the guide and the instruments.

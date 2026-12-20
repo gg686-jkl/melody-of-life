@@ -9,7 +9,7 @@ import { createRequire } from 'node:module';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 
 const require = createRequire(import.meta.url);
 const L = require(path.join(root, 'src/language.js'));
@@ -53,7 +53,9 @@ const safeJs = scripts.replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\
 const data = 'window.MOL_BANK = ' + JSON.stringify(pages ? {} : bank) + ';\nwindow.MOL_DATA = ' + JSON.stringify({ version: VERSION, language: read('LANGUAGE.md'), pieces, archive, packs, roots }).replace(/<\//g, '<\\/').replace(/<!--/g, '<\\!--') + ';';
 
 let html = read('src/shell.html');
-html = html.replace('/*NOTICE*/', () => (fs.existsSync(path.join(root, 'LICENSE')) ? read('LICENSE') : 'Melody of Life') + '\nVSCO 2 Community Edition recordings · CC0 1.0 · see assets/README.md');
+const prefix = fs.existsSync(path.join(root, 'LICENSE.md')) ? '' : 'tools/release/';
+const license = read(prefix + 'LICENSE.md') + '\n' + read(prefix + 'NOTICES.txt');
+html = html.replace('/*NOTICE*/', () => license + '\nVSCO 2 Community Edition recordings · CC0 1.0 · see assets/README.md');
 html = html.replace('/*VERSION*/', VERSION);
 html = html.split('/*STYLE*/').join(read('src/style.css'));
 html = html.replace('/*DATA*/', () => data);

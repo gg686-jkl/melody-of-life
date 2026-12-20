@@ -16,7 +16,7 @@
 *.md
 !/LANGUAGE.md
 !/README.md
-!/TRAIN-ME.md
+!/LICENSE.md
 !/AGENTS.md
 !/assets/README.md
 .env*

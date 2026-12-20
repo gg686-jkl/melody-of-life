@@ -3,17 +3,20 @@
 'use strict';
 const guide = 'https://raw.githubusercontent.com/gg686-jkl/melody-of-life/main/LANGUAGE.md';
 
-function create({ language, manual }) {
+function create({ language, manual, recap = false }) {
   const zh = language === 'zh-Hans';
-  const moment = zh
-    ? '我的 2026，你还记得哪个小瞬间？只用这段对话和已有记忆。不确定就问我，别猜。'
-    : 'What small moment from my 2026 do you remember? Use only this chat and existing memories. If you’re unsure, ask me.';
+  const story = zh
+    ? '请为我的故事写一首无词曲。只用我为这首曲子选的素材。如果还不知道是哪个故事，先问我。你也可以问，之前发生了什么，才让这一刻对我这么重要。'
+    : 'Compose a wordless piece for my story. Use only what I choose to share for this piece. Ask me which story if you’re unsure. You can ask what led up to it, too.';
+  const memory = zh
+    ? '我的 2026，你还记得哪个小瞬间？只用这段对话和已有记忆。不确定就问我，别猜。等我确认后，为那一刻写一首无词曲。'
+    : 'What small moment from my 2026 do you remember? Use only this chat and existing memories. If you’re unsure, ask me. Wait for my confirmation, then compose a wordless piece for that moment.';
   const task = zh
-    ? '等我确认后，按下面的手册为那一刻自由写一首无词曲。从旋律到背景，都由这个故事决定。只返回一个 melody 代码块，里面是去掉私人信息的完整 .mld 乐谱。'
-    : 'Wait for my confirmation. Follow the guide below to write one wordless piece. Let this story shape everything, from the tune to the background. Return only a complete .mld score in a single melody code block. Leave personal details out.';
-  const link = zh ? '请打开这个链接，读不到就请我粘贴手册。' : 'Open this link. If it fails, ask me to paste the guide.';
+    ? '从旋律、伴奏到画面的光，都随故事自由创作。请按手册只返回一个 melody 代码块，里面是去掉私人信息的完整 .mld 乐谱。'
+    : 'Let the story shape everything, from the melody and accompaniment to the light on screen. Use the guide to return one complete .mld score in a melody code block. Leave personal details out.';
+  const link = zh ? '读不到链接就请我粘贴手册。' : 'If the link fails, ask me for the guide.';
   const space = zh ? '' : ' ';
-  return moment + space + task + (manual ? '\n\n' + manual : space + link + '\n' + guide);
+  return (recap ? memory : story) + space + task + (manual ? '\n\n' + manual : space + link + '\n' + guide);
 }
 
 // Some chat clients add Markdown escapes and HTML indentation when copying.

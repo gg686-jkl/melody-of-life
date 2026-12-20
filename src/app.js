@@ -752,13 +752,18 @@ earDialog.onclose = () => {
   if (resumeAfterEar) { resumeAfterEar = false; start(); }
 };
 
+function composeLink() {
+  return location.hash === '#compose' || location.hash === '#2026';
+}
 function currentPrompt() {
   return window.MelodyPrompts.create({
+    recap: location.hash === '#2026',
     language: $('year-language').value,
     manual: $('year-format').value === 'full' ? DATA.language : '',
   });
 }
 function refreshPrompts() {
+  $('year-title').textContent = location.hash === '#2026' ? 'What did your 2026 sound like?' : 'Play your story';
   $('year-status').textContent = 'The player can’t read your chats.';
   $('year-extra').textContent = currentPrompt();
   $('year-extra').lang = $('year-language').value;
@@ -766,7 +771,7 @@ function refreshPrompts() {
   $('year-manual').value = '';
 }
 function kitText() {
-  return DATA.language + '\n\n---\n\n' + 'Write an original wordless piece for the moment I describe. Keep personal details out of the score.';
+  return DATA.language + '\n\n---\n\n' + 'Write an original wordless piece for the story I choose. Keep personal details out of the score.';
 }
 function openYear() {
   closePanels();
@@ -781,7 +786,7 @@ $('year-language').onchange = () => {
 };
 $('year-format').onchange = refreshPrompts;
 $('year').onclose = () => {
-  if (location.hash === '#2026') {
+  if (composeLink()) {
     try { history.replaceState(null, '', app.source.kind === 'builtin' ? '#' + app.source.id : location.pathname + location.search); } catch {}
   }
   $('year-text').value = '';
@@ -954,7 +959,7 @@ function renderPieces() {
     });
   }
   h += '<h3>bring one in</h3>';
-  h += '<button class="wide" id="pc-year">What did your 2026 sound like?</button>';
+  h += '<button class="wide" id="pc-year">Play your story</button>';
   h += '<button class="wide" id="pc-open">open a .mld file…<small>or drop one anywhere on the window</small></button>';
   h += '<button class="wide" id="pc-new">write one here<small>opens the score with a blank page</small></button>';
   h += '<button class="wide" id="pc-kit">copy the composer kit<small>the language and an example, for a fresh AI and a story</small></button>';
@@ -1019,7 +1024,7 @@ function renderMore() {
   h += `<button class="wide" id="m-sound">as sound<small>${mixNames[player.mix]} · WAV</small></button>`;
   if (last) h += `<button class="wide" id="m-moment">${'the moment at '}${clock(last.t)}${', as sound'}<small>from how we got there to a little after</small></button>`;
   h += '<h3>compose</h3>';
-  h += '<button class="wide" id="m-year">What did your 2026 sound like?</button>';
+  h += '<button class="wide" id="m-year">Play your story</button>';
   h += '<button class="wide" id="m-returns">what came back<small>open the composer\'s ear · R</small></button>';
   h += '<button class="wide" id="m-ear">listening notes for the composer<small>save a reading of the sound, with no score or story · .md</small></button>';
   h += '<button class="wide" id="m-photo">a frequency photo of this sound<small>time across, pitch up, loudness as brightness · G</small></button>';
@@ -1410,7 +1415,7 @@ function openHelp() {
   ${k('F', 'full screen')}
   </div>
   <h4>composing</h4>
-  <p>Copy the prompt into an AI agent, confirm a memory, then paste the score here. If the link fails, choose “Full manual” and copy again.</p>
+  <p>Copy the prompt into an AI agent, share a story, then paste the score here. If the link fails, choose “Full manual” and copy again.</p>
   <p>Tested on Linux only. Phone layouts and network conditions were simulated. Reports and pull requests from other platforms are welcome. Please leave personal stories out of examples.</p>
   <p>This instrument plays scores written in a small text language. Copy the <b>composer kit</b> (in ⋯), give it to a fresh AI together with a story, and open the <code>.mld</code> file it writes: drop it on the window. The kit has everything the composer needs, so the conversation can happen anywhere.</p>
   <p>To keep a piece for good, use <b>keep → inside its own page</b>: one .html file with the instrument and the piece together. It needs no network and nothing else.</p>
@@ -1636,7 +1641,7 @@ function frame() {
 /* ------------------------------------------------------------ begin */
 
 function openLinkedPiece() {
-  if (location.hash === '#2026') { openYear(); return true; }
+  if (composeLink()) { openYear(); return true; }
   const pc = DATA.pieces.find(p => p.id === location.hash.slice(1));
   if (!pc) return false;
   closePanels();
@@ -1645,12 +1650,12 @@ function openLinkedPiece() {
 }
 app.margins = store.get('margins', false);
 (function begin() {
-  const year = location.hash === '#2026';
+  const promptLink = composeLink() ? location.hash : '';
   const emb = embedded();
   if (emb) { openPiece(emb, { kind: 'embedded', id: 'embedded', title: titleOf(emb) }); requestAnimationFrame(frame); return; }
   window.addEventListener('hashchange', openLinkedPiece);
-  if (!year && openLinkedPiece()) { requestAnimationFrame(frame); return; }
-  const last = year ? null : store.get('last', null);
+  if (!promptLink && openLinkedPiece()) { requestAnimationFrame(frame); return; }
+  const last = promptLink ? null : store.get('last', null);
   if (last?.kind === 'archive') {
     const pc = DATA.archive?.find(p => p.id === last.id);
     if (pc) { openPiece(pc.text, last); requestAnimationFrame(frame); return; }
@@ -1660,8 +1665,8 @@ app.margins = store.get('margins', false);
   if (last && last.kind === 'builtin') pc = DATA.pieces.find((p) => p.id === (last.id === 'the-other-sunday-chamber' ? 'the-other-sunday' : last.id)) || pc;
   if (pc) openPiece(pc.text, { kind: 'builtin', id: pc.id, title: pc.title });
   else openPiece(BLANK, { kind: 'scratch', id: 'blank', title: 'A new piece' });
-  if (year) {
-    try { history.replaceState(null, '', '#2026'); } catch {}
+  if (promptLink) {
+    try { history.replaceState(null, '', promptLink); } catch {}
     openYear();
   }
   requestAnimationFrame(frame);

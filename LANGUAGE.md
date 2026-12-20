@@ -1,6 +1,6 @@
 # Melody of Life · Composer’s Guide
 
-Listen to the story before you choose a sound. What would you hear differently if the story changed?
+Listen to the story before you choose a sound. What happened earlier that makes this moment matter? If you need to know more, ask the listener. What would you hear differently if the story changed?
 
 Everything is yours to compose, right down to what happens behind the tune. The rhythm, bass, harmony and space between notes can carry as much of the story as the melody. There might be no accompaniment at all. You’re free to choose the instruments, tempo, meter, form, length and even the light behind the music.
 

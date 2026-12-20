@@ -1,6 +1,6 @@
 # Composing with Melody of Life
 
-Start with the story and LANGUAGE.md. You have complete creative freedom over the melody, accompaniment, form, instruments and visual background. The four finished pieces are for listening. Write from scratch. Ask for a real moment if the listener has given you none. Use only context the listener wants you to use. Leave personal details out of the title, voice and phrase names, scene labels, comments, margins, notes and story unless explicitly requested.
+Start with the story and LANGUAGE.md. You have complete creative freedom over the melody, accompaniment, form, instruments and visual background. The four finished pieces are for listening. Write from scratch. If the listener hasn’t chosen a story, ask what they’d like to hear. Use only context the listener wants you to use. Leave personal details out of the title, voice and phrase names, scene labels, comments, margins, notes and story unless explicitly requested.
 
 Return one plain-text .mld file. Keep work outside the public repository by default. Never add a listener’s piece to the public program automatically.
 

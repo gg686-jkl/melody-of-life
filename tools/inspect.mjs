@@ -16,6 +16,25 @@ for (const v of c.voices) {
   const plays = v.sample ? `${v.inst} ${v.sample}` : `${v.inst} (synthesized)`;
   console.log(`  ${v.name.padEnd(9)} ${plays.padEnd(22)} ${String(list.length).padStart(4)} sounds  first ${list[0] ? L.clock(list[0].t, true) : '-'}  last ends ${list.length ? L.clock(Math.max(...list.map((s) => s.t + s.d)), true) : '-'}`);
 }
+// A note far from every recording is that recording stretched; count them.
+const bank = {};
+for (const f of ['chamber', 'solo']) Object.assign(bank, JSON.parse(fs.readFileSync(new URL(`../assets/${f}.json`, import.meta.url), 'utf8')));
+const lowest = { upright: 21, solo: 55, violins: 55, violas: 48, cellos: 36, bass: 28, pizz: 28, ensemble: 28, flute: 60, harp: 28, glock: 60 };
+const rootsOf = (name) => name === 'ensemble' ? ['bass', 'cellos', 'violas', 'violins'].flatMap(rootsOf) : Object.keys(bank[name] || {}).map((k) => Math.round(Number(k)));
+for (const v of c.voices) {
+  const r = v.sample ? rootsOf(v.sample) : [];
+  if (!r.length) continue;
+  const lo = Math.max(lowest[v.sample] ?? 0, Math.min(...r) - 2), hi = Math.max(...r) + 2;
+  const first = Math.min(...r), last = Math.max(...r);
+  let below = 0, above = 0, down = 0, up = 0;
+  for (const s of by[v.name] || []) for (const pt of s.pts) {
+    if (pt[1] < lo) { below++; down = Math.max(down, Math.round(first - pt[1])); }
+    else if (pt[1] > hi) { above++; up = Math.max(up, Math.round(pt[1] - last)); }
+  }
+  const n = (k) => k + (k === 1 ? ' note' : ' notes');
+  if (below) console.log(`  ~ ${v.name}: ${n(below)} below ${L.midiName(lo)}, up to ${down} semitones under the lowest recording (${L.midiName(first)}). Listen to them.`);
+  if (above) console.log(`  ~ ${v.name}: ${n(above)} above ${L.midiName(hi)}, up to ${up} semitones over the highest recording (${L.midiName(last)}). Listen to them.`);
+}
 if (voice) {
   const f = parseFloat(from), t = parseFloat(to);
   for (const s of by[voice] || []) {

@@ -63,19 +63,19 @@ Every instrument is a recording of a real player. They’re listed next.
 
 Every instrument here is a recording of real players. Write the instrument and its recording together, as in the first column:
 
-| write | what you hear | recorded notes |
-|---|---|---|
-| `piano sample=upright` | an upright piano, soft and strong touch | `C#2 F2 A2 C#3 F3 A3 C#4 F4 A4 C#5 F5 A5` |
-| `violin sample=solo` | one violin, quiet and strong bows | `G3 A3 C4 E4 G4 A4 C5 E5 G5 A5 C6 E6` |
-| `violin sample=violins` | a violin section | `D4 F#4 A4 C5 E5 G5` |
-| `viola sample=violas` | a viola section | `C3 D3 E3 G3 B3 D4 F4 A4` |
-| `cello sample=cellos` | a cello section | `G2 B2 D3 F3 A3 C4 E4` |
-| `cello sample=bass` | a double bass, bowed | `E1 F#1 G1 Bb1 C2 D2 E2 F#2 Ab2 A2` |
-| `bass sample=pizz` | a double bass, plucked | `E1 F#1 G1 Bb1 C2 D2 E2 F#2 Ab2 A2` |
-| `strings sample=ensemble` | a whole string section: basses, cellos, violas and violins by register | all of the sections |
-| `flute sample=flute` | a flute | `A4 C5 E5 A5 C6` |
-| `harp sample=harp` | a harp | `B1 D2 F2 A2 C3 E3 G3 B3 D4 F4 A4 C5 E5` |
-| `glass sample=glock` | a glockenspiel | `G5 C6 G6` |
+| write | what you hear | most natural | recorded notes |
+|---|---|---|---|
+| `piano sample=upright` | an upright piano, soft and strong touch | B1–B5 | `C#2 F2 A2 C#3 F3 A3 C#4 F4 A4 C#5 F5 A5` |
+| `violin sample=solo` | one violin, quiet and strong bows | G3–F#6 | `G3 A3 C4 E4 G4 A4 C5 E5 G5 A5 C6 E6` |
+| `violin sample=violins` | a violin section | C4–A5 | `D4 F#4 A4 C5 E5 G5` |
+| `viola sample=violas` | a viola section | C3–B4 | `C3 D3 E3 G3 B3 D4 F4 A4` |
+| `cello sample=cellos` | a cello section | F2–F#4 | `G2 B2 D3 F3 A3 C4 E4` |
+| `cello sample=bass` | a double bass, bowed | E1–B2 | `E1 F#1 G1 Bb1 C2 D2 E2 F#2 Ab2 A2` |
+| `bass sample=pizz` | a double bass, plucked | E1–B2 | `E1 F#1 G1 Bb1 C2 D2 E2 F#2 Ab2 A2` |
+| `strings sample=ensemble` | a whole string section: basses, cellos, violas and violins by register | E1–A5 | all of the sections |
+| `flute sample=flute` | a flute | G4–D6 | `A4 C5 E5 A5 C6` |
+| `harp sample=harp` | a harp | A1–F#5 | `B1 D2 F2 A2 C3 E3 G3 B3 D4 F4 A4 C5 E5` |
+| `glass sample=glock` | a glockenspiel | F5–A6 | `G5 C6 G6` |
 
 Two more sounds, for the world around the music:
 
@@ -86,7 +86,7 @@ Two more sounds, for the world around the music:
 
 None of them is the house sound. The examples in this guide only show the notation; they aren’t suggestions. Choose from the story, and from what you hear in it.
 
-Each note is played from the nearest recorded note, so notes close to the list sound most natural. Stay near each instrument’s middle register.
+Each note plays the nearest recording, pitched to fit. Inside the natural range no note moves more than a step or two. Outside it, each further step stretches the recording more. A few steps can still sound fine; far beyond, it stops sounding like the instrument. `node tools/inspect.mjs` says which notes are stretched and how far, so you can listen to them.
 
 **For one bow**, put a slur around the notes. The first has a bow attack. The others enter partway into the recorded sound. Try `( D5:1 A5:2 ) F#5:6(pp<mf>pp bloom)`. On the solo violin the player follows the original violinist’s pitch movement: `still` quiets its vibrato, `wide` deepens it and `bloom` brings it in late. A `~` gives a short slide into the next note. The sections and the flute keep the vibrato they were recorded with.
 

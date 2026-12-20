@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://gg686-jkl.github.io/melody-of-life/"><img src="docs/clips/melody.svg" width="100%" alt="Melody of Life. The first fourteen notes of The Other Sunday, drawn as stars that light up as the tune plays."></a>
+  <a href="https://gg686-jkl.github.io/melody-of-life/"><img src="docs/clips/melody.svg" width="100%" alt="Melody of Life, written in stars: the first fourteen notes of The Other Sunday light up one by one, then the sky gathers into the name."></a>
 </p>
 
 <p align="center">
@@ -8,7 +8,9 @@
   <a href="https://gg686-jkl.github.io/melody-of-life/#compose"><b>Make one from your story</b></a>
 </p>
 
-## Four stories so far
+## One story, four composers
+
+I told four AIs the same story. Each one heard a different song.
 
 <table>
   <tr>

@@ -1,9 +1,9 @@
 <p align="center">
-  <a href="https://gg686-jkl.github.io/melody-of-life/"><img src="docs/clips/melody.svg" width="580" alt="Melody of Life, written in stars: the first fourteen notes of The Other Sunday light up one by one, then the sky gathers into the name."></a>
+  <a href="https://gg686-jkl.github.io/melody-of-life/"><img src="docs/clips/melody.svg" width="300" alt="Melody of Life, written in stars: the first fourteen notes of The Other Sunday light up one by one, then the sky gathers into the name."></a>
 </p>
 
 <p align="center">
-  <a href="https://gg686-jkl.github.io/melody-of-life/#2026"><img src="docs/clips/pill-2026.svg" width="169" height="38" alt="Hear your 2026: an AI that knows you writes the melody of your year"></a>&nbsp;<a href="https://gg686-jkl.github.io/melody-of-life/"><img src="docs/clips/pill-listen.svg" width="98" height="38" alt="Listen: one story, four AI composers, in your browser"></a>
+  <a href="https://gg686-jkl.github.io/melody-of-life/#2026"><img src="docs/clips/pill-2026.svg" width="133" height="30" alt="Hear your 2026: an AI that knows you writes the melody of your year"></a>&nbsp;<a href="https://gg686-jkl.github.io/melody-of-life/"><img src="docs/clips/pill-listen.svg" width="77" height="30" alt="Listen: one story, four AI composers, in your browser"></a>
 </p>
 
 ## One story, four composers

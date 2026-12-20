@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://gg686-jkl.github.io/melody-of-life/"><img src="../docs/clips/melody.svg" width="300" alt="《The Other Sunday》开头的十四个音依次亮起，星光渐渐汇成 Melody of Life。"></a>
+  <a href="https://gg686-jkl.github.io/melody-of-life/"><img src="../docs/clips/melody.svg" width="300" alt="Melody of Life 下方，《The Other Sunday》开头的十四个音依次亮起。"></a>
 </p>
 
 <p align="center">

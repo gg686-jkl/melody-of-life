@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://gg686-jkl.github.io/melody-of-life/"><img src="docs/clips/melody.svg" width="300" alt="Melody of Life, written in stars: the first fourteen notes of The Other Sunday light up one by one, then the sky gathers into the name."></a>
+  <a href="https://gg686-jkl.github.io/melody-of-life/"><img src="docs/clips/melody.svg" width="300" alt="Melody of Life above the first fourteen notes of The Other Sunday."></a>
 </p>
 
 <p align="center">

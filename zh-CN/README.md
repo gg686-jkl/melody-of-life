@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://gg686-jkl.github.io/melody-of-life/"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/clips/melody-dark.svg"><img src="../docs/clips/melody.svg" width="360" alt="Melody of Life 下方，《The Other Sunday》开头的十四个音依次亮起。"></picture></a>
+  <a href="https://gg686-jkl.github.io/melody-of-life/#gh-light-mode-only"><img src="../docs/clips/melody.svg" width="360" alt="Melody of Life 下方，《The Other Sunday》开头的十四个音依次亮起。"></a><a href="https://gg686-jkl.github.io/melody-of-life/#gh-dark-mode-only"><img src="../docs/clips/melody-dark.svg" width="360" alt="Melody of Life 下方，《The Other Sunday》开头的十四个音依次亮起。"></a>
 </p>
 
 <p align="center">

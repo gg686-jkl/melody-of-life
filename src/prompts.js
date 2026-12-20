@@ -11,17 +11,21 @@ const ending = '\n\nMake it real. And leave some room for accidents.\n\nSurprise
 
 function create({ manual, recap = false, notesIn = '', story = '' } = {}) {
   const language = /^[A-Za-z][A-Za-z ()-]{1,40}$/.test(notesIn) && notesIn !== 'English' ? ' Write the score’s notes in ' + notesIn + '.' : '';
-  const guideText = manual ? '\n\nGuide:\n' + manual.trim()
-    : '\n\nGuide: ' + mirror + '\nBackup: ' + guide + '\nIf blocked, request “Include the whole guide”.';
-  const wait = 'Stop and wait for my reply. No score this turn.';
-  const check = ' With Node, run inspect.mjs before delivery.';
-  if (recap) {
-    return 'Be my composer. First write down the story of my 2026 in as much detail as you can from memory. Ask for corrections. ' + wait +
-      ' After my reply, compose any way you like.' + language + check + guideText + ending;
-  }
-  return 'Be my composer. Compose my story any way you like. If essential details are missing, ask me. ' +
-    'If you ask, stop and wait for my reply. No score until then.' + language + check + guideText +
-    '\n\nMy story:\n\n' + (String(story).trim() || '(your story)') + ending;
+  const guideText = manual ? '\n\nFull guide (already supplied):\n' + manual.trim()
+    : '\n\nBefore composing, read one complete guide. Prefer terminal access where permitted:\n' +
+      'curl -fsSL -A "Melody-of-Life-Composer/1.0" ' + mirror +
+      '\nBackup: ' + guide +
+      '\nIf inaccessible or incomplete, try both URLs via permitted curl or browser. Only if all fail, request “Include the whole guide” and wait.';
+  const material = recap ? '' : '\n\nMy story:\n\n' + (String(story).trim() || '(your story)');
+  const task = recap
+    ? 'Write down my 2026 from memory in detail. Ask for corrections.'
+    : 'Read my story. Ask only if something essential is missing.';
+  const gate = recap
+    ? 'First reply: story and questions only. Stop and wait for my reply. No score this turn.'
+    : 'If you ask, stop and wait for my reply. Otherwise proceed.';
+  return 'Be my composer. ' + task + (recap ? ' Only after my reply, compose any way you like.' : ' Compose any way you like.') + language +
+    ' In a terminal, follow the guide and run node tools/audition.mjs draft.mld. Report actual results.' +
+    guideText + material + ending + '\n\n' + gate;
 }
 
 // Some chat clients add Markdown escapes and HTML indentation when copying.

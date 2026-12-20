@@ -82,6 +82,7 @@ Before you commit, run every check:
 ```sh
 node tools/build.mjs && node tools/build.mjs --pages
 node tools/test.mjs
+node tools/test-audition.mjs
 node tools/test-ear.mjs
 node tools/test-prompts.mjs
 node tools/test-program.mjs && node tools/test-program.mjs --pages
@@ -90,6 +91,7 @@ node tools/test-program.mjs && node tools/test-program.mjs --pages
 | Check | What it guards |
 |---|---|
 | `test.mjs` | The promises the language makes. Every piece compiles without warnings. The same file and the same take give the same piece. "Vary from t" never changes anything before t. Swapping an instrument changes only that voice. Nonsense gets warnings, never a crash. |
+| `test-audition.mjs` | Checks inspection stops, render fallback and partial analysis failures using isolated test doubles. |
 | `test-ear.mjs` | The composer's ear and its memory of returns. |
 | `test-prompts.mjs` | The prompt people copy. Every phrase marked for Chinese has a translation. |
 | `test-program.mjs` | What reached the built player: the reviewed scores, the recordings, the license, and this repository's README cards and films. |
@@ -115,6 +117,8 @@ Because the public form drops the notes, the line a listener sees before a built
 `test-program.mjs` checks this repository's own page: four pieces, each with a card in `README.md` and a film in `docs/clips/` (`<name>.webp` and `<name>.mp4`). In your copy, add those or change that test.
 
 ## Render and listen from the terminal
+
+Run `node tools/audition.mjs draft.mld` first. It runs strict inspection, attempts a browser render, retries with the Node audio engine on failure, and analyzes the WAV. It prints the path to its private temporary directory. Exit codes are 0 for complete, 1 for failed inspection, 2 for failed rendering and 3 for rendered audio with incomplete analysis. It never installs dependencies. Use the individual commands below for follow-up.
 
 ```sh
 node tools/inspect.mjs pieces/01-two-floors.mld                       # scenes, warnings, first notes

@@ -64,12 +64,15 @@ function parseArgs(argv) {
 
 function findChrome() {
   if (process.env.CHROME_PATH) {
-    fs.accessSync(process.env.CHROME_PATH, fs.constants.X_OK);
-    return process.env.CHROME_PATH;
+    try {
+      fs.accessSync(process.env.CHROME_PATH, fs.constants.X_OK);
+      if (fs.statSync(process.env.CHROME_PATH).isFile()) return process.env.CHROME_PATH;
+    } catch { /* Fall through to standard locations. */ }
+    console.error('Invalid CHROME_PATH. Checking standard browser locations.');
   }
   const win = process.platform === 'win32';
   const names = win ? ['chrome.exe', 'msedge.exe', 'chromium.exe'] :
-    ['chromium', 'chromium-browser', 'google-chrome', 'google-chrome-stable'];
+    ['chromium', 'chromium-browser', 'google-chrome', 'google-chrome-stable', 'chrome', 'microsoft-edge', 'microsoft-edge-stable', 'chrome-headless-shell', 'chromium-headless-shell'];
   const candidates = (process.env.PATH || '').split(path.delimiter).filter(Boolean)
     .flatMap(dir => names.map(name => path.join(dir, name)));
   if (process.platform === 'darwin') {

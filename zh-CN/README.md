@@ -1,5 +1,3 @@
-<p align="center"><a href="../README.md">English</a> · <strong>简体中文</strong></p>
-
 <p align="center">
   <a href="https://gg686-jkl.github.io/melody-of-life/"><img src="../docs/clips/melody.svg" width="300" alt="《The Other Sunday》开头的十四个音依次亮起，星光渐渐汇成 Melody of Life。"></a>
 </p>
@@ -7,6 +5,8 @@
 <p align="center">
   <a href="https://gg686-jkl.github.io/melody-of-life/#2026"><strong>听听你的 2026</strong></a>　·　<a href="https://gg686-jkl.github.io/melody-of-life/"><strong>聆听四首曲子</strong></a>
 </p>
+
+<p align="right"><a href="../README.md">English</a> · <strong>简体中文</strong></p>
 
 ## 一个故事，四位作曲者
 
@@ -51,7 +51,7 @@
 
 ## 试试看
 
-**[听听你的 2026](https://gg686-jkl.github.io/melody-of-life/#2026)**。复制提示词，发给一个了解你的 AI 智能体。在电脑上可以用 Claude Code、Codex 或 OpenCode，在手机上可以用 ChatGPT Work、Claude Cowork 或 Gemini agent。能操作电脑的智能体可以边写边听，反复修改，再把乐谱交给你。把乐谱粘贴回播放器，就能听了。
+**[听听你的 2026](https://gg686-jkl.github.io/melody-of-life/#2026)**。复制提示词，发给一个了解你的 AI 智能体。在电脑上可以用 Claude Code、Codex 或 OpenCode，在手机上可以用 ChatGPT Work、Claude Cowork 或 Gemini agent。它会先请你核对故事，等你回复后再作曲、尝试试听，最后交给你一份乐谱。把乐谱粘贴回播放器，就能听了。
 
 也可以**[写下你的故事](https://gg686-jkl.github.io/melody-of-life/#compose)**，交给 AI 作曲。生活里的任何一个瞬间都可以。
 

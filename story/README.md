@@ -12,7 +12,7 @@ Start anywhere. A letter, a long conversation, a few lines written on the way ho
 
 **With a local agent** · Save your text as `story/mine.md` in your own checkout. Give the agent this instruction.
 
-> Read only story/mine.md and LANGUAGE.md. Write one original piece from the story. Choose everything from the melody to the accompaniment and the light on screen. Return a playable .mld score. In notes:, say what you heard, what you tried and what surprised you, without names, quotes or story text. Leave the source file untouched.
+> Read LANGUAGE.md and use only story/mine.md for the story. Follow the guide’s audition steps. Write one original piece from the story. Choose everything from the melody to the accompaniment and the light on screen. Return a playable .mld score. In notes:, say what you heard, what you tried and what surprised you, without names, quotes or story text. Leave the source file untouched.
 
 The public repository contains this guide only. Other files in this folder are ignored by Git by default. That doesn’t prevent an agent you authorize from reading them.
 

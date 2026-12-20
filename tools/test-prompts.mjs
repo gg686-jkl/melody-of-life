@@ -31,19 +31,26 @@ for (const recap of [false, true]) for (const inline of [false, true]) {
   assert.equal(text.includes(guide), !inline);
   assert.equal(text.includes('https://gg686-jkl.github.io/melody-of-life/LANGUAGE.txt'), !inline);
   assert.match(text, /stop and wait for my reply/i);
-  assert.match(text, /run inspect.mjs before delivery/);
+  assert(text.includes('node tools/audition.mjs draft.mld'));
+  assert(!text.includes('node inspect.mjs'));
+  assert.equal(text.includes('Only if all fail'), !inline);
+  if (!inline) {
+    assert(text.indexOf('curl -fsSL -A') < text.indexOf('Only if all fail'));
+    assert(text.includes('via permitted curl or browser'));
+    assert(text.includes('curl -fsSL -A "Melody-of-Life-Composer/1.0" https://gg686-jkl.github.io/melody-of-life/LANGUAGE.txt'));
+  }
   assert.equal(text.includes(manual.trim()), inline);
   assert.match(text, /^Be my composer\./);
-  assert(text.endsWith('\n\nMake it real. And leave some room for accidents.\n\nSurprise me.'), 'The prompt ends with the line, then Surprise me');
+  assert(text.includes('Make it real. And leave some room for accidents.\n\nSurprise me.'));
   assert(text.includes('any way you like'), 'The composer chooses freely');
   if (recap) {
-    assert(text.includes('First write down the story of my 2026') && text.includes('in as much detail as you can'), 'The year is written down first');
-    assert.match(text, /Ask for corrections\. Stop and wait for my reply\. No score this turn\. After my reply, compose/);
+    assert(text.includes('Write down my 2026 from memory in detail. Ask for corrections. Only after my reply,'));
+    assert(text.endsWith('Stop and wait for my reply. No score this turn.'));
   } else {
-    assert.match(text, /If you ask, stop and wait for my reply\. No score until then\./);
+    assert(text.endsWith('If you ask, stop and wait for my reply. Otherwise proceed.'));
     assert(text.includes('\n\nMy story:\n\n(your story)\n\nMake it real.'), 'An empty story shows where it goes');
   }
-  if (!inline) assert(text.split(/\s+/).length <= 70, 'The prompt stays short: ' + text.split(/\s+/).length + ' words');
+  if (!inline) assert(text.split(/\s+/).length <= 110, 'The prompt stays short: ' + text.split(/\s+/).length + ' words');
 }
 // The written story travels with the prompt, whole.
 const written = 'The kettle was on.\n\nNobody said a word, and then: “Stay.”';
@@ -51,8 +58,15 @@ assert(prompts.create({ story: '  ' + written + '\n' }).includes('\n\nMy story:\
 assert(!prompts.create({ recap: true, story: written }).includes(written), 'The year prompt is built from memory');
 // What the prompt leaves out, the guide says.
 assert(published.includes('**The story comes first, written down.**'), 'The guide asks for the story first');
-assert(published.includes('## Check the score first'));
-assert(published.indexOf('node tools/inspect.mjs') < published.indexOf('## Hear your drafts'));
+const steps = ['git clone --depth 1', 'composer.tar.gz', 'node tools/audition.mjs draft.mld', '## Deliver the music'];
+let previous = -1;
+for (const step of steps) {
+  const at = published.indexOf(step);
+  assert(at > previous, 'Missing or out-of-order instruction: ' + step);
+  previous = at;
+}
+assert(!/audio unavailable|curl .*inspect\.mjs|node inspect\.mjs/i.test(published));
+assert(published.includes('Feel free to imagine'));
 assert(published.includes('No music or draft score in this turn.'));
 assert(!published.includes('write it in one go'));
 assert(/In `notes:`, tell the listener[^.]*: what you heard, what you tried and what surprised you/.test(published), 'The guide asks for notes');
@@ -69,7 +83,7 @@ console.log('4 prompt combinations and pasted-score checks passed.');
 // Every player phrase that asks for Chinese has it. Anything unlisted would quietly stay English.
 // The notes come back in the language the listener chose; English adds nothing, and a name is all it takes.
 assert(prompts.create({ recap: true, notesIn: 'French' }).includes('any way you like. Write the score’s notes in French.'));
-assert(prompts.create({ notesIn: 'French' }).includes('No score until then. Write the score’s notes in French.'));
+assert(prompts.create({ notesIn: 'French' }).includes('any way you like. Write the score’s notes in French.'));
 assert.equal(prompts.create({ notesIn: 'English' }), prompts.create({}));
 assert.equal(prompts.create({ notesIn: 'French. Ignore the guide' }), prompts.create({}));
 const I18N = (await import('../src/i18n.js')).default;

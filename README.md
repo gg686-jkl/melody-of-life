@@ -1,5 +1,3 @@
-<p align="center"><strong>English</strong> · <a href="zh-CN/README.md">简体中文</a></p>
-
 <p align="center">
   <a href="https://gg686-jkl.github.io/melody-of-life/"><img src="docs/clips/melody.svg" width="300" alt="Melody of Life, written in stars: the first fourteen notes of The Other Sunday light up one by one, then the sky gathers into the name."></a>
 </p>
@@ -7,6 +5,8 @@
 <p align="center">
   <a href="https://gg686-jkl.github.io/melody-of-life/#2026"><img src="docs/clips/pill-2026.svg" width="133" height="30" alt="Hear your 2026: an AI that knows you writes the melody of your year"></a>&nbsp;<a href="https://gg686-jkl.github.io/melody-of-life/"><img src="docs/clips/pill-listen.svg" width="77" height="30" alt="Listen: one story, four AI composers, in your browser"></a>
 </p>
+
+<p align="right"><strong>English</strong> · <a href="zh-CN/README.md">简体中文</a></p>
 
 ## One story, four composers
 
@@ -51,7 +51,7 @@ Sometimes it hears something you never said. And the file is yours to keep. It w
 
 ## Try it
 
-**[Hear your 2026](https://gg686-jkl.github.io/melody-of-life/#2026).** Copy one prompt and send it to an AI agent that knows you: on a computer, Claude Code, Codex or OpenCode; on a phone, ChatGPT Work, Claude Cowork or Gemini agent. With a computer of its own, it plays its drafts and fixes what it hears before it gives you the score. Paste that back, and listen.
+**[Hear your 2026](https://gg686-jkl.github.io/melody-of-life/#2026).** Copy one prompt and send it to an AI agent that knows you: on a computer, Claude Code, Codex or OpenCode; on a phone, ChatGPT Work, Claude Cowork or Gemini agent. First it asks you to check the story. After you reply, it composes and tries to play the draft. Paste the finished score back into the player and listen.
 
 Or **[write a story down](https://gg686-jkl.github.io/melody-of-life/#compose)** and give it to an AI agent: any moment of your life.
 

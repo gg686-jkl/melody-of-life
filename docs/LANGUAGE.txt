@@ -8,50 +8,54 @@ The examples teach the notation. Start your piece from the listener’s story. T
 
 ## Working with the listener
 
-**The story comes first, written down.** Read the whole story the listener chose. Keep it separate from the score unless they explicitly ask to include it. Never overwrite their source.
+**The story comes first, written down.** Use only the context the listener chose to share. Keep the source private and separate from the score. Never overwrite it.
 
-- **Remembering a year:** In your first reply, write down what you actually remember from the context the listener allowed. Ask them to correct it or fill important gaps. If you have no memories, ask for a story. Stop and wait for their reply. No music or draft score in this turn.
-- **A story already supplied:** If it is enough, compose freely. If a missing detail matters, ask about it, then stop and wait. Never ask questions and deliver a score in the same turn.
+- **A year from memory.** First reply only: write down what you actually remember in detail and ask for corrections. If you remember nothing, ask for a story. Stop and wait. No music or draft score in this turn.
+- **A written story.** Read it all. Compose directly if you have enough. If a missing detail matters, ask and end the turn. Never ask and deliver a score together.
+- **After the reply.** A correction, confirmation or permission such as “Feel free to imagine” lets you proceed. Don’t restart the interview. Invent music freely. Keep imagined events distinct from remembered facts.
 
-Use the listener’s answer before composing. If they ask you to go ahead with partial information, use what is known. Missing months are not evidence of silence, sadness or anything else.
+## Prepare the instrument
 
-## Check the score first
+If this guide was pasted in full, use it directly. If it arrived after a clarification, continue from the answer you already have. The guide is the notation reference, not the instrument. Once the story is ready, follow this order.
 
-**Node 18+ is enough to check a score.** No browser, audio engine, npm install or build is needed. If you have a terminal, run this check on the final draft even if rendering is unavailable. Use an existing checkout if you have one. Otherwise, if network access is permitted, try the command rather than assuming it will fail.
+1. **With a terminal**, check the actual environment. If you already have a checkout with `tools/audition.mjs` and the sample banks, use it and go directly to the audition. Otherwise, when permitted, try a shallow clone in a fresh working directory. A failed browser request says nothing about terminal access. Respect explicit network restrictions.
 
 ```sh
+node --version
 git clone --depth 1 https://github.com/gg686-jkl/melody-of-life.git
 cd melody-of-life
-# Save the draft as draft.mld here, or use its actual path.
-node tools/inspect.mjs draft.mld --strict
 ```
 
-If cloning fails, the same checker is available as one small file. Download it and run it locally on the draft. It contains the compiler and pitch ranges, with no audio or external packages.
+2. **Only if Git is missing, cloning fails or the checkout lacks the tools**, get the same instrument from Pages if permitted. Use a fresh directory. Check the download and extraction before proceeding. If both retrieval methods fail, report the errors and continue at step 3. This package includes the renderer and recordings.
 
 ```sh
-curl -fsSL https://gg686-jkl.github.io/melody-of-life/inspect.mjs -o inspect.mjs
-node inspect.mjs draft.mld --strict
+curl -fSL --retry 2 --max-time 120 -A 'Melody-of-Life-Composer/1.0' https://gg686-jkl.github.io/melody-of-life/composer.tar.gz -o composer.tar.gz
+tar -xzf composer.tar.gz
+cd melody-composer
 ```
 
-Read the output. Fix compile warnings and empty scores, then rerun. Review scene times, first and last events, unexpected gaps and stretched recordings. Range and gap hints are advisory. Count beats yourself where parts must meet. A clean check cannot tell you whether the music sounds right.
+3. **Only if no terminal, no usable Node runtime or neither download worked**, use the browser player if you can operate it and the listener permits it. Load the score and try playback. Otherwise review the score by hand and report exactly what went untested. Never send the story to a search engine or include it in requests for tools.
 
-## Hear your drafts
+## Audition every draft
 
-Once the text check passes, try rendering in the repository. Chrome or Chromium works on Node 18+. Without a browser, Node 22+ can use `npm install --no-save node-web-audio-api`. If neither route works, keep the text check and skip audio only.
+Save the score outside tracked files. From the folder containing `tools/`, run this command with the actual path to the score. Node 18 can render with Chrome. A headless environment, missing desktop or failed web fetch is never a reason to skip this command.
 
 ```sh
-node tools/render.mjs draft.mld /tmp/draft.wav
-node tools/render.mjs draft.mld --balance
-node tools/feel.mjs /tmp/draft.wav
-node tools/photo.mjs /tmp/draft.wav /tmp/draft.png
-node tools/listen.mjs /tmp/draft.wav
+node tools/audition.mjs draft.mld
 ```
 
-To hear whether the melody gets lost, render it alone and the rest alone with `--mix lead` and `--mix backing`. Compare them with `node tools/feel.mjs /tmp/draft.wav --lead /tmp/lead.wav --backing /tmp/backing.wav`. The balance report names the loudest voices in each scene. Use `--from 1:20 --to 1:45` for one passage. Revise and recheck after edits.
+This checks the score first, looks for Chrome, Chromium or Edge to render a WAV, then tries the Node audio engine if necessary. It prints the temporary folder for this run. Read the results.
+
+- **Exit 1 — inspection failed.** Read the line warnings, fix them and rerun. Check scene lengths, rests, pitch range hints and the beats where voices meet. A score error tells you nothing about audio availability.
+- **Exit 2 — both renders failed.** Inspect both errors. Set `CHROME_PATH` if a browser is installed elsewhere. With Node 22+ and permission to install dependencies, run `npm install --no-save node-web-audio-api` if missing, then retry the same audition command. Check for another installed Node version if needed. Respect install and network restrictions. If still blocked, report the actual failed step and concise cause.
+- **Exit 0 or 3 — audio exists.** Listen to `draft.wav` when possible. Review `feel.txt`, `listen.txt`, `balance.txt` and `spectrum.png`. Exit 3 means some analysis failed. The WAV is still available. Resolve errors where possible. Revise the music and rerun the audition on the exact final score.
+
+For a closer listen, use `node tools/render.mjs draft.mld excerpt.wav --from 1:20 --to 1:45`. Use `--mix lead` or `--mix backing` to isolate parts. Text inspection alone does not test rendering. Rendering alone does not mean you listened.
 
 ## Deliver the music
 
-Return **one complete plain-text .mld score** in one fenced code block labeled **melody**. You may also attach the file. If you could not run a check, say so briefly outside the score, for example “Text checked. Audio unavailable.” or “Unchecked draft. No terminal available.” Report only what you actually did. Never claim to have heard a score just because it compiled.
+Return **one complete plain-text .mld score** in one fenced code block labeled **melody**. You may also attach the same file. Outside the score, give one short line of evidence. For a render, use the actual engine, duration and peak from the log and say what you reviewed. Otherwise identify the step you attempted, the concrete blocker and what remains untested. If you did not try a step, say so. Keep paths, logs and private text out of the response.
+
 
 In `notes:`, tell the listener about the piece in your own words: what you heard, what you tried and what surprised you. The player shows them under **about this piece**. The score may be shared, so keep names, personal dates and quotes out of all of it, notes included. Use a neutral title, musical identifiers and numbered scenes. Include `story:` only by explicit request.
 

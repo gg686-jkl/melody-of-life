@@ -81,6 +81,7 @@ python3 -m http.server 8000 --directory docs
 ```sh
 node tools/build.mjs && node tools/build.mjs --pages
 node tools/test.mjs
+node tools/test-audition.mjs
 node tools/test-ear.mjs
 node tools/test-prompts.mjs
 node tools/test-program.mjs && node tools/test-program.mjs --pages
@@ -89,6 +90,7 @@ node tools/test-program.mjs && node tools/test-program.mjs --pages
 | 脚本 | 检查内容 |
 |---|---|
 | `test.mjs` | 所有曲子编译时都没有警告。同一文件的同一演奏版本可复现。从时刻 t 开始的变奏不影响此前的声音。更换乐器只改变对应声部。无效输入会触发警告，程序不会崩溃。 |
+| `test-audition.mjs` | 检查失败时停止、浏览器失败时切换引擎，以及区分渲染失败与分析失败。 |
 | `test-ear.mjs` | 听音分析和对重现乐段的记忆。 |
 | `test-prompts.mjs` | 复制给 AI 的提示词，以及所有标记为需要翻译的界面文案是否都有中文译文。 |
 | `test-program.mjs` | 构建产物中的乐谱、录音和许可证，以及仓库首页的曲目卡片和短片。 |
@@ -114,6 +116,8 @@ node tools/add-piece.mjs pieces/05-my-piece.mld
 `test-program.mjs` 按本仓库的四首曲子检查首页。每首曲子在 `README.md` 里有一张卡片，在 `docs/clips/` 下有 `<name>.webp` 和 `<name>.mp4`。在自己的版本里可以补齐这些文件，或调整相应测试。
 
 ## 在终端渲染和听音
+
+先运行 `node tools/audition.mjs draft.mld`。它先严格检查乐谱，再实际尝试浏览器渲染；失败时会尝试 Node 音频引擎。生成 WAV 后自动分析，临时目录路径会打印在终端。退出码 0 表示全部完成，1 表示检查失败，2 表示渲染失败，3 表示已有音频但部分分析失败。工具不会自动安装依赖。需要深入检查时，再用下面的单项命令。
 
 ```sh
 node tools/inspect.mjs pieces/01-two-floors.mld                        # 查看乐段、警告和开头的音符

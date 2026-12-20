@@ -8,6 +8,10 @@ import L from '../src/language.js';
 
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 const readme = read('README.md');
+for (const page of [readme, read('zh-CN/README.md')]) {
+  assert(page.indexOf('melody.svg') >= 0 && page.indexOf('melody.svg') < page.indexOf('/#2026'));
+  assert(page.indexOf('/#2026') < page.indexOf('<p align="right">') && page.indexOf('<p align="right">') < page.indexOf('## '));
+}
 const program = JSON.parse(read('tools/program.json'));
 const html = read(process.argv.includes('--pages') ? 'docs/index.html' : 'melody-of-life.html');
 const data = JSON.parse(html.split('window.MOL_DATA = ')[1].split(';</script>')[0]);

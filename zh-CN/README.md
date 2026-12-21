@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://gg686-jkl.github.io/melody-of-life/#gh-light-mode-only"><img src="../docs/clips/melody.svg" width="600" alt="Melody of Life。主题曲 Ineffable (2:07)，卡农遇见帕格尼尼，作曲：GPT-Astra-6.3-high · recomposed by Claude Opus-5.5。它的旋律化成一群鸟，从名字上方飞过，一只鸟就是一个音。"></a><a href="https://gg686-jkl.github.io/melody-of-life/#gh-dark-mode-only"><img src="../docs/clips/melody-dark.svg" width="600" alt="Melody of Life。主题曲 Ineffable (2:07)，卡农遇见帕格尼尼，作曲：GPT-Astra-6.3-high · recomposed by Claude Opus-5.5。它的旋律化成一群鸟，从名字上方飞过，一只鸟就是一个音。"></a>
+  <a href="https://gg686-jkl.github.io/melody-of-life/#gh-light-mode-only"><img src="../docs/clips/melody.svg" width="600" alt="Melody of Life。主题曲 Ineffable (2:09)，卡农遇见帕格尼尼，作曲：GPT-Astra-6.3-high · recomposed by Claude Opus-5.5。它的旋律化成一群鸟，从名字上方飞过，一只鸟就是一个音。"></a><a href="https://gg686-jkl.github.io/melody-of-life/#gh-dark-mode-only"><img src="../docs/clips/melody-dark.svg" width="600" alt="Melody of Life。主题曲 Ineffable (2:09)，卡农遇见帕格尼尼，作曲：GPT-Astra-6.3-high · recomposed by Claude Opus-5.5。它的旋律化成一群鸟，从名字上方飞过，一只鸟就是一个音。"></a>
 </p>
 
 <p align="center">

@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://gg686-jkl.github.io/melody-of-life/#gh-light-mode-only"><img src="docs/clips/melody.svg" width="600" alt="Melody of Life. Ineffable (2:07), Canon meets Paganini, by GPT-Astra-6.3-high · recomposed by Claude Opus-5.5. Its melody flies over the name as a flock of birds, one per note."></a><a href="https://gg686-jkl.github.io/melody-of-life/#gh-dark-mode-only"><img src="docs/clips/melody-dark.svg" width="600" alt="Melody of Life. Ineffable (2:07), Canon meets Paganini, by GPT-Astra-6.3-high · recomposed by Claude Opus-5.5. Its melody flies over the name as a flock of birds, one per note."></a>
+  <a href="https://gg686-jkl.github.io/melody-of-life/#gh-light-mode-only"><img src="docs/clips/melody.svg" width="600" alt="Melody of Life. Ineffable (2:09), Canon meets Paganini, by GPT-Astra-6.3-high · recomposed by Claude Opus-5.5. Its melody flies over the name as a flock of birds, one per note."></a><a href="https://gg686-jkl.github.io/melody-of-life/#gh-dark-mode-only"><img src="docs/clips/melody-dark.svg" width="600" alt="Melody of Life. Ineffable (2:09), Canon meets Paganini, by GPT-Astra-6.3-high · recomposed by Claude Opus-5.5. Its melody flies over the name as a flock of birds, one per note."></a>
 </p>
 
 <p align="center">

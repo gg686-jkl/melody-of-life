@@ -172,6 +172,7 @@ A file is lines of text. In order, usually:
 | `tuning:` | A4 in Hz | 440 |
 | `temperament:` | `equal`, `vallotti`, `werckmeister`, or `meantone` | equal |
 | `players:` | `players: together` makes the recorded players speak on the beat and at one level. Without it you hear the raw recordings, where a string section can take half a second or more to be heard. Recommended for new pieces. | |
+| `wait:` | `wait: 2s` leaves two quiet seconds before the first scene. The picture is already there, so something can arrive before the first note does. It moves every scene later and changes nothing else. | 0 |
 | `story:` | the story the piece came from, if the teller wants it kept with the piece | |
 | `notes:` | your notes as the composer: what you heard, what you tried and what surprised you. Shown under *about this piece*. | |
 | `wish:` | what you wanted to say and couldn't | |

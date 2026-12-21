@@ -511,7 +511,7 @@ const TEMPERAMENTS = {
 };
 
 const HEADER_KEYS = new Set(['melody', 'title', 'subtitle', 'by', 'date', 'story', 'notes', 'wish', 'tempo', 'key', 'seed',
-  'room', 'look', 'world', 'picture', 'tuning', 'temperament', 'players', 'vary', 'swap', 'mute', 'moment', 'about', 'for', 'language', 'instrument']);
+  'room', 'look', 'world', 'picture', 'tuning', 'temperament', 'players', 'wait', 'vary', 'swap', 'mute', 'moment', 'about', 'for', 'language', 'instrument']);
 // Where the music is drawn. A world is a whole way of drawing, not a colour: the look tints it.
 const WORLDS = ['night', 'paper', 'water', 'lights'];
 const BLOCK_KEYS = new Set(['story', 'notes', 'wish', 'about', 'picture']);
@@ -1369,7 +1369,7 @@ function compilePass(text, takeIn, varyOverride) {
     seed: H.seed != null && /^\d+$/.test(String(H.seed).trim()) ? parseInt(H.seed, 10) >>> 0 : hash(H.seed || 'melody of life'),
     tuning: parseFloat(H.tuning) > 300 ? parseFloat(H.tuning) : 440,
     temperament: 'equal',
-    players: /^together$/i.test(String(H.players || '').trim()) ? 'together' : 'free', room: 'room', roomAmount: 1, look: H.look || 'night', world: 'night', open: false,
+    players: /^together$/i.test(String(H.players || '').trim()) ? 'together' : 'free', wait: 0, room: 'room', roomAmount: 1, look: H.look || 'night', world: 'night', open: false,
   };
   if (H.world) {
     const w = String(H.world).toLowerCase().trim();
@@ -1382,6 +1382,11 @@ function compilePass(text, takeIn, varyOverride) {
     else warn(0, `I don't know the temperament "${H.temperament}". Using equal (options: ${Object.keys(TEMPERAMENTS).join(', ')}).`);
   }
   if (H.players && !/^(together|free)$/i.test(String(H.players).trim())) warn(0, `I don't know "players: ${H.players}". Write "players: together", or leave it out.`);
+  if (H.wait) {
+    const w = /^(\d+(?:\.\d+)?)\s*s?$/i.exec(String(H.wait).trim());
+    if (w && +w[1] <= 30) meta.wait = +w[1];
+    else warn(0, `I don't know "wait: ${H.wait}". Write seconds, up to 30, like "wait: 2s".`);
+  }
   if (H.key && !parseKey(H.key)) warn(0, `I can't read the key "${H.key}"; using C major`);
   if (H.room) {
     const rm = /^(\w+)\s*([\d.]+)?/.exec(H.room);
@@ -1432,7 +1437,7 @@ function compilePass(text, takeIn, varyOverride) {
     warn(0, 'there is nothing to play yet: write a voice line, like "piano: C4 E4 G4:2"');
   }
 
-  let prevEnd = 0;
+  let prevEnd = meta.wait;                // quiet before the first scene; the picture is already there
   const carryDyn = Object.create(null);   // a voice's dynamic level carries from one scene to the next
   const carryInst = Object.create(null);  // and so does an inst= change
   doc.scenes.forEach((sc, si) => {
@@ -1610,7 +1615,7 @@ function compilePass(text, takeIn, varyOverride) {
     s.id = i;
     s.vib = paramAt(s.v, 'vib', s.t);
     s.bright = paramAt(s.v, 'bright', s.t);
-    s.seed = hash(meta.seed, s.v, round(s.t, 3), s.pts[0][1]);
+    s.seed = hash(meta.seed, s.v, round(s.t - meta.wait, 3), s.pts[0][1]);   // waiting never changes the performance
     s.muted = voices[s.v].muted;
   });
   looks.sort((a, b) => a.t - b.t);

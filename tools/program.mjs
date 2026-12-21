@@ -9,7 +9,7 @@ export const digest = text => createHash('sha256').update(text).digest('hex');
 export function arrangement(source) {
   const input = source.replace(/\r\n/g, '\n');
   const lines = input.split('\n');
-  const header = lines.filter(line => /^(melody|title|by|tempo|key|room|look|world|seed|players): /.test(line));
+  const header = lines.filter(line => /^(melody|title|by|tempo|key|room|look|world|seed|players|wait): /.test(line));
   const start = lines.findIndex(line => line.startsWith('voice '));
   // The composer's drawing stays: shapes, colours and times. Its comments go, like every other comment.
   const drawn = lines.findIndex(line => /^picture:\s*\|?\s*$/.test(line)), picture = [];

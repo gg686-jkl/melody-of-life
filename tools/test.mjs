@@ -121,6 +121,13 @@ for (const [name, notes] of Object.entries(orchestra)) check(name + ' is recorde
   const known = (name, rows) => Object.keys(rows).every((k) => table[name] && Array.isArray(table[name][k]) && table[name][k].length === 3 && table[name][k][0] < 1.5 && Math.abs(table[name][k][1]) <= 6);
   check('every older recording has its measured start and level', [...Object.entries(bank), ...Object.entries(solo)].every(([n, r]) => known(n, r)));
   const say = (h) => L.compile('melody: 1\n' + h + 'voice a: violin sample=violins\nscene "x"\n  a: A4:1\n');
+  {
+    const tune = 'tempo: 90\nseed: 7\nvoice hand: piano loose=0.3\nscene "a"\n  hand: C4:1 E4 { G4 | A4 | B4 }*4\nscene "b"\n  hand: ( D4:1 F4 ) A4:2\n';
+    const plain = L.compile(tune), late = L.compile('wait: 2.5s\n' + tune), odd = L.compile('wait: soon\n' + tune);
+    check('wait: moves every scene and changes nothing else', late.scenes[0].t === 2.5 && Math.abs(late.duration - plain.duration - 2.5) < 1e-6 && !late.warnings.length &&
+      late.sounds.length === plain.sounds.length && late.sounds.every((s, i) => { const p = plain.sounds[i]; return Math.abs(s.t - p.t - 2.5) < 1e-6 && s.seed === p.seed && s.vel === p.vel && s.d === p.d && s.pts[0][1] === p.pts[0][1]; }));
+    check('wait: asks for seconds', odd.warnings.length === 1 && odd.scenes[0].t === 0);
+  }
   check('players: together is a choice', say('').meta.players === 'free' && say('players: together\n').meta.players === 'together' && !say('players: together\n').warnings.length && say('players: loud\n').warnings.length === 1);
   const bows = L.compile('melody: 1\nvoice a: violin sample=spic\nvoice b: strings sample=spics\nvoice c: violin sample=pluck\nscene "x"\n  a: { A5:0.25 }*8\n  b: { D3:0.25 }*8\n  c: A4:1\n');
   check('short bows and the plucked violin are accepted', !bows.warnings.length && bows.voices.map((v) => v.sample).join() === 'spic,spics,pluck', JSON.stringify(bows.warnings));

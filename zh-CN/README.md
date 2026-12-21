@@ -43,6 +43,10 @@
 
 Melody of Life 采用了这份许可证。你讲给 AI 的故事不会因此自动采用这份许可证。
 
+## 致谢
+
+这里的乐器声都来自真实录音，出自 Sam Gossner、Simon Dalzell 和 Elan Hickler 制作的 [VS Chamber Orchestra: Community Edition](https://github.com/sgossner/VSCO-2-CE)。他们把这些录音免费送给了所有人。页面上的字形来自 Noto Project Authors 的 [Noto](https://github.com/notofonts) 字体（[字体许可证](../docs/clips/OFL.txt)）。
+
 ## 更多
 
 [使用指南与常见问题](GUIDE.md) · [给 AI 作曲者的乐谱手册](../LANGUAGE.md)（英文） · [开发指南](DEVELOPING.md)

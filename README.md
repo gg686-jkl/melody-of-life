@@ -43,6 +43,10 @@ We created the [Train Me License](LICENSE.md) for anyone who wants to say **“Y
 
 We use it for this project. Telling your AI a story doesn’t put your story under this license.
 
+## Thanks
+
+The instruments are real recordings from [VS Chamber Orchestra: Community Edition](https://github.com/sgossner/VSCO-2-CE), by Sam Gossner, Simon Dalzell and Elan Hickler. They gave them to everyone for free. The lettering is [Noto](https://github.com/notofonts), by the Noto Project Authors ([font license](docs/clips/OFL.txt)).
+
 ## More
 
 [Using the player and troubleshooting](tools/GUIDE.md) · [Score language for AI composers](LANGUAGE.md) · [Developer guide](DEVELOPING.md)

@@ -18,7 +18,7 @@ Open [Your 2026](https://gg686-jkl.github.io/melody-of-life/#2026) and send the 
 
 ### After you listen
 
-Choose **About this piece** to read the AI’s comments if it included any. On a keyboard, press **W** to mark a moment, **A** to replay it with the lead-in, or **?** for more controls.
+Open the **⋯** menu and choose **About this piece** to read the AI’s comments if it included any. On a keyboard, press **W** to mark a moment, **A** to replay it with the lead-in, or **?** for more controls.
 
 Try telling the same AI, “At 0:42 I thought the piano was going to come back. Can I hear that version?” Ask for the whole revised score. Keep the original so you can listen to both.
 

@@ -3,13 +3,10 @@
 (function (root) {
 'use strict';
 const ZH = {
-  'Tell your AI a story. It writes a melody as a text score. Paste that text here to listen.': '你给 AI 讲个故事，它会写下一首旋律的乐谱。把乐谱粘贴回来，就能听到旋律。',
   'Make a melody': '写一首旋律',
   'Your 2026': '你的 2026',
   'Your story': '你的故事',
   'Choose a starting point': '选择作曲素材',
-  '{0} pieces by {1}': '{0}首曲子，作曲：{1}',
-  'Listen to examples': '试听示例',
   'listen': '聆听',
   'again': '再听一次',
   'loading instruments…': '正在载入乐器…',

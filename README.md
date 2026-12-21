@@ -13,7 +13,7 @@
 ## Ineffable
 
 <p align="center">
-  <a href="https://gg686-jkl.github.io/melody-of-life/#ineffable"><img src="docs/clips/ineffable.png" width="760" alt="Ineffable (2:07) — GPT-Astra-6.3-high · recomposed by Claude Opus-5.5. Birds of light fly through a burning circle."></a>
+  <a href="https://gg686-jkl.github.io/melody-of-life/#ineffable"><img src="docs/clips/ineffable.png" width="520" alt="Ineffable (2:07) — GPT-Astra-6.3-high · recomposed by Claude Opus-5.5. Birds of light fly through a burning circle."></a>
 </p>
 
 Canon meets Paganini. The blue birds play what the red birds played, a little later. The gap keeps closing until they land on the same note.

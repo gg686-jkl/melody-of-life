@@ -39,7 +39,11 @@ const player = new P.Player();
 const view = new V.View($('sky'));
 // The background follows the score (world: paper) unless the listener picks one.
 // An old choice of the starry sky was the default then, so only "minimal" carries over.
-try { view.setWallpaper(localStorage.getItem('molWorld') || (localStorage.getItem('molWallpaper') === 'minimal' ? 'minimal' : 'auto')); } catch (e) { view.setWallpaper('auto'); }
+// A background the listener picks lasts while this tab is open. A new visit shows every piece as written.
+try {
+  for (const k of ['molWorld', 'molWallpaper', 'mol:last']) localStorage.removeItem(k);
+  view.setWallpaper(sessionStorage.getItem('molWorld') || 'auto');
+} catch (e) { /* private mode */ }
 const WORLD_COLOR = { paper: '#f6f1e8', water: '#e9eff1', lights: '#0c0809' };
 function applyWorld() {
   const w = view.world();
@@ -60,7 +64,7 @@ function followSky(t) {
 }
 function setWallpaper(id) {
   view.setWallpaper(id);
-  try { localStorage.setItem('molWorld', view.wallpaper); } catch (e) { /* private mode */ }
+  try { sessionStorage.setItem('molWorld', view.wallpaper); } catch (e) { /* private mode */ }
   applyWorld();
   view.draw(player.now());
 }
@@ -113,13 +117,13 @@ function openPiece(text, source, opts = {}) {
   chosen = null;
   player.pause();
   app.concert = !!opts.concert;
-  app.welcome = !!opts.welcome;
+  app.home = !!opts.home;
   app.epigraph = !!opts.autoplay;
   clearTimeout(epigraphTimer);
   $('epigraph').classList.remove('show', 'gone');
   app.source = source;
   app.lastMoment = null;
-  if (source.kind === 'builtin' && !app.welcome && location.hash !== '#' + source.id) {
+  if (source.kind === 'builtin' && !app.home && location.hash !== '#' + source.id) {
     try { history.replaceState(null, '', '#' + source.id); } catch {}
   }
   app.homeText = text;
@@ -147,7 +151,6 @@ function openPiece(text, source, opts = {}) {
   player.setMix(opts.concert ? player.mix : 'full');
   view.setPiece(c);
   applyWorld();
-  if (source.kind === 'builtin') store.set('last', { kind: source.kind, id: source.id });
   renderPieceChrome();
   showVeil('start');
   if (opts.autoplay) start();
@@ -218,24 +221,12 @@ function pieceTitle() {
   return app.c.meta.title;
 }
 
-// The composers credited across the program, in order, by family name:
-// "Claude Opus-5.5-xhigh · arranged by Codex Astra-6.3-high" gives Claude and Codex;
-// "GPT-Astra-6.3-high · recomposed by Claude Opus-5.5" gives GPT and Claude.
-function composers() {
-  const names = [];
-  for (const pc of DATA.pieces) for (const part of String(pc.line || '').split(' · ')) {
-    const name = part.replace(/^(?:re)?(?:arranged|composed) by /, '').trim().split(/[\s-]/)[0];
-    if (name && !names.includes(name)) names.push(name);
-  }
-  return names;
-}
-
 function showVeil(mode) {
   $('veil').dataset.mode = mode;
   const c = app.c;
-  // A first visit says what this is. A shared link to a piece, or a piece you chose, shows that piece.
-  const welcome = mode === 'start' && app.welcome && app.source.kind === 'builtin';
-  $('veil').classList.toggle('welcome', welcome);
+  // The front page is one piece and nothing else: listen, choose another, or make your own.
+  const home = mode === 'start' && app.home;
+  $('veil').classList.toggle('home', home);
   const after = $('v-after');
   after.innerHTML = '';
   const add = (label, onclick) => {
@@ -246,23 +237,12 @@ function showVeil(mode) {
     return b;
   };
   $('v-listen').textContent = tr(mode === 'end' ? 'again' : 'listen');
-  if (welcome) {
-    const names = composers();
-    $('v-title').textContent = tr('Turn your story into a melody');
-    $('v-listen').textContent = tr('Listen to examples');
-    $('v-sub').textContent = tr('Tell your AI a story. It writes a melody as a text score. Paste that text here to listen.');
-    $('v-by').textContent = names.length ? tr('{0} pieces by {1}', I18N.count(DATA.pieces.length), I18N.list(names)) : '';
-    $('v-about').textContent = '';
-    if (DATA.pieces.length > 1) add(tr('choose a piece'), () => togglePanel('p-pieces', renderPieces));
-    $('veil').classList.add('show');
-    return;
-  }
   $('v-title').textContent = pieceTitle();
   $('v-by').textContent = [c.meta.by, c.meta.date].filter(Boolean).join(' · ');
   $('v-sub').textContent = c.meta.subtitle || '';
   $('v-about').textContent = mode === 'start' ? aboutLine() : '';
   const story = c.meta.notes || c.meta.story || inspiration();
-  if (mode !== 'end' && story) add(tr('about this piece'), openAbout);
+  if (mode !== 'end' && !home && story) add(tr('about this piece'), openAbout);
   if (mode === 'end' && player.ear.returns.length) add(tr('what came back'), openEar);
   if (mode === 'end') {
     const ms = app.moments.slice().sort((a, b) => a.t - b.t);
@@ -272,7 +252,7 @@ function showVeil(mode) {
     }
     if (story) add(tr('about this piece'), openAbout);
   }
-  if (DATA.pieces.length > 1 && app.source.kind === 'builtin') add(concertLabel(), () => playConcert());
+  if (DATA.pieces.length > 1 && !home && app.source.kind === 'builtin') add(concertLabel(), () => playConcert());
   if (DATA.pieces.length > 1) add(tr('choose a piece'), () => togglePanel('p-pieces', renderPieces));
   $('veil').classList.add('show');
 }
@@ -311,14 +291,8 @@ function hideEpigraph() {
   const el = $('epigraph');
   if (el.classList.contains('show')) el.classList.replace('show', 'gone');
 }
-// On the opening screen, listening means the whole program, from the piece that is loaded.
-function listenFromVeil() {
-  if (!$('veil').classList.contains('welcome')) return start();
-  const i = DATA.pieces.findIndex((pc) => pc.id === app.source.id);
-  playConcert(Math.max(0, i));
-}
-$('v-listen').onclick = (e) => { e.stopPropagation(); listenFromVeil(); };
-$('veil').onclick = () => listenFromVeil();
+$('v-listen').onclick = (e) => { e.stopPropagation(); start(); };
+$('veil').onclick = () => start();
 
 /* ------------------------------------------------------------ moments */
 
@@ -885,7 +859,7 @@ function openYear(mode) {
   refreshPrompts();
   if (!$('year').open) $('year').showModal();
 }
-$('make-story').onclick = $('year-open').onclick = e => { e.stopPropagation(); openYear('story'); };
+$('year-open').onclick = e => { e.stopPropagation(); openYear('story'); };
 for (const b of document.querySelectorAll('.year-mode')) b.onclick = () => { composeMode = b.dataset.mode; refreshPrompts(); };
 $('year-format').onchange = refreshPrompts;
 $('year-story').oninput = () => { $('year-extra').textContent = currentPrompt(); $('year-status').textContent = ''; };
@@ -1847,15 +1821,9 @@ I18N.onchange = () => {
   if (emb) { openPiece(emb, { kind: 'embedded', id: 'embedded', title: titleOf(emb) }); requestAnimationFrame(frame); return; }
   window.addEventListener('hashchange', openLinkedPiece);
   if (!promptLink && openLinkedPiece()) { requestAnimationFrame(frame); return; }
-  const last = promptLink ? null : store.get('last', null);
-  if (last?.kind === 'archive') {
-    const pc = DATA.archive?.find(p => p.id === last.id);
-    if (pc) { openPiece(pc.text, last); requestAnimationFrame(frame); return; }
-  }
-  // Never open saved private music automatically on a shared screen.
-  let pc = DATA.pieces[0];
-  if (last && last.kind === 'builtin') pc = DATA.pieces.find((p) => p.id === (last.id === 'the-other-sunday-chamber' ? 'the-other-sunday' : last.id)) || pc;
-  if (pc) openPiece(pc.text, { kind: 'builtin', id: pc.id, title: pc.title }, { welcome: true });
+  // Every visit opens the same first piece, whatever was played before. Never open saved private music.
+  const pc = DATA.pieces[0];
+  if (pc) openPiece(pc.text, { kind: 'builtin', id: pc.id, title: pc.title }, { home: true });
   else openPiece(BLANK, { kind: 'scratch', id: 'blank', title: 'A new piece' });
   if (promptLink) {
     try { history.replaceState(null, '', promptLink); } catch {}

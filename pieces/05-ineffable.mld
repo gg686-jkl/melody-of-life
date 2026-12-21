@@ -19,8 +19,8 @@ picture:
   circle 960 450 195 fill=none stroke=#ff9d3c width=16 alpha=0.28 glow=60 size=1>1.35 pulse=heart:0.4 from=scene10+0.5 to=scene13 fade=0.12
   circle 960 450 195 fill=none stroke=#ffe2ac width=4.5 glow=26 size=1>1.35 from=scene10+0.5 to=scene13 fade=0.12
   circle 960 450 195 fill=none stroke=#2a2521 width=2.6 alpha=0.55 from=scene13+1 fade=4
-  path 960 450 "M-25.5 -195 C-18.7 -208.6 -6.8 -210.3 0 -193.3 C6.8 -210.3 18.7 -208.6 25.5 -195" fill=none stroke=#1c4c86 width=4 turn=-12>78 from=scene13+1 fade=4
-  path 960 450 "M-30 -195 C-22 -211 -8 -213 0 -193 C8 -213 22 -211 30 -195" fill=none stroke=#d8391a width=4.6 turn=0>90 from=scene13+1 fade=4
+  path 960 450 "M-25.5 -195 C-18.7 -208.6 -6.8 -210.3 0 -193.3 C6.8 -210.3 18.7 -208.6 25.5 -195" fill=none stroke=#1c4c86 width=4 turn=-17>13 from=scene13+1 fade=4
+  path 960 450 "M-30 -195 C-22 -211 -8 -213 0 -193 C8 -213 22 -211 30 -195" fill=none stroke=#d8391a width=4.6 turn=0>30 from=scene13+1 fade=4
   path 800 330 "M-14 -3 C-9 -11 -3 -9 0 0 C3 -9 9 -11 14 -3 C8 -6 3 -4 0 4 C-3 -4 -8 -6 -14 -3 Z" fill=#f0a860 alpha=0.55 many=90 spread=2000,760 size=0.55 loose=0.6 drift=-34,-9 sway=10 from=scene10+0.5 to=scene13-1 fade=2
   flock side loose=0.8 speed=90 size=0.95 fill=#4b4640 to=scene10+0.5 fade=0.1
   flock side loose=0.8 speed=90 size=1 fill=#d9823f from=scene10+0.5 to=scene13 fade=0.1

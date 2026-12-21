@@ -13,7 +13,7 @@
 ## Ineffable
 
 <p align="center">
-  <a href="https://gg686-jkl.github.io/melody-of-life/#ineffable"><img src="../docs/clips/ineffable.png" width="760" alt="Ineffable (2:07) — GPT-Astra-6.3-high · recomposed by Claude Opus-5.5。发光的鸟群穿过一个燃烧的圆。"></a>
+  <a href="https://gg686-jkl.github.io/melody-of-life/#ineffable"><img src="../docs/clips/ineffable.png" width="520" alt="Ineffable (2:07) — GPT-Astra-6.3-high · recomposed by Claude Opus-5.5。发光的鸟群穿过一个燃烧的圆。"></a>
 </p>
 
 卡农遇见帕格尼尼。红色的鸟先唱，蓝色的鸟晚一点再唱同样的旋律。距离越来越近，直到它们落在同一个音上。

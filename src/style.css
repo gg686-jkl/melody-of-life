@@ -25,7 +25,25 @@ kbd { font-family: var(--mono); font-size: 0.82em; padding: 1px 5px; border: 1px
 #v-sub { font-family: var(--serif); color: var(--ink); opacity: 0.78; font-size: 18px; margin: -4px 0 10px; max-width: 34em; line-height: 1.45; }
 #v-sub:empty { display: none; }
 #v-by { font-family: var(--serif); font-style: italic; color: var(--dim); font-size: 17px; min-height: 1.4em; }
-.listen { margin-top: 38px; padding: 11px 30px; border-radius: 999px; border: 1px solid rgba(255, 211, 161, 0.35); color: var(--warm); letter-spacing: 0.18em; text-transform: lowercase; font-size: 14px; transition: background 0.3s, border-color 0.3s, box-shadow 0.3s; }
+.v-do { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 36px; }
+.listen { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-width: 128px; padding: 13px 26px; border-radius: 999px; border: 1px solid rgba(255, 211, 161, 0.45); color: var(--warm); font: 500 16px var(--sans); transition: background 0.3s, border-color 0.3s, box-shadow 0.3s, filter 0.3s; }
+#v-listen { display: inline-block; text-transform: lowercase; }
+#v-listen::first-letter { text-transform: uppercase; }
+.listen svg { width: 15px; height: 15px; }
+#v-agent { margin: 16px auto 0; font-size: 13.5px; color: var(--dim); text-wrap: balance; }
+/* 2026 has its own door: twelve birds, one for each month, and the last one is now */
+.months { display: block; width: 310px; max-width: 100%; height: 36px; color: var(--dim); overflow: visible; }
+#year-2026 { display: block; margin: 44px auto 0; padding: 8px 14px; font: italic 19px/1.4 var(--serif); color: var(--ink); }
+#year-2026 .months { margin: 0 auto 14px; }
+#year-2026 span { white-space: nowrap; }
+@media (max-width: 460px) { #year-2026 { padding: 8px 0; font-size: 18px; } }
+#year-2026 span::after { content: "→"; display: inline-block; margin-left: 9px; font: 17px var(--sans); color: var(--warm); transition: translate 0.3s ease; }
+#year-2026:hover span::after { translate: 4px 0; }
+#year-2026 .now { transition: translate 0.5s ease; }
+#year-2026:hover .now { translate: 5px -5px; }
+#year-2026:hover span { text-decoration: underline; text-decoration-color: var(--warm); text-decoration-thickness: 1px; text-underline-offset: 6px; }
+#year .months { width: 224px; height: 26px; margin: 0 0 16px; }
+#year .year-steps { margin-top: 24px; }
 .listen:hover { background: rgba(255, 211, 161, 0.08); border-color: rgba(255, 211, 161, 0.7); box-shadow: 0 0 30px rgba(255, 211, 161, 0.15); }
 #veil .hint { margin-top: 30px; font-size: 12px; color: var(--faint); }
 #v-after { margin-top: 22px; font-size: 13px; color: var(--dim); display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
@@ -218,11 +236,7 @@ body.dragging::after { content: attr(data-drop); position: fixed; inset: 18px; b
   .photo-foot { font-size:10.5px; }
 }
 #veil .card { max-height: 100%; overflow: auto; }
-#year-open { margin-top: 30px; padding: 10px; font: italic 19px var(--serif); color: var(--warm); }
-#year-open span { font: 15px var(--sans); }
-#year-open:hover { text-decoration: underline; text-underline-offset: 5px; }
 @media (max-width: 460px) {
-  #year-open { margin-top: 12px; }
   #veil .card { padding: 18px 10px; }
 }
 #veil .eyebrow { color: #c2bbcf; }
@@ -233,7 +247,9 @@ body.dragging::after { content: attr(data-drop); position: fixed; inset: 18px; b
 @media (max-height: 660px) {
   #veil.show { z-index: 1; background: #050715da; }
   #veil .eyebrow, #veil h1 { margin-bottom: 8px; }
-  #v-after, #year-open, .listen { margin-top: 10px; }
+  #v-after, .v-do, #v-agent { margin-top: 10px; }
+  #year-2026 { margin-top: 12px; padding: 2px 14px; }
+  #year-2026 .months { display: none; }
   .panel, .overlay, .drawer, #toast { z-index: 2; }
 }
 
@@ -261,13 +277,13 @@ body.idle #lang { opacity: 0; pointer-events: none; }
   #lang { top: 12px; right: 12px; }
 }
 :lang(zh-Hans) #veil h1, :lang(zh-Hans) #v-sub { word-break: keep-all; overflow-wrap: anywhere; }
-:lang(zh-Hans) #year-open, :lang(zh-Hans) #v-by { font-style: normal; }
+:lang(zh-Hans) #year-2026, :lang(zh-Hans) #v-by { font-style: normal; }
 
 /* The bar: pieces and making your own carry words; "stay" only shows while it is on. */
 .ic.lab { width: auto; display: inline-flex; align-items: center; gap: 7px; padding: 0 12px 0 10px; font-size: 13px; letter-spacing: .02em; white-space: nowrap; }
 .ic.lab svg { width: 16px; height: 16px; }
-#b-make { color: var(--warm); border: 1px solid #ffd3a14d; border-radius: 999px; margin-left: 4px; }
-#b-make:hover { background: #ffd3a114; color: var(--warm); }
+#b-make { color: rgb(var(--page-rgb, 27, 19, 32)); background: var(--warm); border: 1px solid transparent; border-radius: 999px; margin-left: 4px; }
+#b-make:hover { color: rgb(var(--page-rgb, 27, 19, 32)); background: var(--warm); filter: brightness(1.12); }
 #b-make svg { width: 13px; height: 13px; }
 #b-stay:not(.on) { display: none; }
 @media (max-width: 720px) { .ic.lab { width: auto; padding: 0 10px 0 8px; } #bar .group { margin-left: auto; } }
@@ -311,12 +327,8 @@ body:has(.panel.show, .overlay.show, .drawer.show, dialog[open], #veil.show) #ep
 .year-top .close { float: none; margin: 0; padding: 4px 8px; }
 #year h2 { font: 400 28px/1.2 var(--serif); color: var(--ink); margin: 0 0 16px; text-wrap: balance; }
 #year-title:focus { outline: none; }
-#year .lang-switch:focus-visible, .year-mode:focus-visible, #year-notes-btn:focus-visible, .year-action:focus-visible { outline: 1px solid #ffd3a199; outline-offset: 2px; }
+#year .lang-switch:focus-visible, #year-notes-btn:focus-visible, .year-action:focus-visible { outline: 1px solid #ffd3a199; outline-offset: 2px; }
 
-.year-modes { display: inline-flex; gap: 2px; padding: 3px; margin: 0 0 28px; border: 1px solid #ffffff17; border-radius: 999px; }
-.year-mode { font: 13.5px var(--sans); color: #8d879c; padding: 5px 14px; border: 0; border-radius: 999px; background: none; cursor: pointer; transition: color .2s, background .2s; }
-.year-mode:hover { color: var(--ink); }
-.year-mode[aria-pressed="true"] { color: var(--ink); background: #ffffff14; }
 #year[data-mode="year"] .for-story, #year[data-mode="story"] .for-year { display: none; }
 
 .year-steps { list-style: none; counter-reset: step; padding: 0; margin: 0; }
@@ -369,6 +381,7 @@ html:not(:lang(zh-Hans)) .zh-only { display: none; }
 #year-story::placeholder { color: #938ea5; font-style: italic; }
 #year-story:focus { outline: none; border-color: #ffd3a166; }
 #year .year-note { font-size: 13px; color: #8d879c; }
+#year .year-agent { margin-top: 10px; padding: 11px 14px; border-radius: 12px; font-size: 14px; background: #ffd3a112; }
 
 #year-error { margin: 12px 0 0; font-size: 13.5px; color: #ffb397; }
 #year-error:empty { display: none; }
@@ -428,6 +441,10 @@ body.light #veil h1 { text-shadow: none; }
 body.light #veil .eyebrow { color: var(--faint); }
 body.light .listen { border-color: rgba(var(--accent-rgb), 0.45); box-shadow: none; }
 body.light .listen:hover { background: rgba(var(--accent-rgb), 0.06); border-color: rgba(var(--accent-rgb), 0.75); box-shadow: none; }
+/* First the music, then your own: the filled button is Listen before a piece, and Make a melody after it. */
+#veil:not([data-mode="end"]) #v-listen, #veil[data-mode="end"] #year-open { background: var(--warm); border-color: transparent; color: rgb(var(--page-rgb, 27, 19, 32)); }
+#veil:not([data-mode="end"]) #v-listen:hover, #veil[data-mode="end"] #year-open:hover { filter: brightness(1.12); }
+#veil[data-mode="end"] #year-open { order: -1; }
 body.light #v-after button { color: var(--dim); background: rgba(255, 255, 255, 0.45); border-color: var(--line); }
 body.light #v-after button:hover { color: var(--ink); border-color: var(--faint); }
 body.light #margin { color: rgba(var(--ink-rgb), 0.84); text-shadow: 0 0 16px rgb(var(--page-rgb)), 0 0 4px rgb(var(--page-rgb)); }
@@ -451,8 +468,6 @@ body.light #mix:not([hidden]) { background: rgba(255, 255, 255, 0.45); }
 body.light #mix button[aria-pressed=true] { background: rgba(var(--accent-rgb), 0.1); }
 body.light .lang-switch { color: var(--dim); background: rgba(255, 255, 255, 0.45); border-color: var(--line); }
 body.light .lang-switch:hover { color: var(--ink); border-color: var(--faint); }
-body.light #b-make { border-color: rgba(var(--accent-rgb), 0.35); }
-body.light #b-make:hover { background: rgba(var(--accent-rgb), 0.06); }
 body.light .panel select { background-color: rgba(var(--ink-rgb), 0.04); border-color: var(--line); }
 body.light .panel select option { background: rgb(var(--sheet-rgb)); }
 body.light .panel input[type=checkbox] { border-color: rgba(var(--ink-rgb), 0.35); }
@@ -473,15 +488,13 @@ body.light .sheet { background: rgba(var(--sheet-rgb), 0.97); box-shadow: 0 30px
 body.light #year { color: var(--dim); color-scheme: light; background: rgb(var(--sheet-rgb)); border-color: var(--line); box-shadow: 0 30px 90px rgba(var(--shadow-rgb), 0.2); }
 body.light #year::backdrop { background: rgba(var(--page-rgb), 0.78); }
 body.light #year p, body.light .year-check { color: var(--dim); }
-body.light :is(#year .zh-only, .year-lang, #year-review summary, #year .year-note, #year-try, #year .lang-switch, .year-mode) { color: var(--faint); }
+body.light :is(#year .zh-only, .year-lang, #year-review summary, #year .year-note, #year-try, #year .lang-switch) { color: var(--faint); }
 body.light #year .year-privacy, body.light :is(#year-text, #year-story)::placeholder { color: rgba(var(--ink-rgb), 0.4); }
-body.light .year-modes { border-color: var(--line); }
-body.light .year-mode[aria-pressed="true"] { color: var(--ink); background: rgba(var(--ink-rgb), 0.07); }
-body.light .year-mode:hover, body.light #year-try:hover, body.light #year-review summary:hover { color: var(--ink); }
 body.light :is(#year-copy, #year-play) { color: #fff; background: var(--warm); }
 body.light :is(#year-copy, #year-play):hover { background: var(--deep); }
 body.light #year-file { color: var(--dim); border-color: rgba(var(--ink-rgb), 0.22); }
 body.light #year-file:hover { color: var(--ink); border-color: rgba(var(--ink-rgb), 0.4); }
+body.light #year .year-agent { background: rgba(var(--accent-rgb), 0.07); }
 body.light #year-notes-btn { border-color: rgba(var(--ink-rgb), 0.2); }
 body.light #year-notes-btn:hover, body.light #year-notes-btn[aria-expanded="true"] { border-color: rgba(var(--ink-rgb), 0.4); }
 body.light #year-notes-menu { background: rgb(var(--sheet-rgb)); border-color: var(--line); box-shadow: 0 18px 50px rgba(var(--shadow-rgb), 0.18); }

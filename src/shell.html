@@ -6,11 +6,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="Melody of Life /*VERSION*/">
 <title>Melody of Life</title>
-<meta name="description" content="Tell your AI a story. It writes a melody. Melody of Life plays it in your browser. Try it with your own memory or listen to five examples.">
+<meta name="description" content="Tell your AI agent a story. It writes a melody. Melody of Life plays it in your browser. Try it with your own memory or listen to five examples.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Melody of Life">
 <meta property="og:title" content="Melody of Life · Turn your story into a melody with AI">
-<meta property="og:description" content="Tell your AI a story. It writes a melody. Paste the score into Melody of Life to listen in your browser.">
+<meta property="og:description" content="Tell your AI agent a story. It writes a melody. Paste the score into Melody of Life to listen in your browser.">
 <meta property="og:url" content="https://gg686-jkl.github.io/melody-of-life/">
 <meta property="og:image" content="https://gg686-jkl.github.io/melody-of-life/clips/card.png">
 <meta property="og:image:width" content="1200">
@@ -33,9 +33,13 @@
     <div id="v-sub"></div>
     <div id="v-by"></div>
     <p id="v-about"></p>
-    <button id="v-listen" class="listen">listen</button>
+    <div class="v-do">
+      <button id="v-listen" class="listen">listen</button>
+      <button id="year-open" class="listen"></button>
+    </div>
+    <p id="v-agent" data-i18n>To make one, use an AI agent with a computer, in the cloud or your own.</p>
     <div id="v-after"></div>
-    <button id="year-open" data-i18n>Make a melody</button>
+    <button id="year-2026"><svg class="months" viewBox="0 0 310 36" aria-hidden="true"><g fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g stroke="currentColor"><path d="M-7 0C-5 -4 -2 -4.6 0 .6C2 -4.6 5 -4 7 0" transform="translate(12 31) scale(0.8)"/><path d="M-7 0C-5 -4 -2 -4.6 0 .6C2 -4.6 5 -4 7 0" transform="translate(36.5 24) scale(0.9)"/><path d="M-7 0C-5 -4 -2 -4.6 0 .6C2 -4.6 5 -4 7 0" transform="translate(61 28) scale(0.78)"/><path d="M-7 0C-5 -4 -2 -4.6 0 .6C2 -4.6 5 -4 7 0" transform="translate(85.5 18) scale(1)"/><path d="M-7 0C-5 -4 -2 -4.6 0 .6C2 -4.6 5 -4 7 0" transform="translate(110 22) scale(0.86)"/><path d="M-7 0C-5 -4 -2 -4.6 0 .6C2 -4.6 5 -4 7 0" transform="translate(134.5 12) scale(1.05)"/><path d="M-7 0C-5 -4 -2 -4.6 0 .6C2 -4.6 5 -4 7 0" transform="translate(159 17) scale(0.9)"/><path d="M-7 0C-5 -4 -2 -4.6 0 .6C2 -4.6 5 -4 7 0" transform="translate(183.5 25) scale(0.8)"/><path d="M-7 0C-5 -4 -2 -4.6 0 .6C2 -4.6 5 -4 7 0" transform="translate(208 14) scale(1.02)"/><path d="M-7 0C-5 -4 -2 -4.6 0 .6C2 -4.6 5 -4 7 0" transform="translate(232.5 19) scale(0.88)"/><path d="M-7 0C-5 -4 -2 -4.6 0 .6C2 -4.6 5 -4 7 0" transform="translate(257 11) scale(1)"/></g><g class="now"><path stroke="var(--warm)" d="M-7 0C-5 -4 -2 -4.6 0 .6C2 -4.6 5 -4 7 0" transform="translate(294 9) scale(1.6)"/></g></g></svg><span data-i18n>What did your 2026 sound like?</span></button>
   </div>
 </div>
 
@@ -44,11 +48,8 @@
     <button class="lang-switch" type="button">中文</button>
     <form method="dialog"><button class="close" aria-label="Close" data-i18n-attr="aria-label">×</button></form>
   </div>
+  <div class="for-year"><svg class="months" viewBox="0 0 310 36" aria-hidden="true"><g fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g stroke="currentColor"><path d="M-7 0C-5 -4 -2 -4.6 0 .6C2 -4.6 5 -4 7 0" transform="translate(12 31) scale(0.8)"/><path d="M-7 0C-5 -4 -2 -4.6 0 .6C2 -4.6 5 -4 7 0" transform="translate(36.5 24) scale(0.9)"/><path d="M-7 0C-5 -4 -2 -4.6 0 .6C2 -4.6 5 -4 7 0" transform="translate(61 28) scale(0.78)"/><path d="M-7 0C-5 -4 -2 -4.6 0 .6C2 -4.6 5 -4 7 0" transform="translate(85.5 18) scale(1)"/><path d="M-7 0C-5 -4 -2 -4.6 0 .6C2 -4.6 5 -4 7 0" transform="translate(110 22) scale(0.86)"/><path d="M-7 0C-5 -4 -2 -4.6 0 .6C2 -4.6 5 -4 7 0" transform="translate(134.5 12) scale(1.05)"/><path d="M-7 0C-5 -4 -2 -4.6 0 .6C2 -4.6 5 -4 7 0" transform="translate(159 17) scale(0.9)"/><path d="M-7 0C-5 -4 -2 -4.6 0 .6C2 -4.6 5 -4 7 0" transform="translate(183.5 25) scale(0.8)"/><path d="M-7 0C-5 -4 -2 -4.6 0 .6C2 -4.6 5 -4 7 0" transform="translate(208 14) scale(1.02)"/><path d="M-7 0C-5 -4 -2 -4.6 0 .6C2 -4.6 5 -4 7 0" transform="translate(232.5 19) scale(0.88)"/><path d="M-7 0C-5 -4 -2 -4.6 0 .6C2 -4.6 5 -4 7 0" transform="translate(257 11) scale(1)"/></g><g class="now"><path stroke="var(--warm)" d="M-7 0C-5 -4 -2 -4.6 0 .6C2 -4.6 5 -4 7 0" transform="translate(294 9) scale(1.6)"/></g></g></svg></div>
   <h2 id="year-title" tabindex="-1" autofocus>Turn your story into a melody</h2>
-  <div class="year-modes" role="group" aria-label="Choose a starting point" data-i18n-attr="aria-label">
-    <button type="button" class="year-mode" data-mode="story" aria-pressed="true" data-i18n>Your story</button>
-    <button type="button" class="year-mode" data-mode="year" aria-pressed="false" data-i18n>Your 2026</button>
-  </div>
   <ol class="year-steps">
     <li class="for-story">
       <h4 data-i18n>Write down a memory</h4>
@@ -57,9 +58,10 @@
       <p class="year-note" data-i18n>This page doesn’t send your story to an AI.</p>
     </li>
     <li>
-      <h4 data-i18n>Send the prompt to your AI</h4>
-      <p class="for-year" data-i18n>Choose Copy prompt and send it to an AI that remembers your chats. It writes about your year first. Reply with any changes or ask it to start composing.</p>
-      <p class="for-story" data-i18n>Copy the prompt below. It includes your story and instructions for composing a melody. Paste it into your AI chat and send it.</p>
+      <h4 data-i18n>Send the prompt to your AI agent</h4>
+      <p class="for-year" data-i18n>Copy the prompt and send it to an AI agent that remembers your chats. It writes about your year first. Reply with any changes or ask it to start composing.</p>
+      <p class="for-story" data-i18n>Copy the prompt and send it to your AI agent. It includes your story and instructions for composing a melody.</p>
+      <p class="year-agent" data-i18n><b>Use an agent with a computer</b>, in the cloud or your own, such as Claude Code or Codex. It can play its draft, check it and fix it before you hear it. A plain chat can write a score, but it can’t hear what it wrote.</p>
       <p class="zh-only" data-i18n>The instructions are in English. You can reply in any language.</p>
       <div class="year-copy-row">
         <button class="year-action" id="year-copy" data-i18n>Copy prompt</button>

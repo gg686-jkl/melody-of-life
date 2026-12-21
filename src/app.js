@@ -844,7 +844,6 @@ function refreshPrompts() {
   syncNotes();
   $('year').dataset.mode = composeMode;
   $('year-title').textContent = tr(composeMode === 'year' ? 'What did your 2026 sound like?' : 'Turn your story into a melody');
-  for (const b of document.querySelectorAll('.year-mode')) b.setAttribute('aria-pressed', String(b.dataset.mode === composeMode));
   $('year-status').textContent = '';
   $('year-extra').textContent = currentPrompt();
   $('year-manual').hidden = true;
@@ -860,7 +859,7 @@ function openYear(mode) {
   if (!$('year').open) $('year').showModal();
 }
 $('year-open').onclick = e => { e.stopPropagation(); openYear('story'); };
-for (const b of document.querySelectorAll('.year-mode')) b.onclick = () => { composeMode = b.dataset.mode; refreshPrompts(); };
+$('year-2026').onclick = e => { e.stopPropagation(); openYear('year'); };
 $('year-format').onchange = refreshPrompts;
 $('year-story').oninput = () => { $('year-extra').textContent = currentPrompt(); $('year-status').textContent = ''; };
 $('year-notes-lang').onchange = (e) => { notesChoice = e.target.value; refreshPrompts(); };
@@ -960,7 +959,7 @@ async function copyKit(mode = 'guide') {
       return;
     }
   }
-  const message = ok ? tr('Copied. Paste it into your AI chat and press Send.')
+  const message = ok ? tr('Copied. Paste it into your AI agent and press Send.')
     : tr('Clipboard unavailable. Send the downloaded text file to your AI.');
   if (mode !== 'guide') $('year-status').textContent = message;
   else toast(message);
@@ -1536,7 +1535,7 @@ function openHelp() {
   const h = `<button class="close" aria-label="${tr('close')}">×</button><h2>${tr('How to use')}</h2>
   <p>${tr('Choose a piece and press <b>Listen</b>. Press <b>W</b> to mark a moment you like and <b>A</b> to hear it again.')}</p>
   <h4>${tr('Make a melody')}</h4>
-  <p>${tr('Choose <b>✦ Make a melody</b>, write your story and send the copied prompt to your AI. Paste the text starting with <b>melody: 1</b> back here, or drop a .mld file onto the page.')}</p>
+  <p>${tr('Choose <b>✦ Make a melody</b>, write your story and send the copied prompt to an AI agent with a computer, in the cloud or your own. Paste the text starting with <b>melody: 1</b> back here, or drop a .mld file onto the page.')}</p>
   <h4>${tr('Keys')}</h4>
   <div class="keys">
   ${k(tr('space'), tr('listen / pause'))}
@@ -1582,6 +1581,7 @@ function renderBar() {
   $('b-stay').setAttribute('aria-label', tr('move on'));
   $('b-pieces').innerHTML = ICON.pieces + `<span>${tr('Pieces')}</span>`;
   $('b-make').innerHTML = ICON.star + `<span>${tr('Make a melody')}</span>`;
+  $('year-open').innerHTML = $('b-make').innerHTML;
   $('b-more').dataset.tip = tr('more');
   $('b-more').setAttribute('aria-label', tr('more'));
   document.body.dataset.drop = tr('let go to open this piece');

@@ -336,7 +336,10 @@ async function render(c, from, to, opts = {}) {
   const OAC = root.OfflineAudioContext || root.webkitOfflineAudioContext;
   // stems: each voice alone on its own channel, after its volume, before the room
   const stems = opts.stems ? Math.max(1, Math.min(32, c.voices.length)) : 0;
-  const ctx = new OAC(stems || 2, Math.ceil(len * sr), sr);
+  // The compressors start closed and take a tenth of a second to open, which
+  // swallowed a first note at 0:00. Run them in silence first, then cut that off.
+  const preFrames = Math.ceil(0.5 * sr / 128) * 128, pre = preFrames / sr;
+  const ctx = new OAC(stems || 2, preFrames + Math.ceil(len * sr), sr);
   await A.prepare(ctx, c);
   const E = new A.Engine(ctx, c, stems ? { destination: ctx.createGain() } : undefined);
   if (stems) {
@@ -351,31 +354,33 @@ async function render(c, from, to, opts = {}) {
   }
   if (opts.mix && c.hasLead) E.setMix(opts.mix, true);
   E.settle(from, 0);
-  for (const p of c.params) if (p.t >= from && p.t < to) E.automate(p, p.t - from);
+  for (const p of c.params) if (p.t >= from && p.t < to) E.automate(p, p.t - from + pre);
   const S = c.sounds;
   for (let i = lowerBound(S, from - JOIN_WINDOW); i < S.length && S[i].t < from; i++) {
     const s = S[i];
-    if (!s.muted && s.t + s.d > from + 0.04) E.play(s, 0, from - s.t);
+    if (!s.muted && s.t + s.d > from + 0.04) E.play(s, pre, from - s.t);
   }
-  for (const s of S) if (s.d > JOIN_WINDOW && s.t < from - JOIN_WINDOW && s.t + s.d > from && !s.muted) E.play(s, 0, from - s.t);
+  for (const s of S) if (s.d > JOIN_WINDOW && s.t < from - JOIN_WINDOW && s.t + s.d > from && !s.muted) E.play(s, pre, from - s.t);
   let idx = lowerBound(S, from);
   const step = 3;
   const feed = (upto) => {
     while (idx < S.length && S[idx].t < Math.min(upto, to)) {
       const s = S[idx++];
-      if (!s.muted) E.play(s, s.t - from, 0);
+      if (!s.muted) E.play(s, s.t - from + pre, 0);
     }
   };
   feed(from + step * 2);
   for (let t = step; t < len - 0.05; t += step) {
     const tt = t;
-    ctx.suspend(tt).then(() => {
+    ctx.suspend(pre + tt).then(() => {
       feed(from + tt + step * 2);
       if (opts.progress) opts.progress(tt / len);
       ctx.resume();
     });
   }
-  const buf = await ctx.startRendering();
+  const whole = await ctx.startRendering();
+  const buf = ctx.createBuffer(whole.numberOfChannels, whole.length - preFrames, sr);
+  for (let ch = 0; ch < buf.numberOfChannels; ch++) buf.copyToChannel(whole.getChannelData(ch).subarray(preFrames), ch);
   // soften the cut edges of an excerpt
   const fadeIn = from > 0.05 ? Math.floor(0.04 * sr) : 0;
   const cutEnd = isFinite(c.duration) && to < c.duration - 0.1;

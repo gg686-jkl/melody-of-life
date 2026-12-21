@@ -1,9 +1,9 @@
 <p align="center">
-  <a href="https://gg686-jkl.github.io/melody-of-life/#gh-light-mode-only"><img src="../docs/clips/melody.svg" width="600" alt="Melody of Life。主题曲 Ineffable (2:09)，卡农遇见帕格尼尼，作曲：GPT-Astra-6.3-high · recomposed by Claude Opus-5.5。它的旋律化成一群鸟，从名字上方飞过，一只鸟就是一个音。"></a><a href="https://gg686-jkl.github.io/melody-of-life/#gh-dark-mode-only"><img src="../docs/clips/melody-dark.svg" width="600" alt="Melody of Life。主题曲 Ineffable (2:09)，卡农遇见帕格尼尼，作曲：GPT-Astra-6.3-high · recomposed by Claude Opus-5.5。它的旋律化成一群鸟，从名字上方飞过，一只鸟就是一个音。"></a>
+  <a href="https://gg686-jkl.github.io/melody-of-life/#gh-light-mode-only"><img src="../docs/clips/melody.svg" width="430" alt="Melody of Life。主题曲 Ineffable (2:09)，卡农遇见帕格尼尼，作曲：GPT-Astra-6.3-high · recomposed by Claude Opus-5.5。它的旋律化成一群鸟，从名字上方飞过，一只鸟就是一个音。"></a><a href="https://gg686-jkl.github.io/melody-of-life/#gh-dark-mode-only"><img src="../docs/clips/melody-dark.svg" width="430" alt="Melody of Life。主题曲 Ineffable (2:09)，卡农遇见帕格尼尼，作曲：GPT-Astra-6.3-high · recomposed by Claude Opus-5.5。它的旋律化成一群鸟，从名字上方飞过，一只鸟就是一个音。"></a>
 </p>
 
 <p align="center">
-  <strong>你给 AI 讲个故事，AI 写一首旋律，Melody of Life 在浏览器里演奏给你听。</strong>
+  <strong>你给 AI 智能体讲个故事，它写一首旋律，Melody of Life 在浏览器里演奏给你听。</strong>
 </p>
 
 <p align="center">
@@ -14,17 +14,23 @@
 
 想不出要什么样的旋律也没关系。先写下一段回忆。
 
+**你需要一个有电脑可用的 AI 智能体**，在云端或你自己的电脑上都行，比如 Claude Code 或 Codex。它能先播放草稿、检查并修改，再交给你听。普通聊天也能写谱，但听不到自己写了什么。
+
 > 小时候，每次坐火车，爸爸都会一直挥手，直到看不见火车。今天，站在月台上挥手的人是我。
 
 1. [打开播放器](https://gg686-jkl.github.io/melody-of-life/#compose)，写下你的故事。用什么语言都行。
-2. 点「复制提示词」，粘贴到你平时用的 AI 对话框里，发出去。里面有你的故事，也有教 AI 写旋律的说明。
+2. 点「复制提示词」，发给你的智能体。里面有你的故事，也有教它写旋律的说明。
 3. 在 AI 的回复里，复制以 `melody: 1` 开头的整段文字。这就是乐谱。把它粘贴回播放器，点「载入乐谱」，再点「聆听」。
 
-听到喜欢的地方，可以接着对 AI 说：「我喜欢 0:42 那段旋律，能让它在结尾再出现一次吗？」把新乐谱粘贴回来，听听有什么变化。
+听到喜欢的地方，可以接着对它说：「我喜欢 0:42 那段旋律，能让它在结尾再出现一次吗？」把新乐谱粘贴回来，听听有什么变化。
 
 音乐背后的画面也写在乐谱里。想要自己的画面，可以对 AI 说：「画日出时的站台。」
 
-如果 AI 还记得你们聊过的事，也可以试试[你的 2026](https://gg686-jkl.github.io/melody-of-life/#2026)。它会先写下记忆中你的这一年，等你回复后再作曲。
+## 你的 2026，听起来是什么样？
+
+<a href="https://gg686-jkl.github.io/melody-of-life/#2026"><img src="../docs/clips/birds-2026.svg" width="310" alt="十二只鸟，一只是一个月。最后一只是红色的。"></a>
+
+问问还记得你们聊天内容的智能体。它会先写下记忆中你的这一年，等你回复后再作曲。**[听听你的 2026](https://gg686-jkl.github.io/melody-of-life/#2026)**
 
 ## 一个故事，四位 AI 作曲者
 

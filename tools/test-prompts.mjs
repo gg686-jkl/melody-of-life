@@ -92,6 +92,14 @@ for (const text of [score, '"' + escaped + '"', 'Here you go\n```melody\n' + sco
   assert.equal(prompts.pastedScore(text), score);
 }
 assert.deepEqual(L.compile(score).warnings, []);
+// Round 2 R2-12: bare escaped rest and escaped sharp are repaired without altering prose header lines.
+const r2Base = 'melody: 1\ntempo: 60\nnotes: Keep \\_ and \\# literal here.\nvoice tune: piano\nscene "1"\n  tune: C#4:1/2 _ E4:1';
+const r2EscRest = r2Base.replace('C#4:1/2 _ E4:1', 'C#4:1/2 \\_ E4:1');
+const r2EscSharp = r2Base.replace('C#4:1/2 _ E4:1', 'C\\#4:1/2 _ E4:1');
+assert.equal(prompts.pastedScore(r2EscRest), r2Base);
+assert.equal(prompts.pastedScore(r2EscSharp), r2Base);
+assert.deepEqual(L.compile(prompts.pastedScore(r2EscRest)).warnings, []);
+assert.deepEqual(L.compile(prompts.pastedScore(r2EscSharp)).warnings, []);
 console.log('4 prompt combinations and pasted-score checks passed.');
 
 // Every player phrase that asks for Chinese has it. Anything unlisted would quietly stay English.

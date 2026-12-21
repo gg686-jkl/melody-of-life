@@ -576,7 +576,15 @@ function parseOptions(str, line, warn) {
 
 function readFile(text, warn) {
   const lines = String(text).replace(/\r\n?/g, '\n').split('\n');
-  const doc = { header: {}, voices: [], voiceByName: {}, phrases: {}, rejected: new Set(), scenes: [], take: { vary: [], swap: {}, mute: {}, moments: [] } };
+  const doc = {
+    header: {},
+    voices: [],
+    voiceByName: Object.create(null),
+    phrases: Object.create(null),
+    rejected: new Set(),
+    scenes: [],
+    take: { vary: [], swap: Object.create(null), mute: Object.create(null), moments: [] },
+  };
 
   // first pass: names of voices, so part lines can be recognized wherever they are
   const declared = new Set();
@@ -589,7 +597,7 @@ function readFile(text, warn) {
   let target = null;        // where continuation lines go: {kind:'part'|'phrase', ref}
   let block = null;         // {key, lines}
   const sceneFor = (ln) => {
-    if (!scene) { scene = { name: '', opts: {}, parts: [], partByVoice: {}, line: ln, implicit: true }; doc.scenes.push(scene); }
+    if (!scene) { scene = { name: '', opts: {}, parts: [], partByVoice: Object.create(null), line: ln, implicit: true }; doc.scenes.push(scene); }
     return scene;
   };
   const declareVoice = (name, inst, opts, ln) => {
@@ -634,7 +642,7 @@ function readFile(text, warn) {
         rest = k < 0 ? '' : rest.slice(k);
       }
       rest = rest.replace(/[(),]/g, ' ');
-      scene = { name: name.replace(/^["“]|["”]$/g, ''), opts: parseOptions(rest, ln, warn), parts: [], partByVoice: {}, line: ln };
+      scene = { name: name.replace(/^["“]|["”]$/g, ''), opts: parseOptions(rest, ln, warn), parts: [], partByVoice: Object.create(null), line: ln };
       doc.scenes.push(scene);
       target = null;
       continue;
@@ -785,8 +793,7 @@ function* expandItem(it, ctx) {
       const loop = it.repeat === 'loop';
       const reps = loop ? Infinity : (it.repeat || 1);
       if (it.maybe != null && ctx.rand() >= it.maybe) {
-        const atoms = materialize(it.options[0], ctx);
-        yield* silenceOf(atoms, reps === Infinity ? 1 : reps);
+        yield { k: 'skip', items: it.options[0], ctx: Object.assign({}, ctx), reps: reps === Infinity ? 1 : reps };
         return;
       }
       if (loop) yield { k: 'loop' };
@@ -847,13 +854,21 @@ function* expandItem(it, ctx) {
   }
 }
 
-function materialize(items, ctx) {
+function materialize(items, ctx, initialSticky = { beats: 1 }) {
   const out = [];
-  let sticky = { beats: 1 };
+  let sticky = initialSticky;
   const stack = [];
   for (const a of expandSeq(items, Object.assign({}, ctx))) {
     if (a.k === 'push') { stack.push(sticky); sticky = { beats: 1 }; continue; }
     if (a.k === 'pop') { sticky = stack.pop() || { beats: 1 }; continue; }
+    if (a.k === 'skip') {
+      const skipped = materialize(a.items, a.ctx, sticky);
+      for (const sa of silenceOf(skipped, a.reps)) {
+        if (sa.dur) sticky = sa.dur;
+        out.push(Object.assign({}, sa));
+      }
+      continue;
+    }
     if (a.k === 'n' || a.k === 'r') {
       if (a.dur) sticky = a.dur;
       out.push(Object.assign({}, a, { dur: a.dur || sticky }));
@@ -1079,6 +1094,21 @@ function performPart(items, env) {
         }
         break;
       }
+      case 'skip': {
+        const skipped = materialize(a.items, a.ctx, st.sticky);
+        let nextSticky = st.sticky;
+        for (const x of skipped) if ((x.k === 'n' || x.k === 'r') && x.dur) nextSticky = x.dur;
+        for (const sr of silenceOf(skipped, a.reps)) {
+          const secs = sr.dur.secs ? sr.dur.secs * sr.scale : tempoIntegral(st, sr.dur.beats * sr.scale);
+          if (sr.dur.secs) st.beat += (secs * currentBpm(st)) / 60;
+          else st.beat += sr.dur.beats * sr.scale;
+          if (st.ramp && st.beat >= st.ramp.b0 + st.ramp.D - 1e-9) { st.bpm = st.ramp.to; st.ramp = null; }
+          st.time += secs;
+          if (secs > 0.6) out.marks.push(st.time);
+        }
+        st.sticky = nextSticky;
+        break;
+      }
       case 'dyn': out.dyn.push({ t: st.time, v: a.level }); break;
       case 'hp': out.dyn.push({ t: st.time, hp: a.dir }); break;
       case 'breath': st.time += breathSecs(a.count); out.marks.push(st.time); break;
@@ -1274,6 +1304,49 @@ function buildSounds(events, voice, fam, inst, env, peds) {
 /* ------------------------------------------------------------- compile */
 
 function compile(text, takeIn) {
+  const first = compilePass(text, takeIn);
+  const mergedVary = first.take.vary;
+  const cuts = [];
+  for (const v of mergedVary) {
+    if (v.t <= 1e-6) continue;
+    if (!cuts.length || v.t - cuts[cuts.length - 1] > 1e-6) cuts.push(v.t);
+  }
+  if (!cuts.length) return first;
+  // Cap history depth for pathological takes with dozens of re-rolls.
+  const activeCuts = cuts.length > 16 ? cuts.slice(cuts.length - 16) : cuts;
+  const swapMute = takeIn ? { swap: takeIn.swap, mute: takeIn.mute } : null;
+  let prev = compilePass(text, swapMute, mergedVary.filter((v) => v.t < activeCuts[0] - 1e-6));
+  for (let i = 0; i < activeCuts.length; i++) {
+    const cut = activeCuts[i];
+    const cur = i === activeCuts.length - 1
+      ? first
+      : compilePass(text, swapMute, mergedVary.filter((v) => v.t <= cut + 1e-6));
+    splicePrefix(cur, prev, cut);
+    prev = cur;
+  }
+  return prev;
+}
+
+function splicePrefix(cur, prev, cut) {
+  const edge = cut - 1e-6;
+  const sounds = prev.sounds.filter((s) => s.t < edge).concat(cur.sounds.filter((s) => s.t >= edge));
+  sounds.sort((a, b) => a.t - b.t || a.v - b.v || a.pts[0][1] - b.pts[0][1]);
+  sounds.forEach((s, i) => { s.id = i; });
+  cur.sounds = sounds;
+  const params = prev.params.filter((p) => p.t < edge).concat(cur.params.filter((p) => p.t >= edge));
+  params.sort((a, b) => a.t - b.t || a.v - b.v || (a.p < b.p ? -1 : a.p > b.p ? 1 : 0) || a.val - b.val);
+  cur.params = params;
+  cur.hasLead = sounds.some((s) => s.lead);
+  let lo = 127, hi = 0;
+  for (const s of sounds) {
+    if (s.fam === 'ambient') continue;
+    for (const p of s.pts) { lo = Math.min(lo, p[1]); hi = Math.max(hi, p[1]); }
+  }
+  if (lo > hi) { lo = 48; hi = 84; }
+  cur.range = [lo, hi];
+}
+
+function compilePass(text, takeIn, varyOverride) {
   const warnings = [];
   const seen = new Set();
   const warn = (line, msg) => {
@@ -1286,14 +1359,31 @@ function compile(text, takeIn) {
   const H = doc.header;
 
   // the take: what this listening changed. file lines first, then the live take
-  const take = { vary: doc.take.vary.slice(), swap: Object.assign({}, doc.take.swap), mute: Object.assign({}, doc.take.mute), moments: doc.take.moments.slice() };
+  const take = {
+    vary: varyOverride != null ? varyOverride.slice() : doc.take.vary.slice(),
+    swap: Object.assign(Object.create(null), doc.take.swap),
+    mute: Object.assign(Object.create(null), doc.take.mute),
+    moments: doc.take.moments.slice(),
+  };
   if (takeIn) {
-    if (takeIn.vary) take.vary = take.vary.concat(takeIn.vary);
-    if (takeIn.swap) Object.assign(take.swap, takeIn.swap);
-    if (takeIn.mute) Object.assign(take.mute, takeIn.mute);
+    if (varyOverride == null && takeIn.vary) take.vary = take.vary.concat(takeIn.vary);
+    if (takeIn.swap) {
+      for (const k of Object.keys(takeIn.swap)) {
+        const val = takeIn.swap[k];
+        if (val == null || val === '') delete take.swap[k];
+        else take.swap[k] = val;
+      }
+    }
+    if (takeIn.mute) {
+      for (const k of Object.keys(takeIn.mute)) {
+        if (takeIn.mute[k]) take.mute[k] = true;
+        else delete take.mute[k];
+      }
+    }
   }
   take.vary.sort((a, b) => a.t - b.t);
   for (const k of Object.keys(take.mute)) if (!take.mute[k]) delete take.mute[k];
+  for (const v of doc.voices) if (take.swap[v.name] === v.inst) delete take.swap[v.name];
 
   const meta = {
     title: H.title || 'Untitled', subtitle: H.subtitle || '', by: H.by || '', date: H.date || '', story: H.story || '', notes: H.notes || H.about || '',
@@ -1366,8 +1456,8 @@ function compile(text, takeIn) {
   }
 
   let prevEnd = 0;
-  const carryDyn = {};   // a voice's dynamic level carries from one scene to the next
-  const carryInst = {};  // and so does an inst= change
+  const carryDyn = Object.create(null);   // a voice's dynamic level carries from one scene to the next
+  const carryInst = Object.create(null);  // and so does an inst= change
   doc.scenes.forEach((sc, si) => {
     const o = sc.opts;
     const tempo = parseFloat(o.tempo) > 0 ? parseFloat(o.tempo) : meta.tempo;
@@ -1386,7 +1476,7 @@ function compile(text, takeIn) {
     for (const name of lead) {
       if (!Object.hasOwn(sc.partByVoice, name)) warn(sc.line, `lead: "${name}" has no part in this scene`);
     }
-    const results = {};
+    const results = Object.create(null);
     const partsInfo = sc.parts.map((p) => {
       const toks = [];
       for (const ch of p.chunks) toks.push(...tokenize(ch.text, ch.line, warn));
@@ -1409,6 +1499,29 @@ function compile(text, takeIn) {
       results[pi.voice.name] = res;
       if (!res.loops) { finiteEnd = Math.max(finiteEnd, res.end); anyFinite = true; }
     }
+    // Propagate finite echo end times topologically so implicit-length scenes keep delayed echoes.
+    const estEnd = Object.create(null);
+    for (const pi of partsInfo) {
+      if (pi.echo) continue;
+      const res = results[pi.voice.name];
+      estEnd[pi.voice.name] = res.loops ? Infinity : res.end;
+    }
+    let progressed = true;
+    let eGuard = 0;
+    while (progressed && eGuard++ < partsInfo.length + 1) {
+      progressed = false;
+      for (const pi of partsInfo) {
+        if (!pi.echo || pi.voice.name in estEnd) continue;
+        const src = pi.echo.source;
+        if (!(src in estEnd)) continue;
+        estEnd[pi.voice.name] = estEnd[src] === Infinity ? Infinity : estEnd[src] + pi.echo.lateSecs;
+        progressed = true;
+      }
+    }
+    for (const vName of Object.keys(estEnd)) {
+      const e = estEnd[vName];
+      if (isFinite(e)) { finiteEnd = Math.max(finiteEnd, e); anyFinite = true; }
+    }
     let length;
     const lenOpt = o.length || o.len || o.duration;
     if (lenOpt === 'forever' || lenOpt === 'open' || o.open === true || o.forever === true) length = Infinity;
@@ -1427,7 +1540,7 @@ function compile(text, takeIn) {
     }
     if (length === Infinity) { if (!isLast) { warn(sc.line, 'only the last scene can go on forever'); length = 60; } else meta.open = true; }
     const sceneEnd = length === Infinity ? HORIZON : length;
-    const clipped = {};
+    const clipped = Object.create(null);
     for (const pi of partsInfo) {
       if (pi.echo) continue;
       const res = results[pi.voice.name];
@@ -1454,13 +1567,14 @@ function compile(text, takeIn) {
     // echoes, in dependency order
     const pendingEcho = partsInfo.filter((pi) => pi.echo);
     let guard = 0;
-    while (pendingEcho.length && guard++ < 20) {
+    while (pendingEcho.length && guard++ < partsInfo.length + 1) {
+      let resolved = 0;
       for (let k = pendingEcho.length - 1; k >= 0; k--) {
         const pi = pendingEcho[k];
         const src = results[pi.echo.source];
         if (!src) {
-          if (!doc.voiceByName[pi.echo.source]) { warn(pi.p.line, `echo: there is no voice "${pi.echo.source}"`); pendingEcho.splice(k, 1); }
-          else if (!sc.partByVoice[pi.echo.source]) { warn(pi.p.line, `echo: "${pi.echo.source}" doesn't play in this scene`); pendingEcho.splice(k, 1); }
+          if (!doc.voiceByName[pi.echo.source]) { warn(pi.p.line, `echo: there is no voice "${pi.echo.source}"`); pendingEcho.splice(k, 1); resolved++; }
+          else if (!sc.partByVoice[pi.echo.source]) { warn(pi.p.line, `echo: "${pi.echo.source}" doesn't play in this scene`); pendingEcho.splice(k, 1); resolved++; }
           continue;
         }
         const res = makeEcho(src, pi.echo, voices[pi.voice.index], { seed: meta.seed, sceneIndex: si, start, vary: take.vary, line: pi.p.line }, sceneEnd);
@@ -1471,7 +1585,12 @@ function compile(text, takeIn) {
         }
         results[pi.voice.name] = res;
         pendingEcho.splice(k, 1);
+        resolved++;
       }
+      if (!resolved) break;
+    }
+    for (const pi of pendingEcho) {
+      warn(pi.p.line, `echo: "${pi.voice.name}" waits on "${pi.echo.source}", which forms a cycle or never resolves`);
     }
 
     for (const pi of partsInfo) {
@@ -1508,6 +1627,7 @@ function compile(text, takeIn) {
 
   // sample vib / bright at each sound's start from the automation
   sounds.sort((a, b) => a.t - b.t || a.v - b.v || a.pts[0][1] - b.pts[0][1]);
+  params.sort((a, b) => a.t - b.t || a.v - b.v || (a.p < b.p ? -1 : a.p > b.p ? 1 : 0) || a.val - b.val);
   const paramAt = makeParamReader(voices, params);
   sounds.forEach((s, i) => {
     s.id = i;
@@ -1548,7 +1668,12 @@ function parseEcho(toks, line, warn, tempo) {
       if (d) { if (d.secs) e.lateSecs = d.secs; else e.late = d.beats; }
       else warn(line, 'echo: "late" wants a duration, like late 2 or late 1.5s');
     } else if ((m = /^([+-]\d+|0)(oct)?$/.exec(w))) e.transpose += parseInt(m[1], 10) * (m[2] ? 12 : 1);
-    else if (w === 'keep') { let v = parseFloat(words[++i]); if (v > 1) v /= 100; e.keep = clamp(v || 1, 0, 1); }
+    else if (w === 'keep') {
+      const raw = words[++i];
+      let v = parseFloat(raw);
+      if (!Number.isFinite(v)) { warn(line, 'echo: "keep" wants a percentage or number, like keep 60% or keep 0.6'); e.keep = 1; }
+      else { if (v > 1) v /= 100; e.keep = clamp(v, 0, 1); }
+    }
     else if ((m = /^keep(\d+)%?$/.exec(w))) e.keep = clamp(parseInt(m[1], 10) / 100, 0, 1);
     else if (DYN[w] != null) e.soft = DYN[w] / DYN.mf;
     else if (w === 'soft' || w === 'softer') e.soft = 0.7;
@@ -1590,7 +1715,7 @@ function makeEcho(src, spec, voice, env, sceneEnd) {
 }
 
 function makeParamReader(voices, params) {
-  const by = {};
+  const by = Object.create(null);
   for (const p of params) { const k = p.v + ':' + p.p; (by[k] = by[k] || []).push(p); }
   for (const k of Object.keys(by)) by[k].sort((a, b) => a.t - b.t);
   return function (v, name, t) {
@@ -1610,28 +1735,49 @@ function makeParamReader(voices, params) {
 
 /* ------------------------------------------------------ comparing takes */
 
-function signature(s) { return s.v + '|' + s.inst + '|' + round(s.t, 3) + '|' + round(s.d, 3) + '|' + s.pts.map((p) => round(p[1], 2)).join(','); }
+function signature(s) {
+  const amp = (s.amp || []).map((p) => round(p[0], 3) + ':' + round(p[1], 3)).join(',');
+  return s.v + '|' + s.inst + '|' + round(s.t, 3) + '|' + round(s.d, 3) + '|' +
+    round(s.vel, 3) + '|' + (s.muted ? 1 : 0) + '|' + (s.lead ? 1 : 0) + '|' +
+    s.pts.map((p) => round(p[1], 2)).join(',') + '|' + amp;
+}
+function paramSig(p) {
+  return p.v + '|' + round(p.t, 3) + '|' + p.p + '|' + round(p.val, 4) + '|' + round(p.ramp || 0, 3);
+}
 function firstDifference(a, b) {
+  let diff = Infinity;
   const n = Math.min(a.sounds.length, b.sounds.length);
   for (let i = 0; i < n; i++) {
-    if (signature(a.sounds[i]) !== signature(b.sounds[i])) return Math.min(a.sounds[i].t, b.sounds[i].t);
+    if (signature(a.sounds[i]) !== signature(b.sounds[i])) { diff = Math.min(diff, a.sounds[i].t, b.sounds[i].t); break; }
   }
-  if (a.sounds.length !== b.sounds.length) {
+  if (diff === Infinity && a.sounds.length !== b.sounds.length) {
     const s = a.sounds[n] || b.sounds[n];
-    return s ? s.t : Infinity;
+    if (s) diff = s.t;
   }
-  return Infinity;
+  const ap = a.params || [], bp = b.params || [];
+  const pn = Math.min(ap.length, bp.length);
+  let pdiff = Infinity;
+  for (let i = 0; i < pn; i++) {
+    if (paramSig(ap[i]) !== paramSig(bp[i])) { pdiff = Math.min(ap[i].t, bp[i].t); break; }
+  }
+  if (pdiff === Infinity && ap.length !== bp.length) {
+    const p = ap[pn] || bp[pn];
+    if (p) pdiff = p.t;
+  }
+  return Math.min(diff, pdiff);
 }
 
 /* writes the take back into the file, so a version can be kept forever */
 function writeTake(text, take, label) {
   const lines = String(text).replace(/\s+$/, '').split('\n').filter((l) => !/^(vary|swap|mute|moment)\s*:/.test(l.trim()) && !/^# ── (take|kept)/.test(l.trim()));
   const out = [];
-  if ((take.vary && take.vary.length) || (take.swap && Object.keys(take.swap).length) || (take.mute && Object.keys(take.mute).length) || (take.moments && take.moments.length)) {
+  const swapEntries = Object.entries(take.swap || {}).filter(([, v]) => v);
+  const muteEntries = Object.entries(take.mute || {}).filter(([, v]) => v);
+  if ((take.vary && take.vary.length) || swapEntries.length || muteEntries.length || (take.moments && take.moments.length)) {
     out.push('', '# ── kept' + (label ? ': ' + label : '') + ' ──────────────────────────────');
     for (const v of take.vary || []) out.push(`vary: from ${clock(v.t, true)} seed ${v.seed}`);
-    for (const [k, v] of Object.entries(take.swap || {})) out.push(`swap: ${k} ${v}`);
-    for (const [k, v] of Object.entries(take.mute || {})) if (v) out.push(`mute: ${k}`);
+    for (const [k, v] of swapEntries) out.push(`swap: ${k} ${v}`);
+    for (const [k] of muteEntries) out.push(`mute: ${k}`);
     for (const m of take.moments || []) out.push(`moment: ${clock(m.t, true)}${m.label ? ' "' + m.label.replace(/"/g, "'") + '"' : ''}`);
   }
   return lines.join('\n') + out.join('\n') + '\n';

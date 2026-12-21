@@ -435,5 +435,139 @@ check('an empty file is fine', (() => { try { L.compile(''); return true; } catc
   }
 }
 
+// Round 2 regressions: automation order, echoes, takes, scheduler, chance, and robustness.
+{
+  // R2-01: automation events from multiple voices are sorted chronologically.
+  const auto = L.compile('melody: 1\ntempo: 60\nvoice keys: piano loose=0\nvoice bow: violin loose=0\nscene "1" length=6\n  keys: C4:4 vol=0 C4:2\n  bow: E4:1 vol=0 E4:5');
+  check('automation params are sorted chronologically across voices',
+    auto.params.length === 2 && auto.params[0].t === 1 && auto.params[0].v === 1 && auto.params[1].t === 4 && auto.params[1].v === 0,
+    JSON.stringify(auto.params));
+
+  // R2-02 & R2-07 & R2-13: implicit-length delayed echo, circular echo warning, keep 0%.
+  const echoImp = L.compile('melody: 1\ntempo: 60\nvoice tune: piano loose=0\nvoice shadow: harp loose=0\nscene "1"\n  tune: C4:1 D4 E4 F4\n  shadow: echo tune late 2 -12');
+  check('implicit-length scene keeps full delayed echo',
+    !echoImp.warnings.length && echoImp.scenes[0].end === 6 && echoImp.sounds.filter((s) => s.v === 1).length === 4,
+    JSON.stringify(echoImp.sounds));
+  const echoZero = L.compile('melody: 1\ntempo: 60\nvoice tune: piano loose=0\nvoice shadow: harp loose=0\nscene "1" length=6\n  tune: C4:1 D4 E4 F4\n  shadow: echo tune late 2 -12 keep 0%');
+  check('echo keep 0% drops all echo notes', !echoZero.warnings.length && echoZero.sounds.filter((s) => s.v === 1).length === 0);
+  const echoBadKeep = L.compile('melody: 1\ntempo: 60\nvoice tune: piano loose=0\nvoice shadow: harp loose=0\nscene "1" length=6\n  tune: C4:1\n  shadow: echo tune late 1 keep nope');
+  check('echo keep with non-numeric value warns', echoBadKeep.warnings.some((w) => /keep/.test(w.msg)));
+  const echoCycle = L.compile('melody: 1\ntempo: 60\nvoice a: piano\nvoice b: harp\nvoice low: cello\nscene "1" length=4\n  a: echo b late 1\n  b: echo a late 1\n  low: C3:4');
+  check('circular echo dependencies warn for each unresolved voice',
+    echoCycle.warnings.length === 2 && echoCycle.warnings.every((w) => /cycle|never resolves/.test(w.msg)),
+    JSON.stringify(echoCycle.warnings));
+
+  // R2-03 & R2-04: explicit null swap and false mute override embedded directives and round-trip.
+  const embedded = 'melody: 1\ntempo: 60\nseed: 1\nvoice tune: piano loose=0\nvoice shadow: harp loose=0\nscene "1"\n  tune: { C4:1 | E4:1 }*4\n  shadow: C4:4\nvary: from 0:02 seed 999\nswap: tune flute\nmute: shadow\n';
+  const orig = L.compile(embedded);
+  const rewritten = L.writeTake(embedded, orig.take, '');
+  const reopened = L.compile(rewritten);
+  check('writeTake preserves merged embedded take directives', sig(orig) === sig(reopened) && rewritten.includes('vary: from 0:02') && rewritten.includes('swap: tune flute') && rewritten.includes('mute: shadow'));
+  const undone = L.compile(embedded, { swap: { tune: null }, mute: { shadow: false } });
+  check('explicit null swap and false mute override embedded take',
+    undone.voices[0].inst === 'piano' && !undone.voices[1].muted && !undone.take.swap.tune && !undone.take.mute.shadow);
+  const undoneSaved = L.writeTake(embedded, undone.take, '');
+  check('writeTake drops undone swap/mute while keeping vary',
+    undoneSaved.includes('vary: from 0:02') && !/^swap:/m.test(undoneSaved) && !/^mute:/m.test(undoneSaved));
+
+  // R2-06: omitted optional group preserves elapsed time and sticky duration.
+  const grpSrc = (seed) => `melody: 1\ntempo: 60\nseed: ${seed}\nvoice tune: piano loose=0\nscene "1"\n  tune: C4:2 { D4 E4 }?50 G4`;
+  const g0 = L.compile(grpSrc(0)), g1 = L.compile(grpSrc(1));
+  check('optional group keeps onset and duration whether played or omitted',
+    g0.sounds.length === 2 && g1.sounds.length === 4 && g0.sounds[1].t === 6 && g1.sounds[3].t === 6 && g0.duration === g1.duration,
+    JSON.stringify({ g0: g0.sounds.map((s) => s.t), g1: g1.sounds.map((s) => s.t) }));
+
+  // R2-08: dynamics-only chance is detected by firstDifference.
+  const dynSrc = 'melody: 1\ntempo: 60\nseed: 1\nvoice keys: piano loose=0\nscene "1"\n  keys: { p C4:1 | f C4:1 }';
+  const dynA = L.compile(dynSrc), dynB = L.compile(dynSrc, { vary: [{ t: 0, seed: 2 }] });
+  check('firstDifference detects dynamics-only variation', dynA.sounds[0].vel !== dynB.sounds[0].vel && L.firstDifference(dynA, dynB) === 0);
+
+  // R2-09: future duration variation never retroactively changes earlier hairpin dynamics.
+  const preSrc = 'melody: 1\ntempo: 60\nseed: 1\nvoice keys: piano loose=0\nscene "1"\n  keys: p < C4:1 C4 { D4:1 | D4:5 } f E4:1';
+  const preA = L.compile(preSrc), preB = L.compile(preSrc, { vary: [{ t: 2, seed: 5 }] });
+  check('prefix dynamics stay invariant when future choice shifts hairpin endpoint',
+    preA.duration !== preB.duration && preA.sounds[1].vel === preB.sounds[1].vel &&
+    JSON.stringify(preA.sounds[1].amp) === JSON.stringify(preB.sounds[1].amp) && L.firstDifference(preA, preB) === 2,
+    JSON.stringify({ a: preA.sounds[1].vel, b: preB.sounds[1].vel, diff: L.firstDifference(preA, preB) }));
+
+  // R2-14: voice identifier "constructor" compiles without throwing.
+  const ctor = L.compile('melody: 1\nvoice constructor: piano sample=upright\nscene "1"\n  constructor: C4:1');
+  check('voice named constructor compiles without error', !ctor.warnings.length && ctor.sounds.length === 1);
+
+  // R2-05, R2-10, R2-11: deterministic Player scheduler checks.
+  const had = { L: globalThis.MelodyLanguage, A: globalThis.MelodyAudio, C: globalThis.MelodyCompanion };
+  globalThis.MelodyLanguage = L;
+  const trace = [];
+  globalThis.MelodyCompanion = class {
+    constructor() { this.active = false; }
+    detach() {} clear() {} reset() {} async attach() {}
+  };
+  globalThis.MelodyAudio = {
+    prepare: async () => {},
+    Engine: class {
+      constructor(ctx, c) { this.c = c; this.out = { disconnect() {}, gain: { setTargetAtTime() {} } }; }
+      settle() {} setMute() {} setMix() {}
+      automate(p, when) { trace.push({ kind: 'auto', v: p.v, t: p.t, when }); }
+      play(s, when) {
+        const entry = { kind: 'play', t: s.t, when, stopped: false };
+        trace.push(entry);
+        return { end: when + s.d, stop() { entry.stopped = true; } };
+      }
+    },
+  };
+  try {
+    require('../src/player.js');
+    const P = globalThis.MelodyPlayer;
+    const makePlayer = (c) => {
+      const p = new P.Player();
+      p.ctx = { currentTime: 0 };
+      p.load(c, 0); p.build(); p.playing = true; p.dirty = false;
+      p.startFrom(0, 0);
+      return p;
+    };
+    // R2-01 scheduler order
+    trace.length = 0;
+    const pa = makePlayer(auto);
+    pa.tick();
+    pa.ctx.currentTime = 0.7; pa.tick();
+    pa.ctx.currentTime = 3.7; pa.tick();
+    const bowAuto = trace.find((x) => x.kind === 'auto' && x.v === 1);
+    check('player schedules earlier voice automation on time', bowAuto && Math.abs(bowAuto.when - 1) < 1e-6, JSON.stringify(trace));
+
+    // R2-05 replace does not drop near-future attack
+    trace.length = 0;
+    const repScore = L.compile('melody: 1\ntempo: 60\nvoice keys: piano loose=0\nscene "1" length=1\n  keys: C4:0.1 D4 E4 F4 G4');
+    const pr = makePlayer(repScore);
+    pr.tick();
+    pr.ctx.currentTime = 0.085;
+    pr.replace(repScore, null);
+    pr.tick();
+    const liveAt01 = trace.filter((x) => x.kind === 'play' && Math.abs(x.t - 0.1) < 1e-6 && !x.stopped);
+    check('player replace preserves near-future attack without dropping', liveAt01.length === 1, JSON.stringify(trace));
+
+    // R2-10 setLoop does not duplicate queued attack
+    trace.length = 0;
+    const loopScore = L.compile('melody: 1\ntempo: 60\nvoice keys: piano loose=0\nscene "1" length=4s stay\n  keys: C4:3.9s D4:0.1s\nscene "2"\n  keys: E4:1s');
+    const pl = makePlayer(loopScore);
+    pl.ctx.currentTime = 3.885; pl.tick();
+    pl.setLoop(0, 4); pl.tick();
+    const liveAt39 = trace.filter((x) => x.kind === 'play' && Math.abs(x.t - 3.9) < 1e-6 && !x.stopped);
+    const liveAt40 = trace.filter((x) => x.kind === 'play' && Math.abs(x.t - 4.0) < 1e-6 && !x.stopped);
+    check('player setLoop avoids duplicate queued attack and cancels scene 2', liveAt39.length === 1 && liveAt40.length === 0, JSON.stringify(trace));
+
+    // R2-11 open score has finite player horizon and clamps seek
+    const openScore = L.compile('melody: 1\ntempo: 60\nvoice tune: piano loose=0\nscene "1" open\n  tune: { C4:2 D4 }*loop');
+    const po = makePlayer(openScore);
+    po.seek(3601);
+    check('player gives open score a finite compiled horizon and clamps seek',
+      po.end === 3603.5 && po.now() === 3600,
+      JSON.stringify({ end: po.end, now: po.now() }));
+  } finally {
+    globalThis.MelodyLanguage = had.L;
+    globalThis.MelodyAudio = had.A;
+    globalThis.MelodyCompanion = had.C;
+  }
+}
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

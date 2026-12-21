@@ -34,10 +34,27 @@ function pastedScore(text) {
   const block = text.match(/```(?:melody|mld|text)?[ \t]*\r?\n([\s\S]*?)```/i);
   let score = (block ? block[1] : text).trim();
   if (/^["“]melody:\s*1/.test(score) && /["”]$/.test(score)) score = score.slice(1, -1);
-  if (/^melody:\s*1/.test(score) && (/\\\r?$/m.test(score) || /^(?:&#(?:x20|32);)/im.test(score) || /\\_:/.test(score))) {
-    score = score.replace(/\\(?=\r?$)/gm, '')
-      .replace(/^(?:&#(?:x20|32);)+/gim, ' ')
-      .replace(/\\([_:*<>])/g, '$1');
+  if (/^melody:\s*1/.test(score) && (/\\\r?$/m.test(score) || /^(?:&#(?:x20|32);)/im.test(score) || /\\_(?=[\s:|\])}]|$)/.test(score) || /\\#/.test(score))) {
+    const proseKeys = /^(?:title|subtitle|by|date|story|notes|about|wish)\s*:/i;
+    let inProse = false;
+    score = score.split(/\r?\n/).map((line) => {
+      line = line.replace(/\\$/, '').replace(/^(?:&#(?:x20|32);)+/i, ' ');
+      if (inProse) {
+        if (!line.trim() || /^\s/.test(line)) return line;
+        inProse = false;
+      }
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('#') || trimmed.startsWith('//')) return line;
+      if (proseKeys.test(trimmed)) {
+        inProse = /^(?:story|notes|about|wish)\s*:/i.test(trimmed) || /:\s*(?:\||)$/.test(trimmed);
+        return line;
+      }
+      if (/^(?:vary|swap|mute|moment|tempo|bpm|key|seed|tuning|temperament|room|look|world|melody|language)\s*:/i.test(trimmed)) return line;
+      return line.replace(/("[^"]*")|(\/\/.*$)|(\s#.*$)|\\([_#:*<>~^\[\]()|])/g, (m, str, c1, c2, ch) => {
+        if (str || c1 || c2) return m;
+        return ch;
+      });
+    }).join('\n');
   }
   return score;
 }

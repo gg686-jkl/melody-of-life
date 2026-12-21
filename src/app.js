@@ -443,7 +443,7 @@ function vary() {
 function swapVoice(vi, inst) {
   const voice = app.c.voices[vi];
   const label = inst === voice.written ? tr('{0} on {1} again', voice.name, inst) : tr('{0} on {1}', voice.name, inst);
-  const r = newVersion(label, (v) => { if (inst === voice.written) delete v.take.swap[voice.name]; else v.take.swap[voice.name] = inst; }, { voices: [vi] });
+  const r = newVersion(label, (v) => { v.take.swap[voice.name] = inst === voice.written ? null : inst; }, { voices: [vi] });
   if (r) toast(tr('<b>{0}</b> is playing on <b>{1}</b> now.', esc(voice.name), inst) + ' ' + tr('<kbd>H</kbd> to go home.'));
   renderVoices();
 }
@@ -451,7 +451,7 @@ function swapVoice(vi, inst) {
 function muteVoice(vi) {
   const voice = app.c.voices[vi];
   const muting = !voice.muted;
-  const r = newVersion(muting ? tr('without the {0}', voice.name) : tr('with the {0}', voice.name), (v) => { if (muting) v.take.mute[voice.name] = true; else delete v.take.mute[voice.name]; }, { voices: [vi], force: true });
+  const r = newVersion(muting ? tr('without the {0}', voice.name) : tr('with the {0}', voice.name), (v) => { v.take.mute[voice.name] = muting; }, { voices: [vi], force: true });
   if (r) toast(muting ? tr('without the <b>{0}</b>', esc(voice.name)) : tr('the <b>{0}</b> is back', esc(voice.name)));
   renderVoices();
 }
@@ -591,8 +591,17 @@ const fileName = (s) => (s || 'melody').replace(/[\\/:*?"<>|]+/g, '').replace(/\
 
 function keptText() {
   const v = app.versions[app.vi];
-  const moments = app.moments.filter((m) => m.version === v.id).map((m) => ({ t: m.t, label: m.label }));
-  return L.writeTake(versionText(v), Object.assign({}, v.take, { moments }), app.vi ? v.label : '');
+  const c = compileVersion(v);
+  const moments = [];
+  const seen = new Set();
+  for (const m of (c.take.moments || []).concat(app.moments.filter((x) => x.version === v.id).map((x) => ({ t: x.t, label: x.label })))) {
+    const k = Math.round(m.t * 100) + '|' + (m.label || '');
+    if (seen.has(k)) continue;
+    seen.add(k);
+    moments.push(m);
+  }
+  moments.sort((a, b) => a.t - b.t);
+  return L.writeTake(versionText(v), Object.assign({}, c.take, { moments }), app.vi ? v.label : '');
 }
 
 function keepMelody() {

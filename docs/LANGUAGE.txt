@@ -292,7 +292,7 @@ Marks straight after a note or chord (after its duration):
 | `~` | glide into the next note: an audible slide, like a singer or a string player shifting |
 | `^` | fermata: held longer than written, time waits for it |
 | `/` | on a chord: rolled, from the bottom up |
-| `?` | maybe: played half the time, otherwise a rest of the same length. `?30` = 30% of the time. |
+| `?` | maybe: played half the time, otherwise a rest of the same length. `?30` = 30% of the time. With `^`, an omitted note keeps its written rest without the fermata hold. |
 
 Combine them: `A4:1/2'!`, `D5:2~`, `[D3 A3 F#4]:4/`.
 
@@ -354,7 +354,7 @@ A phrase needs a name of its own: not something that already means something (`r
 ### Groups, repeats, loops
 
 - `{ D4 E4 F#4 }*4` repeats a group four times.
-- `{ ... }*loop` repeats until the scene ends. A scene needs at least one line that ends (or a `length=`) to know when that is; in the last scene, a scene of loops alone can go on forever (`open`).
+- `{ ... }*loop` repeats until the scene ends. A scene needs at least one line that ends (or a `length=`) to know when that is; in the last scene, a scene of loops alone can go on forever (`open`, up to one hour per listening session).
 - `{ ... }?` maybe plays the group (otherwise silence of the same length).
 
 ### Combining these forms

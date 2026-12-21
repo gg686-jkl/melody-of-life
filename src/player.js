@@ -120,7 +120,14 @@ class Player {
 
   toggle() { return this.playing ? this.pause() : this.play(); }
 
-  get end() { return this.c ? (isFinite(this.c.duration) ? this.c.duration + 3.5 : Infinity) : 0; }
+  horizonEnd() {
+    if (!this.c) return 0;
+    if (isFinite(this.c.duration)) return this.c.duration;
+    const last = this.c.scenes && this.c.scenes.length ? this.c.scenes[this.c.scenes.length - 1].end : 3600;
+    return isFinite(last) ? last : 3600;
+  }
+
+  get end() { return this.c ? this.horizonEnd() + 3.5 : 0; }
 
   startFrom(t, when) {
     const E = this.engine;
@@ -223,7 +230,7 @@ class Player {
 
   seek(t) {
     if (!this.c) return;
-    t = Math.max(0, Math.min(t, isFinite(this.c.duration) ? this.c.duration : t));
+    t = Math.max(0, Math.min(t, this.horizonEnd()));
     if (this.loop && (t < this.loop.a - 0.5 || t > this.loop.b + 0.5)) this.loop = null;
     if (!this.playing) {
       this.position = t;
@@ -253,15 +260,17 @@ class Player {
     if (!this.playing || !this.engine) { this.dirty = true; return; }
     const ct = this.ctx.currentTime;
     const t = this.now();
-    this.hush((info) => info.when > ct + 0.004 || (voices && voices.includes(info.s.v)));
+    const lead = 0.004;
+    const when = ct + lead;
+    const resumePiece = t + lead;
+    this.hush((info) => info.when > when - 1e-6 || (voices && voices.includes(info.s.v)));
     this.segments = this.segments.filter((sg) => sg.audio <= ct);
     if (!this.segments.length) this.segments = [{ audio: ct, piece: t }];
-    const when = ct + 0.03;
     this.schedAudio = when;
-    this.schedPiece = t + 0.03;
-    this.idx = lowerBound(compiled.sounds, this.schedPiece);
-    this.pidx = lowerBound(compiled.params, this.schedPiece);
-    if (voices && voices.length) this.join(this.schedPiece, when, voices);
+    this.schedPiece = resumePiece;
+    this.idx = lowerBound(compiled.sounds, resumePiece - 1e-6);
+    this.pidx = lowerBound(compiled.params, resumePiece - 1e-6);
+    if (voices && voices.length) this.join(resumePiece, when, voices);
   }
 
   setLoop(a, b) {
@@ -270,13 +279,17 @@ class Player {
     const ct = this.ctx.currentTime;
     if (this.schedPiece > b) {
       const t = this.now();
-      this.hush((info) => info.when > ct + 0.004 && info.s.t >= b);
+      if (t >= b) { this.seek(a); return; }
+      const lead = 0.004;
+      const when = ct + lead;
+      const resumePiece = t + lead;
+      this.hush((info) => info.when > when - 1e-6);
       this.segments = this.segments.filter((sg) => sg.audio <= ct);
-      this.schedAudio = ct + 0.01;
-      this.schedPiece = t + 0.01;
-      this.idx = lowerBound(this.c.sounds, this.schedPiece);
-      this.pidx = lowerBound(this.c.params, this.schedPiece);
-      if (t >= b) this.seek(a);
+      if (!this.segments.length) this.segments = [{ audio: ct, piece: t }];
+      this.schedAudio = when;
+      this.schedPiece = resumePiece;
+      this.idx = lowerBound(this.c.sounds, resumePiece - 1e-6);
+      this.pidx = lowerBound(this.c.params, resumePiece - 1e-6);
     }
   }
   clearLoop() {

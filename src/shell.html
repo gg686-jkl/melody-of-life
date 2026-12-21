@@ -6,16 +6,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="Melody of Life /*VERSION*/">
 <title>Melody of Life</title>
-<meta name="description" content="Ask an AI that knows you to write the melody of your 2026, or give it a story you wrote down. Your browser plays it. One story, four AI composers, recorded instruments, nothing to install.">
+<meta name="description" content="Tell your AI a story. It writes the music. Melody of Life plays it in your browser. Try it with your own memory or listen to four examples.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Melody of Life">
-<meta property="og:title" content="Melody of Life · What did your 2026 sound like?">
-<meta property="og:description" content="Ask an AI that knows you. It writes the melody of your year, and your browser plays it.">
+<meta property="og:title" content="Melody of Life · Turn your story into music with AI">
+<meta property="og:description" content="Tell your AI a story. It writes the music. Paste the score into Melody of Life to listen in your browser.">
 <meta property="og:url" content="https://gg686-jkl.github.io/melody-of-life/">
 <meta property="og:image" content="https://gg686-jkl.github.io/melody-of-life/clips/card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Melody of Life: a night sky over the words What did your 2026 sound like?">
+<meta property="og:image:alt" content="Melody of Life. Turn your story into music with AI.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#04060d">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2304060d'/%3E%3Cpath d='M16 5l2.4 8.6L27 16l-8.6 2.4L16 27l-2.4-8.6L5 16l8.6-2.4z' fill='%23ffd3a1'/%3E%3C/svg%3E">
@@ -31,11 +31,12 @@
     <div class="eyebrow">Melody of Life</div>
     <h1 id="v-title"></h1>
     <div id="v-sub"></div>
+    <button id="make-story" data-i18n>Make music</button>
     <div id="v-by"></div>
     <p id="v-about"></p>
     <button id="v-listen" class="listen">listen</button>
     <div id="v-after"></div>
-    <button id="year-open" data-i18n>Hear your 2026</button>
+    <button id="year-open" data-i18n>Make music</button>
   </div>
 </div>
 
@@ -44,31 +45,27 @@
     <button class="lang-switch" type="button">中文</button>
     <form method="dialog"><button class="close" aria-label="Close" data-i18n-attr="aria-label">×</button></form>
   </div>
-  <h2 id="year-title" tabindex="-1" autofocus>What did your 2026 sound like?</h2>
-  <div class="year-modes" role="group" aria-label="What to write from" data-i18n-attr="aria-label">
-    <button type="button" class="year-mode" data-mode="year" aria-pressed="true" data-i18n>Your 2026</button>
-    <button type="button" class="year-mode" data-mode="story" aria-pressed="false" data-i18n>Your story</button>
+  <h2 id="year-title" tabindex="-1" autofocus>Turn your story into music</h2>
+  <div class="year-modes" role="group" aria-label="Choose a starting point" data-i18n-attr="aria-label">
+    <button type="button" class="year-mode" data-mode="story" aria-pressed="true" data-i18n>Your story</button>
+    <button type="button" class="year-mode" data-mode="year" aria-pressed="false" data-i18n>Your 2026</button>
   </div>
   <ol class="year-steps">
     <li class="for-story">
-      <h4 data-i18n>Write your story down</h4>
-      <p data-i18n>In your own words, as much as you can: what happened, what led up to it, how it felt. Any language. The more you write, the more the melody is yours.</p>
-      <textarea id="year-story" aria-label="Your story" placeholder="It started when…" data-i18n-attr="placeholder,aria-label" rows="6" spellcheck="true"></textarea>
-      <p class="year-note" data-i18n>It stays on this page until you copy it.</p>
+      <h4 data-i18n>Write down a memory</h4>
+      <p data-i18n>What happened? How did it feel? Write in any language.</p>
+      <textarea id="year-story" aria-label="Your story" placeholder="When I was little, Dad waved until my train was out of sight. Today I was the one on the platform." data-i18n-attr="placeholder,aria-label" rows="4" spellcheck="true"></textarea>
+      <p class="year-note" data-i18n>This page doesn’t send your story to an AI.</p>
     </li>
     <li>
-      <h4 data-i18n>Copy the prompt</h4>
-      <p class="for-year" data-i18n>Send it to an AI agent that knows you. First it writes down your year. Correct it or add what’s missing. It waits for your reply before composing.</p>
-      <p class="for-story" data-i18n>It carries your story. Send it to an AI agent.</p>
-      <ul class="year-agents">
-        <li data-i18n>On a computer: Claude Code, Codex or OpenCode</li>
-        <li class="phone" data-i18n>On a phone: ChatGPT Work, Claude Cowork or Gemini agent</li>
-      </ul>
-      <p class="zh-only" data-i18n>The prompt is in English. You can use any language yourself.</p>
+      <h4 data-i18n>Send the prompt to your AI</h4>
+      <p class="for-year" data-i18n>Choose Copy prompt and send it to an AI that remembers your chats. It writes about your year first. Reply with any changes or ask it to start composing.</p>
+      <p class="for-story" data-i18n>Copy the prompt below. It includes your story and instructions for writing music. Paste it into your AI chat and send it.</p>
+      <p class="zh-only" data-i18n>The instructions are in English. You can reply in any language.</p>
       <div class="year-copy-row">
         <button class="year-action" id="year-copy" data-i18n>Copy prompt</button>
         <div class="year-lang">
-          <span id="year-notes-label" data-i18n>Notes in</span>
+          <span id="year-notes-label" data-i18n>Composer’s comments in</span>
           <button type="button" id="year-notes-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="year-notes-label year-notes-btn">English</button>
           <ul id="year-notes-menu" role="listbox" aria-labelledby="year-notes-label" tabindex="-1" hidden></ul>
           <select id="year-notes-lang" hidden tabindex="-1" aria-hidden="true">
@@ -101,13 +98,14 @@
       </details>
     </li>
     <li>
-      <h4 data-i18n>Paste the score it writes</h4>
-      <textarea id="year-text" aria-label="Paste a score" placeholder="Paste the whole score here. It starts with melody: 1" data-i18n-attr="placeholder" rows="3" spellcheck="false" autocorrect="off" autocomplete="off"></textarea>
+      <h4 data-i18n>Paste the score here</h4>
+      <p data-i18n>Copy the whole block starting with <b>melody: 1</b> from your AI’s reply. Paste it below, then choose <b>Load score</b> and <b>Listen</b>.</p>
+      <textarea id="year-text" aria-label="Paste the score here" placeholder="Paste the whole block starting with melody: 1" data-i18n-attr="placeholder,aria-label" rows="3" spellcheck="false" autocorrect="off" autocomplete="off"></textarea>
       <div class="year-actions"><button class="year-action" id="year-play" data-i18n>Load score</button><button class="year-action" id="year-file" data-i18n>Open .mld file</button></div>
     </li>
   </ol>
   <p id="year-error" role="alert"></p>
-  <div class="year-foot"><button id="year-try" data-i18n>No AI? Edit a short example</button><p class="year-privacy" data-i18n>The player can’t read your chats.</p></div>
+  <div class="year-foot"><button id="year-try" data-i18n>No AI? Edit a short example</button><p class="year-privacy" data-i18n>Only share details you trust your AI provider with.</p></div>
 </dialog>
 <div id="margin"></div>
 <div id="toast" role="status" aria-live="polite"></div>

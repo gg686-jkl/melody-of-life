@@ -10,13 +10,15 @@ const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8'
 const readme = read('README.md');
 for (const [page, target] of [[readme, 'zh-CN/README.md'], [read('zh-CN/README.md'), '../README.md']]) {
   const header = page.split('## ')[0].trim().split(/\n\n/);
-  assert.equal(header.length, 2, 'Only the wordmark and the centered navigation precede the music');
+  assert.equal(header.length, 3, 'Start with the wordmark, a one-line explanation and navigation');
   assert(header[0].includes('melody.svg'));
-  assert(header[1].startsWith('<p align="center">'));
-  const links = [...header[1].matchAll(/<a href="([^"]+)"><img src="([^"]+)" width="(\d+)"/g)];
-  assert.deepEqual(links.map(m => m[1]), ['https://gg686-jkl.github.io/melody-of-life/#2026', 'https://gg686-jkl.github.io/melody-of-life/', target]);
+  assert(header[1].includes('AI') && header[1].includes('Melody of Life'));
+  assert(header[2].startsWith('<p align="center">'));
+  const links = [...header[2].matchAll(/<a href="([^"]+)"><img src="([^"]+)" width="(\d+)"/g)];
+  assert.deepEqual(links.map(m => m[1]), ['https://gg686-jkl.github.io/melody-of-life/#compose', 'https://gg686-jkl.github.io/melody-of-life/', target]);
   assert(links.reduce((width, m) => width + Number(m[3]), 16) <= 324);
   for (const [, , icon] of links) assert(read(icon.replace(/^\.\.\//, '')).startsWith('<svg'));
+  assert(page.includes('/#2026') && page.includes('`melody: 1`'), 'Include the optional year link and show how to identify the score');
   assert(!/\.webp|<table/i.test(page), 'Keep the track list compact without tables or heavy WebP covers');
   assert.equal((page.match(/clips\/[a-z-]+\.mp4/g) || []).length, 4);
 }
@@ -59,18 +61,19 @@ console.log('Verified the embedded program and privacy checks for ' + data.piece
 
 assert.equal(data.pieces.length, 4);
 // The README stays short: one way in, the website. Everything else lives in other files.
-assert(readme.includes('/#compose') && readme.includes('](tools/GUIDE.md)') && readme.includes('](DEVELOPING.md)'));
-assert(read('tools/GUIDE.md').includes('(../story/README.md)'));
+const prefix = existsSync(new URL('../LICENSE.md', import.meta.url)) ? '' : 'tools/release/';
+assert(readme.includes('/#compose') && readme.includes('](tools/GUIDE.md)') && readme.includes('](' + prefix + 'DEVELOPING.md)'));
+assert(read('tools/GUIDE.md').includes('(../' + (prefix ? 'tools/release/story.md' : 'story/README.md') + ')'));
 if (process.argv.includes('--pages')) {
   assert(read('story/README.md').includes('story/mine.md'));
 }
 
 assert(!('readme' in data));
-const license = read(existsSync(new URL('../LICENSE.md', import.meta.url)) ? 'LICENSE.md' : 'tools/release/LICENSE.md');
+const license = read(prefix + 'LICENSE.md');
 assert(license.startsWith('# Train Me License') && /^Training\. /m.test(license));
 assert(html.includes(license));
-assert(readme.includes('[Train Me License](LICENSE.md)'));
-assert(!html.includes('id="year-open">What did your 2026'));
+assert(readme.includes('[Train Me License](' + prefix + 'LICENSE.md)'));
+assert(html.includes('data-mode="story" aria-pressed="true"') && html.includes("openYear('story')"), 'Make music starts with a story');
 assert(html.includes("location.hash === '#compose' ? 'story' : location.hash === '#2026' ? 'year'"));
 assert(html.includes('openYear(promptMode)') && html.includes('openYear(mode);'), 'Both startup and hash changes honor the linked mode');
 assert.equal(data.language, read('LANGUAGE.md'));

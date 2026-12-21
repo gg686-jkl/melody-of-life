@@ -248,7 +248,7 @@ body.dragging::after { content: attr(data-drop); position: fixed; inset: 18px; b
   .ic { min-height:40px; width:40px; }
 }
 
-/* ---- language, first visit, and the two steps of "Make one from your story" ---- */
+/* ---- language, first visit, and making music from a story ---- */
 :root:lang(zh-Hans) { --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "Noto Serif", Georgia, serif; }
 .lang-switch { font-size: 12px; line-height: 1.4; letter-spacing: 0.04em; color: #b9b3c6; padding: 3px 10px; border: 1px solid #ffffff24; border-radius: 999px; background: #0d0f1d88; transition: opacity 0.6s, border-color 0.3s, color 0.3s; }
 .lang-switch:hover { color: var(--ink); border-color: #ffffff4d; }
@@ -256,10 +256,14 @@ body.dragging::after { content: attr(data-drop); position: fixed; inset: 18px; b
 #year .lang-switch:hover { color: var(--ink); }
 #lang { position: fixed; top: 18px; right: 18px; z-index: 30; }
 body.idle #lang { opacity: 0; pointer-events: none; }
+#veil.welcome.show ~ #hud { visibility: hidden; }
 #veil.welcome h1 { font-size: clamp(34px, 5.6vw, 66px); line-height: 1.12; text-wrap: balance; }
 #veil.welcome #v-sub { margin: 6px auto 12px; font-size: clamp(17px, 2vw, 20px); text-wrap: balance; }
-#veil.welcome #v-by { font-size: 15px; }
-#veil.welcome .listen { padding: 13px 38px; font-size: 15px; border-color: #ffd3a199; box-shadow: 0 0 34px #ffd3a122; }
+#make-story, #veil.welcome #year-open { display: none; }
+#veil.welcome #make-story { display: inline-block; margin: 14px 0 clamp(24px, 6vh, 54px); border-radius: 999px; background: var(--warm); color: rgb(var(--page-rgb, 27, 19, 32)); font: 500 16px var(--sans); padding: 13px 32px; }
+#veil.welcome #make-story:hover { filter: brightness(1.1); }
+#veil.welcome #v-by { font-size: 15px; text-wrap: balance; }
+#veil.welcome .listen { margin-top: 14px; padding: 12px 24px; letter-spacing: .04em; text-transform: none; font-size: 15px; border-color: #ffd3a199; box-shadow: 0 0 34px #ffd3a122; }
 @media (max-width: 560px) {
   #lang { top: 12px; right: 12px; }
 }
@@ -302,7 +306,7 @@ body:has(.panel.show, .overlay.show, .drawer.show, dialog[open], #veil.show) #ep
 :lang(zh-Hans) #v-about, :lang(zh-Hans) #epigraph .x { font-style: normal; }
 @media (max-height: 660px) { #v-about { -webkit-line-clamp: 3; margin-top: 8px; font-size: 15px; } }
 
-/* ---- "Make yours": plain and quiet ---- */
+/* ---- "Make music": plain and quiet ---- */
 #year { width: min(520px, 94vw); max-height: 92dvh; padding: 20px 30px 22px; font-size: 15px; line-height: 1.6; color: #c4bfd1; color-scheme: dark; overscroll-behavior: contain;
   background: #0b0c16; border: 1px solid #ffffff14; border-radius: 20px; box-shadow: 0 30px 90px #000b; }
 #year::backdrop { background: #04050cd4; backdrop-filter: blur(8px); }
@@ -330,8 +334,6 @@ body:has(.panel.show, .overlay.show, .drawer.show, dialog[open], #veil.show) #ep
 #year p { margin: 0 0 4px; font-size: 14.5px; color: #b3aec2; text-wrap: pretty; }
 #year strong { color: var(--ink); font-weight: 500; }
 #year .zh-only { font-size: 13.5px; color: #8d879c; }
-.year-agents { list-style: none; display: flex; flex-direction: column; gap: 1px; margin: 4px 0 0; padding: 0; font-size: 13px; line-height: 1.55; color: #8d879c; }
-@media (hover: none) and (pointer: coarse) { .year-agents { flex-direction: column-reverse; } }
 html:not(:lang(zh-Hans)) .zh-only { display: none; }
 
 .year-copy-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; margin: 14px 0 0; }
@@ -368,10 +370,10 @@ html:not(:lang(zh-Hans)) .zh-only { display: none; }
 #year-manual { width: 100%; font: 15px var(--sans); color: var(--ink); background: #06070f; border: 1px solid #ffffff24; border-radius: 12px; padding: 10px; }
 
 #year-text { display: block; width: 100%; min-height: 84px; margin: 10px 0 12px; padding: 11px 14px; resize: vertical; font: 13.5px/1.55 var(--mono); color: var(--ink); background: #06070f; border: 1px solid #ffffff1c; border-radius: 12px; transition: border-color .2s; }
-#year-text::placeholder { color: #6a6579; font: 14px/1.55 var(--sans); }
+#year-text::placeholder { color: #938ea5; font: 14px/1.55 var(--sans); }
 #year-text:focus { outline: none; border-color: #ffd3a166; }
 #year-story { display: block; width: 100%; min-height: 132px; max-height: 40dvh; margin: 10px 0 6px; padding: 11px 14px; resize: vertical; font: 15px/1.6 var(--sans); color: var(--ink); background: #06070f; border: 1px solid #ffffff1f; border-radius: 12px; }
-#year-story::placeholder { color: #6a6579; font-style: italic; }
+#year-story::placeholder { color: #938ea5; font-style: italic; }
 #year-story:focus { outline: none; border-color: #ffd3a166; }
 #year .year-note { font-size: 13px; color: #8d879c; }
 
@@ -470,13 +472,13 @@ body.light .panel input[type=range]::-moz-range-thumb { background: var(--warm);
   body.light .panel select option:hover, body.light .panel select option:focus-visible { background: rgba(var(--ink-rgb), 0.05); }
 }
 body.light.dragging::after { background: rgba(var(--page-rgb), 0.78); border-color: rgba(var(--accent-rgb), 0.5); }
-/* the about and help sheets, and "Make yours", are paper too */
+/* the about and help sheets, and "Make music", are paper too */
 body.light .overlay { background: rgba(var(--page-rgb), 0.62); }
 body.light .sheet { background: rgba(var(--sheet-rgb), 0.97); box-shadow: 0 30px 90px rgba(var(--shadow-rgb), 0.18); }
 body.light #year { color: var(--dim); color-scheme: light; background: rgb(var(--sheet-rgb)); border-color: var(--line); box-shadow: 0 30px 90px rgba(var(--shadow-rgb), 0.2); }
 body.light #year::backdrop { background: rgba(var(--page-rgb), 0.78); }
 body.light #year p, body.light .year-check { color: var(--dim); }
-body.light :is(#year .zh-only, .year-agents, .year-lang, #year-review summary, #year .year-note, #year-try, #year .lang-switch, .year-mode) { color: var(--faint); }
+body.light :is(#year .zh-only, .year-lang, #year-review summary, #year .year-note, #year-try, #year .lang-switch, .year-mode) { color: var(--faint); }
 body.light #year .year-privacy, body.light :is(#year-text, #year-story)::placeholder { color: rgba(var(--ink-rgb), 0.4); }
 body.light .year-modes { border-color: var(--line); }
 body.light .year-mode[aria-pressed="true"] { color: var(--ink); background: rgba(var(--ink-rgb), 0.07); }

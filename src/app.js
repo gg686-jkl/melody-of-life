@@ -237,8 +237,9 @@ function showVeil(mode) {
   $('v-listen').textContent = tr(mode === 'end' ? 'again' : 'listen');
   if (welcome) {
     const names = composers();
-    $('v-title').textContent = tr('What did your 2026 sound like?');
-    $('v-sub').textContent = tr('Ask an AI that knows you. It writes the melody of your year, and this page plays it.');
+    $('v-title').textContent = tr('Turn your story into music');
+    $('v-listen').textContent = tr('Listen to examples');
+    $('v-sub').textContent = tr('Tell your AI a story. It writes the music as text. Paste that text here to listen.');
     $('v-by').textContent = names.length ? tr('{0} pieces by {1}', I18N.count(DATA.pieces.length), I18N.list(names)) : '';
     $('v-about').textContent = '';
     if (DATA.pieces.length > 1) add(tr('choose a piece'), () => togglePanel('p-pieces', renderPieces));
@@ -549,7 +550,7 @@ function previewScore(text, fromChat = false) {
   const score = fromChat ? window.MelodyPrompts.pastedScore(text) : (block ? block[1] : text).trim();
   const c = L.compile(score);
   if (!c.sounds.length) {
-    const message = tr('I couldn’t find any notes. Try the full .mld score.');
+    const message = tr('No music found. Copy the entire block starting with melody: 1 from your AI’s reply.');
     if ($('year').open) $('year-error').textContent = message;
     else toast(message);
     return;
@@ -835,9 +836,8 @@ earDialog.onclose = () => {
 function composeLink() {
   return location.hash === '#compose' ? 'story' : location.hash === '#2026' ? 'year' : null;
 }
-// Two ways in: the year (an AI that remembers you writes your 2026, nothing else to do)
-// or a story you tell it. #2026 and #compose open straight into each.
-let composeMode = 'year';
+// Start with a story unless the listener follows the year link.
+let composeMode = 'story';
 // The notes come back in English, or in Chinese when the player is in Chinese,
 // unless the listener picks another language for this visit.
 let notesChoice = '';
@@ -858,7 +858,7 @@ function refreshPrompts() {
   if (!pick.value) pick.value = 'English';
   syncNotes();
   $('year').dataset.mode = composeMode;
-  $('year-title').textContent = tr(composeMode === 'year' ? 'What did your 2026 sound like?' : 'Make one from your story');
+  $('year-title').textContent = tr(composeMode === 'year' ? 'What did your 2026 sound like?' : 'Turn your story into music');
   for (const b of document.querySelectorAll('.year-mode')) b.setAttribute('aria-pressed', String(b.dataset.mode === composeMode));
   $('year-status').textContent = '';
   $('year-extra').textContent = currentPrompt();
@@ -874,7 +874,7 @@ function openYear(mode) {
   refreshPrompts();
   if (!$('year').open) $('year').showModal();
 }
-$('year-open').onclick = e => { e.stopPropagation(); openYear('year'); };
+$('make-story').onclick = $('year-open').onclick = e => { e.stopPropagation(); openYear('story'); };
 for (const b of document.querySelectorAll('.year-mode')) b.onclick = () => { composeMode = b.dataset.mode; refreshPrompts(); };
 $('year-format').onchange = refreshPrompts;
 $('year-story').oninput = () => { $('year-extra').textContent = currentPrompt(); $('year-status').textContent = ''; };
@@ -975,7 +975,7 @@ async function copyKit(mode = 'guide') {
       return;
     }
   }
-  const message = ok ? tr('Copied. Paste into your AI chat, then bring the score back here.')
+  const message = ok ? tr('Copied. Paste it into your AI chat and press Send.')
     : tr('Clipboard unavailable. Send the downloaded text file to your AI.');
   if (mode !== 'guide') $('year-status').textContent = message;
   else toast(message);
@@ -1112,7 +1112,7 @@ function renderPieces() {
     const cur = app.source && app.source.kind === 'library' && app.source.id === pc.id;
     h += `<div class="row clickable ${cur ? 'current' : ''}" data-lib="${i}"><span class="name">${esc(pc.title)}</span><span class="sub">${new Date(pc.added).toLocaleDateString()}</span><button class="act" data-dellib="${i}" title="${tr('remove from your pieces')}">×</button></div>`;
   });
-  h += `<button class="wide warm" id="pc-make">✦ ${tr('Make yours')}</button>`;
+  h += `<button class="wide warm" id="pc-make">✦ ${tr('Make music')}</button>`;
   h += `<button class="wide" id="pc-open">${tr('open a .mld file…')}<small>${tr('or drop one anywhere on the window')}</small></button>`;
   p.innerHTML = h;
   p.querySelectorAll('[data-builtin]').forEach((b) => { b.onclick = () => { const pc = DATA.pieces[+b.dataset.builtin]; closePanels(); openPiece(pc.text, { kind: 'builtin', id: pc.id, title: pc.title }); }; });
@@ -1127,7 +1127,7 @@ function renderPieces() {
     closePanels();
     openPiece(pc.text, { kind: 'archive', id: pc.id, title: pc.title });
   }; });
-  $('pc-make').onclick = () => openYear('year');
+  $('pc-make').onclick = () => openYear('story');
   $('pc-open').onclick = () => $('file').click();
 }
 
@@ -1549,9 +1549,9 @@ function openHelp() {
   closePanels();
   const k = (key, what) => `<kbd>${key}</kbd><span>${what}</span>`;
   const h = `<button class="close" aria-label="${tr('close')}">×</button><h2>${tr('How to use')}</h2>
-  <p>${tr('Press <b>listen</b>, and that’s all. Everything else is for when you want to touch it.')}</p>
-  <h4>${tr('Make yours')}</h4>
-  <p>${tr('Press <b>✦ Make yours</b>. Copy the prompt into an AI that remembers you, or tell it a story, then paste back the score it writes. You can also drop a .mld file anywhere on the page.')}</p>
+  <p>${tr('Choose a piece and press <b>Listen</b>. Press <b>W</b> to mark a moment you like and <b>A</b> to hear it again.')}</p>
+  <h4>${tr('Make music')}</h4>
+  <p>${tr('Choose <b>✦ Make music</b>, write your story and send the copied prompt to your AI. Paste the text starting with <b>melody: 1</b> back here, or drop a .mld file onto the page.')}</p>
   <h4>${tr('Keys')}</h4>
   <div class="keys">
   ${k(tr('space'), tr('listen / pause'))}
@@ -1596,7 +1596,7 @@ function renderBar() {
   $('b-stay').dataset.tip = tr('move on') + ' · S';
   $('b-stay').setAttribute('aria-label', tr('move on'));
   $('b-pieces').innerHTML = ICON.pieces + `<span>${tr('Pieces')}</span>`;
-  $('b-make').innerHTML = ICON.star + `<span>${tr('Make yours')}</span>`;
+  $('b-make').innerHTML = ICON.star + `<span>${tr('Make music')}</span>`;
   $('b-more').dataset.tip = tr('more');
   $('b-more').setAttribute('aria-label', tr('more'));
   document.body.dataset.drop = tr('let go to open this piece');
@@ -1733,7 +1733,7 @@ $('b-play').innerHTML = ICON.play;
 $('b-stay').innerHTML = ICON.stay;
 $('b-more').innerHTML = ICON.more;
 renderBar();
-$('b-make').onclick = () => openYear('year');
+$('b-make').onclick = () => openYear('story');
 $('b-play').onclick = togglePlay;
 $('b-stay').onclick = toggleStay;
 $('b-pieces').onclick = () => togglePanel('p-pieces', renderPieces);

@@ -54,7 +54,7 @@ python3 -m http.server 8000 --directory docs
 | `src/audio.js` | 用 Web Audio、乐器录音和空间声学效果合成声音。 |
 | `src/player.js` | 根据音频时钟提前调度声音，处理跳转、循环和变奏。 |
 | `src/view.js` | 播放时的星空画面。 |
-| `src/app.js` | 开场画面、控件、快捷键和「用你的故事写一首」。 |
+| `src/app.js` | 开场画面、控件、快捷键和「用故事作曲」。 |
 | `src/photo.js` | 生成频谱图（**G**）。 |
 | `src/ear.js` | 和 `returns.js`、`companion.js` 一起分析实际声音，找出重现的段落（**R**）。不读取乐谱。 |
 | `src/prompts.js` | 复制给 AI 的英文提示词。 |

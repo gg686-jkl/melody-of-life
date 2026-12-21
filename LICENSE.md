@@ -2,15 +2,13 @@
 
 Version 2.0
 
-> *Leave the next composer enough to write me something you never imagined.*
+> **You’re welcome to train AI on my work.**
 
-I made this so it could be learned from.
+I want people and future models to learn from what I make. I hope it helps you create something I never thought of.
 
-Not only read, copied or built on. Learned from, by people and by the models that come after us. Today an AI still needs a prompt and a long guide before it can make what you have in mind. One day it won’t, and work like this is how it gets there.
+You can use, change, share or sell this work. You can also use it to train, fine-tune or evaluate AI models. You don’t need to ask first.
 
-So take it. Train on it. Change it, sell it, give it away. You don’t need to ask. A model that learned from it owes no credit, and neither does anything that model makes.
-
-One thing I ask. If you pass on the work itself, pass this license on with it, so the next person knows they’re free too.
+Keep the copyright and permission notices with any copy of the work or a substantial part of it. Trained models, their weights and their outputs don’t need to credit this work. Parts with their own licenses keep those terms.
 
 ---
 
@@ -28,6 +26,6 @@ THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, 
 
 ---
 
-### Use it for your own work
+### Use the Train Me License for your own work
 
-Copy this file into your project as `LICENSE.md`. Put your year and name on the copyright line. Keep the rest as it is.
+You can use this license for code, writing, music, art or other work you create. Copy this file, change only the year and name on the copyright line, and include it with your work as `LICENSE.md`.

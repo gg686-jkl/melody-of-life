@@ -237,9 +237,9 @@ function showVeil(mode) {
   $('v-listen').textContent = tr(mode === 'end' ? 'again' : 'listen');
   if (welcome) {
     const names = composers();
-    $('v-title').textContent = tr('Turn your story into music');
+    $('v-title').textContent = tr('Turn your story into a melody');
     $('v-listen').textContent = tr('Listen to examples');
-    $('v-sub').textContent = tr('Tell your AI a story. It writes the music as text. Paste that text here to listen.');
+    $('v-sub').textContent = tr('Tell your AI a story. It writes a melody as a text score. Paste that text here to listen.');
     $('v-by').textContent = names.length ? tr('{0} pieces by {1}', I18N.count(DATA.pieces.length), I18N.list(names)) : '';
     $('v-about').textContent = '';
     if (DATA.pieces.length > 1) add(tr('choose a piece'), () => togglePanel('p-pieces', renderPieces));
@@ -550,7 +550,7 @@ function previewScore(text, fromChat = false) {
   const score = fromChat ? window.MelodyPrompts.pastedScore(text) : (block ? block[1] : text).trim();
   const c = L.compile(score);
   if (!c.sounds.length) {
-    const message = tr('No music found. Copy the entire block starting with melody: 1 from your AI’s reply.');
+    const message = tr('No playable score found. Copy the entire block starting with melody: 1 from your AI’s reply.');
     if ($('year').open) $('year-error').textContent = message;
     else toast(message);
     return;
@@ -858,7 +858,7 @@ function refreshPrompts() {
   if (!pick.value) pick.value = 'English';
   syncNotes();
   $('year').dataset.mode = composeMode;
-  $('year-title').textContent = tr(composeMode === 'year' ? 'What did your 2026 sound like?' : 'Turn your story into music');
+  $('year-title').textContent = tr(composeMode === 'year' ? 'What did your 2026 sound like?' : 'Turn your story into a melody');
   for (const b of document.querySelectorAll('.year-mode')) b.setAttribute('aria-pressed', String(b.dataset.mode === composeMode));
   $('year-status').textContent = '';
   $('year-extra').textContent = currentPrompt();
@@ -1112,7 +1112,7 @@ function renderPieces() {
     const cur = app.source && app.source.kind === 'library' && app.source.id === pc.id;
     h += `<div class="row clickable ${cur ? 'current' : ''}" data-lib="${i}"><span class="name">${esc(pc.title)}</span><span class="sub">${new Date(pc.added).toLocaleDateString()}</span><button class="act" data-dellib="${i}" title="${tr('remove from your pieces')}">×</button></div>`;
   });
-  h += `<button class="wide warm" id="pc-make">✦ ${tr('Make music')}</button>`;
+  h += `<button class="wide warm" id="pc-make">✦ ${tr('Make a melody')}</button>`;
   h += `<button class="wide" id="pc-open">${tr('open a .mld file…')}<small>${tr('or drop one anywhere on the window')}</small></button>`;
   p.innerHTML = h;
   p.querySelectorAll('[data-builtin]').forEach((b) => { b.onclick = () => { const pc = DATA.pieces[+b.dataset.builtin]; closePanels(); openPiece(pc.text, { kind: 'builtin', id: pc.id, title: pc.title }); }; });
@@ -1550,8 +1550,8 @@ function openHelp() {
   const k = (key, what) => `<kbd>${key}</kbd><span>${what}</span>`;
   const h = `<button class="close" aria-label="${tr('close')}">×</button><h2>${tr('How to use')}</h2>
   <p>${tr('Choose a piece and press <b>Listen</b>. Press <b>W</b> to mark a moment you like and <b>A</b> to hear it again.')}</p>
-  <h4>${tr('Make music')}</h4>
-  <p>${tr('Choose <b>✦ Make music</b>, write your story and send the copied prompt to your AI. Paste the text starting with <b>melody: 1</b> back here, or drop a .mld file onto the page.')}</p>
+  <h4>${tr('Make a melody')}</h4>
+  <p>${tr('Choose <b>✦ Make a melody</b>, write your story and send the copied prompt to your AI. Paste the text starting with <b>melody: 1</b> back here, or drop a .mld file onto the page.')}</p>
   <h4>${tr('Keys')}</h4>
   <div class="keys">
   ${k(tr('space'), tr('listen / pause'))}
@@ -1596,7 +1596,7 @@ function renderBar() {
   $('b-stay').dataset.tip = tr('move on') + ' · S';
   $('b-stay').setAttribute('aria-label', tr('move on'));
   $('b-pieces').innerHTML = ICON.pieces + `<span>${tr('Pieces')}</span>`;
-  $('b-make').innerHTML = ICON.star + `<span>${tr('Make music')}</span>`;
+  $('b-make').innerHTML = ICON.star + `<span>${tr('Make a melody')}</span>`;
   $('b-more').dataset.tip = tr('more');
   $('b-more').setAttribute('aria-label', tr('more'));
   document.body.dataset.drop = tr('let go to open this piece');

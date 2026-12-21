@@ -3,21 +3,21 @@
 </p>
 
 <p align="center">
-  <strong>你给 AI 讲个故事，AI 写曲，Melody of Life 在浏览器里演奏给你听。</strong>
+  <strong>你给 AI 讲个故事，AI 写一首旋律，Melody of Life 在浏览器里演奏给你听。</strong>
 </p>
 
 <p align="center">
-  <a href="https://gg686-jkl.github.io/melody-of-life/#compose"><img src="../docs/clips/nav-story-zh.svg" width="138" height="32" alt="用故事作曲"></a>&nbsp;&nbsp;<a href="https://gg686-jkl.github.io/melody-of-life/"><img src="../docs/clips/nav-listen-zh.svg" width="78" height="32" alt="聆听"></a>&nbsp;&nbsp;<a href="../README.md"><img src="../docs/clips/nav-en.svg" width="64" height="32" alt="English"></a>
+  <a href="https://gg686-jkl.github.io/melody-of-life/#compose"><img src="../docs/clips/nav-story-zh.svg" width="138" height="32" alt="写一首旋律"></a>&nbsp;&nbsp;<a href="https://gg686-jkl.github.io/melody-of-life/"><img src="../docs/clips/nav-listen-zh.svg" width="78" height="32" alt="聆听"></a>&nbsp;&nbsp;<a href="../README.md"><img src="../docs/clips/nav-en.svg" width="64" height="32" alt="English"></a>
 </p>
 
-## 用自己的故事作曲
+## 用自己的故事写一首旋律
 
 想不出要什么样的旋律也没关系。先写下一段回忆。
 
 > 小时候，每次坐火车，爸爸都会一直挥手，直到看不见火车。今天，站在月台上挥手的人是我。
 
 1. [打开播放器](https://gg686-jkl.github.io/melody-of-life/#compose)，写下你的故事。用什么语言都行。
-2. 点「复制提示词」，粘贴到你平时用的 AI 对话框里，发出去。里面有你的故事，也有教 AI 写曲的说明。
+2. 点「复制提示词」，粘贴到你平时用的 AI 对话框里，发出去。里面有你的故事，也有教 AI 写旋律的说明。
 3. 在 AI 的回复里，复制以 `melody: 1` 开头的整段文字。这就是乐谱。把它粘贴回播放器，点「载入乐谱」，再点「聆听」。
 
 听到喜欢的地方，可以接着对 AI 说：「我喜欢 0:42 那段旋律，能让它在结尾再出现一次吗？」把新乐谱粘贴回来，听听有什么变化。

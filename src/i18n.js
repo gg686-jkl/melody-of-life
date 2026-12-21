@@ -3,8 +3,8 @@
 (function (root) {
 'use strict';
 const ZH = {
-  'Tell your AI a story. It writes the music as text. Paste that text here to listen.': '你给 AI 讲个故事，它会把音乐写成一段文字。把这段文字粘贴回来，就能听到曲子。',
-  'Make music': '用故事作曲',
+  'Tell your AI a story. It writes a melody as a text score. Paste that text here to listen.': '你给 AI 讲个故事，它会写下一首旋律的乐谱。把乐谱粘贴回来，就能听到旋律。',
+  'Make a melody': '写一首旋律',
   'Your 2026': '你的 2026',
   'Your story': '你的故事',
   'Choose a starting point': '选择作曲素材',
@@ -18,12 +18,12 @@ const ZH = {
   'what came back': '重现的段落',
   'listen to both': '两首连着听',
   'listen to all {0}': '{0}首连着听',
-  'Turn your story into music': '把你的故事写成曲子',
+  'Turn your story into a melody': '把你的故事写成旋律',
   'What did your 2026 sound like?': '你的 2026，听起来是什么样？',
   'Send the prompt to your AI': '把提示词发给 AI',
   'The instructions are in English. You can reply in any language.': '提示词里的说明是英文的。你可以直接用中文回复。',
   'Choose Copy prompt and send it to an AI that remembers your chats. It writes about your year first. Reply with any changes or ask it to start composing.': '点「复制提示词」，发给一个记得你们聊天内容的 AI。它会先写下你的这一年。你可以回复补充细节，或直接让它开始作曲。',
-  'Copy the prompt below. It includes your story and instructions for writing music. Paste it into your AI chat and send it.': '点「复制提示词」，粘贴到你平时用的 AI 对话框里，发出去。里面有你的故事，也有教 AI 写曲的说明。',
+  'Copy the prompt below. It includes your story and instructions for composing a melody. Paste it into your AI chat and send it.': '点「复制提示词」，粘贴到你平时用的 AI 对话框里，发出去。里面有你的故事，也有教 AI 写旋律的说明。',
   'Write down a memory': '写下一段回忆',
   'What happened? How did it feel? Write in any language.': '发生了什么？你当时有什么感受？用什么语言都行。',
   'When I was little, Dad waved until my train was out of sight. Today I was the one on the platform.': '小时候，每次坐火车，爸爸都会一直挥手，直到看不见火车。今天，站在月台上挥手的人是我。',
@@ -43,7 +43,7 @@ const ZH = {
   'Copied. Paste it into your AI chat and press Send.': '已复制。粘贴到 AI 对话框里，点发送。',
   'Press and hold to copy the selected prompt.': '长按复制选中的提示词。',
   'Clipboard unavailable. Send the downloaded text file to your AI.': '无法使用剪贴板。请把下载的文本文件发给你的 AI。',
-  'No music found. Copy the entire block starting with melody: 1 from your AI’s reply.': '没找到乐谱。请从 AI 的回复里复制以 melody: 1 开头的整段文字。',
+  'No playable score found. Copy the entire block starting with melody: 1 from your AI’s reply.': '没找到乐谱。请从 AI 的回复里复制以 melody: 1 开头的整段文字。',
   'Close': '关闭',
   // Everything else a listener sees: the bar, the menus, the help, the ear and the photo.
   'Some recordings are still unavailable. Playing with synthesized sounds where needed.': '部分录音暂时无法载入，需要时会用合成音色代替。',
@@ -198,7 +198,7 @@ const ZH = {
   'language {0}': '语言 {0}',
   'How to use': '使用说明',
   'Choose a piece and press <b>Listen</b>. Press <b>W</b> to mark a moment you like and <b>A</b> to hear it again.': '选一首曲子，点<b>聆听</b>。按 <b>W</b> 标记喜欢的片段，按 <b>A</b> 再听一次。',
-  'Choose <b>✦ Make music</b>, write your story and send the copied prompt to your AI. Paste the text starting with <b>melody: 1</b> back here, or drop a .mld file onto the page.': '点 <b>✦ 用故事作曲</b>，写下故事，把复制的提示词发给 AI。将以 <b>melody: 1</b> 开头的乐谱粘贴回来，或把 .mld 文件拖进页面。',
+  'Choose <b>✦ Make a melody</b>, write your story and send the copied prompt to your AI. Paste the text starting with <b>melody: 1</b> back here, or drop a .mld file onto the page.': '点 <b>✦ 写一首旋律</b>，写下故事，把复制的提示词发给 AI。将以 <b>melody: 1</b> 开头的乐谱粘贴回来，或把 .mld 文件拖进页面。',
   'Keys': '快捷键',
   'space': '空格',
   'listen / pause': '聆听 / 暂停',

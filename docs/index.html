@@ -38,16 +38,16 @@ VSCO 2 Community Edition recordings · CC0 1.0 · see assets/README.md -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="Melody of Life 0.0.2">
 <title>Melody of Life</title>
-<meta name="description" content="Tell your AI a story. It writes the music. Melody of Life plays it in your browser. Try it with your own memory or listen to four examples.">
+<meta name="description" content="Tell your AI a story. It writes a melody. Melody of Life plays it in your browser. Try it with your own memory or listen to four examples.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Melody of Life">
-<meta property="og:title" content="Melody of Life · Turn your story into music with AI">
-<meta property="og:description" content="Tell your AI a story. It writes the music. Paste the score into Melody of Life to listen in your browser.">
+<meta property="og:title" content="Melody of Life · Turn your story into a melody with AI">
+<meta property="og:description" content="Tell your AI a story. It writes a melody. Paste the score into Melody of Life to listen in your browser.">
 <meta property="og:url" content="https://gg686-jkl.github.io/melody-of-life/">
 <meta property="og:image" content="https://gg686-jkl.github.io/melody-of-life/clips/card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Melody of Life. Turn your story into music with AI.">
+<meta property="og:image:alt" content="Melody of Life. Turn your story into a melody with AI.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#04060d">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2304060d'/%3E%3Cpath d='M16 5l2.4 8.6L27 16l-8.6 2.4L16 27l-2.4-8.6L5 16l8.6-2.4z' fill='%23ffd3a1'/%3E%3C/svg%3E">
@@ -359,7 +359,7 @@ body:has(.panel.show, .overlay.show, .drawer.show, dialog[open], #veil.show) #ep
 :lang(zh-Hans) #v-about, :lang(zh-Hans) #epigraph .x { font-style: normal; }
 @media (max-height: 660px) { #v-about { -webkit-line-clamp: 3; margin-top: 8px; font-size: 15px; } }
 
-/* ---- "Make music": plain and quiet ---- */
+/* ---- "Make a melody": plain and quiet ---- */
 #year { width: min(520px, 94vw); max-height: 92dvh; padding: 20px 30px 22px; font-size: 15px; line-height: 1.6; color: #c4bfd1; color-scheme: dark; overscroll-behavior: contain;
   background: #0b0c16; border: 1px solid #ffffff14; border-radius: 20px; box-shadow: 0 30px 90px #000b; }
 #year::backdrop { background: #04050cd4; backdrop-filter: blur(8px); }
@@ -525,7 +525,7 @@ body.light .panel input[type=range]::-moz-range-thumb { background: var(--warm);
   body.light .panel select option:hover, body.light .panel select option:focus-visible { background: rgba(var(--ink-rgb), 0.05); }
 }
 body.light.dragging::after { background: rgba(var(--page-rgb), 0.78); border-color: rgba(var(--accent-rgb), 0.5); }
-/* the about and help sheets, and "Make music", are paper too */
+/* the about and help sheets, and "Make a melody", are paper too */
 body.light .overlay { background: rgba(var(--page-rgb), 0.62); }
 body.light .sheet { background: rgba(var(--sheet-rgb), 0.97); box-shadow: 0 30px 90px rgba(var(--shadow-rgb), 0.18); }
 body.light #year { color: var(--dim); color-scheme: light; background: rgb(var(--sheet-rgb)); border-color: var(--line); box-shadow: 0 30px 90px rgba(var(--shadow-rgb), 0.2); }
@@ -571,12 +571,12 @@ body.lights #hud { background: linear-gradient(to top, rgba(12, 8, 9, 0.85), rgb
     <div class="eyebrow">Melody of Life</div>
     <h1 id="v-title"></h1>
     <div id="v-sub"></div>
-    <button id="make-story" data-i18n>Make music</button>
+    <button id="make-story" data-i18n>Make a melody</button>
     <div id="v-by"></div>
     <p id="v-about"></p>
     <button id="v-listen" class="listen">listen</button>
     <div id="v-after"></div>
-    <button id="year-open" data-i18n>Make music</button>
+    <button id="year-open" data-i18n>Make a melody</button>
   </div>
 </div>
 
@@ -585,7 +585,7 @@ body.lights #hud { background: linear-gradient(to top, rgba(12, 8, 9, 0.85), rgb
     <button class="lang-switch" type="button">中文</button>
     <form method="dialog"><button class="close" aria-label="Close" data-i18n-attr="aria-label">×</button></form>
   </div>
-  <h2 id="year-title" tabindex="-1" autofocus>Turn your story into music</h2>
+  <h2 id="year-title" tabindex="-1" autofocus>Turn your story into a melody</h2>
   <div class="year-modes" role="group" aria-label="Choose a starting point" data-i18n-attr="aria-label">
     <button type="button" class="year-mode" data-mode="story" aria-pressed="true" data-i18n>Your story</button>
     <button type="button" class="year-mode" data-mode="year" aria-pressed="false" data-i18n>Your 2026</button>
@@ -600,7 +600,7 @@ body.lights #hud { background: linear-gradient(to top, rgba(12, 8, 9, 0.85), rgb
     <li>
       <h4 data-i18n>Send the prompt to your AI</h4>
       <p class="for-year" data-i18n>Choose Copy prompt and send it to an AI that remembers your chats. It writes about your year first. Reply with any changes or ask it to start composing.</p>
-      <p class="for-story" data-i18n>Copy the prompt below. It includes your story and instructions for writing music. Paste it into your AI chat and send it.</p>
+      <p class="for-story" data-i18n>Copy the prompt below. It includes your story and instructions for composing a melody. Paste it into your AI chat and send it.</p>
       <p class="zh-only" data-i18n>The instructions are in English. You can reply in any language.</p>
       <div class="year-copy-row">
         <button class="year-action" id="year-copy" data-i18n>Copy prompt</button>
@@ -2585,8 +2585,8 @@ root.MelodyPrompts = api;
 (function (root) {
 'use strict';
 const ZH = {
-  'Tell your AI a story. It writes the music as text. Paste that text here to listen.': '你给 AI 讲个故事，它会把音乐写成一段文字。把这段文字粘贴回来，就能听到曲子。',
-  'Make music': '用故事作曲',
+  'Tell your AI a story. It writes a melody as a text score. Paste that text here to listen.': '你给 AI 讲个故事，它会写下一首旋律的乐谱。把乐谱粘贴回来，就能听到旋律。',
+  'Make a melody': '写一首旋律',
   'Your 2026': '你的 2026',
   'Your story': '你的故事',
   'Choose a starting point': '选择作曲素材',
@@ -2600,12 +2600,12 @@ const ZH = {
   'what came back': '重现的段落',
   'listen to both': '两首连着听',
   'listen to all {0}': '{0}首连着听',
-  'Turn your story into music': '把你的故事写成曲子',
+  'Turn your story into a melody': '把你的故事写成旋律',
   'What did your 2026 sound like?': '你的 2026，听起来是什么样？',
   'Send the prompt to your AI': '把提示词发给 AI',
   'The instructions are in English. You can reply in any language.': '提示词里的说明是英文的。你可以直接用中文回复。',
   'Choose Copy prompt and send it to an AI that remembers your chats. It writes about your year first. Reply with any changes or ask it to start composing.': '点「复制提示词」，发给一个记得你们聊天内容的 AI。它会先写下你的这一年。你可以回复补充细节，或直接让它开始作曲。',
-  'Copy the prompt below. It includes your story and instructions for writing music. Paste it into your AI chat and send it.': '点「复制提示词」，粘贴到你平时用的 AI 对话框里，发出去。里面有你的故事，也有教 AI 写曲的说明。',
+  'Copy the prompt below. It includes your story and instructions for composing a melody. Paste it into your AI chat and send it.': '点「复制提示词」，粘贴到你平时用的 AI 对话框里，发出去。里面有你的故事，也有教 AI 写旋律的说明。',
   'Write down a memory': '写下一段回忆',
   'What happened? How did it feel? Write in any language.': '发生了什么？你当时有什么感受？用什么语言都行。',
   'When I was little, Dad waved until my train was out of sight. Today I was the one on the platform.': '小时候，每次坐火车，爸爸都会一直挥手，直到看不见火车。今天，站在月台上挥手的人是我。',
@@ -2625,7 +2625,7 @@ const ZH = {
   'Copied. Paste it into your AI chat and press Send.': '已复制。粘贴到 AI 对话框里，点发送。',
   'Press and hold to copy the selected prompt.': '长按复制选中的提示词。',
   'Clipboard unavailable. Send the downloaded text file to your AI.': '无法使用剪贴板。请把下载的文本文件发给你的 AI。',
-  'No music found. Copy the entire block starting with melody: 1 from your AI’s reply.': '没找到乐谱。请从 AI 的回复里复制以 melody: 1 开头的整段文字。',
+  'No playable score found. Copy the entire block starting with melody: 1 from your AI’s reply.': '没找到乐谱。请从 AI 的回复里复制以 melody: 1 开头的整段文字。',
   'Close': '关闭',
   // Everything else a listener sees: the bar, the menus, the help, the ear and the photo.
   'Some recordings are still unavailable. Playing with synthesized sounds where needed.': '部分录音暂时无法载入，需要时会用合成音色代替。',
@@ -2780,7 +2780,7 @@ const ZH = {
   'language {0}': '语言 {0}',
   'How to use': '使用说明',
   'Choose a piece and press <b>Listen</b>. Press <b>W</b> to mark a moment you like and <b>A</b> to hear it again.': '选一首曲子，点<b>聆听</b>。按 <b>W</b> 标记喜欢的片段，按 <b>A</b> 再听一次。',
-  'Choose <b>✦ Make music</b>, write your story and send the copied prompt to your AI. Paste the text starting with <b>melody: 1</b> back here, or drop a .mld file onto the page.': '点 <b>✦ 用故事作曲</b>，写下故事，把复制的提示词发给 AI。将以 <b>melody: 1</b> 开头的乐谱粘贴回来，或把 .mld 文件拖进页面。',
+  'Choose <b>✦ Make a melody</b>, write your story and send the copied prompt to your AI. Paste the text starting with <b>melody: 1</b> back here, or drop a .mld file onto the page.': '点 <b>✦ 写一首旋律</b>，写下故事，把复制的提示词发给 AI。将以 <b>melody: 1</b> 开头的乐谱粘贴回来，或把 .mld 文件拖进页面。',
   'Keys': '快捷键',
   'space': '空格',
   'listen / pause': '聆听 / 暂停',
@@ -7350,9 +7350,9 @@ function showVeil(mode) {
   $('v-listen').textContent = tr(mode === 'end' ? 'again' : 'listen');
   if (welcome) {
     const names = composers();
-    $('v-title').textContent = tr('Turn your story into music');
+    $('v-title').textContent = tr('Turn your story into a melody');
     $('v-listen').textContent = tr('Listen to examples');
-    $('v-sub').textContent = tr('Tell your AI a story. It writes the music as text. Paste that text here to listen.');
+    $('v-sub').textContent = tr('Tell your AI a story. It writes a melody as a text score. Paste that text here to listen.');
     $('v-by').textContent = names.length ? tr('{0} pieces by {1}', I18N.count(DATA.pieces.length), I18N.list(names)) : '';
     $('v-about').textContent = '';
     if (DATA.pieces.length > 1) add(tr('choose a piece'), () => togglePanel('p-pieces', renderPieces));
@@ -7663,7 +7663,7 @@ function previewScore(text, fromChat = false) {
   const score = fromChat ? window.MelodyPrompts.pastedScore(text) : (block ? block[1] : text).trim();
   const c = L.compile(score);
   if (!c.sounds.length) {
-    const message = tr('No music found. Copy the entire block starting with melody: 1 from your AI’s reply.');
+    const message = tr('No playable score found. Copy the entire block starting with melody: 1 from your AI’s reply.');
     if ($('year').open) $('year-error').textContent = message;
     else toast(message);
     return;
@@ -7971,7 +7971,7 @@ function refreshPrompts() {
   if (!pick.value) pick.value = 'English';
   syncNotes();
   $('year').dataset.mode = composeMode;
-  $('year-title').textContent = tr(composeMode === 'year' ? 'What did your 2026 sound like?' : 'Turn your story into music');
+  $('year-title').textContent = tr(composeMode === 'year' ? 'What did your 2026 sound like?' : 'Turn your story into a melody');
   for (const b of document.querySelectorAll('.year-mode')) b.setAttribute('aria-pressed', String(b.dataset.mode === composeMode));
   $('year-status').textContent = '';
   $('year-extra').textContent = currentPrompt();
@@ -8225,7 +8225,7 @@ function renderPieces() {
     const cur = app.source && app.source.kind === 'library' && app.source.id === pc.id;
     h += `<div class="row clickable ${cur ? 'current' : ''}" data-lib="${i}"><span class="name">${esc(pc.title)}</span><span class="sub">${new Date(pc.added).toLocaleDateString()}</span><button class="act" data-dellib="${i}" title="${tr('remove from your pieces')}">×</button></div>`;
   });
-  h += `<button class="wide warm" id="pc-make">✦ ${tr('Make music')}</button>`;
+  h += `<button class="wide warm" id="pc-make">✦ ${tr('Make a melody')}</button>`;
   h += `<button class="wide" id="pc-open">${tr('open a .mld file…')}<small>${tr('or drop one anywhere on the window')}</small></button>`;
   p.innerHTML = h;
   p.querySelectorAll('[data-builtin]').forEach((b) => { b.onclick = () => { const pc = DATA.pieces[+b.dataset.builtin]; closePanels(); openPiece(pc.text, { kind: 'builtin', id: pc.id, title: pc.title }); }; });
@@ -8663,8 +8663,8 @@ function openHelp() {
   const k = (key, what) => `<kbd>${key}</kbd><span>${what}</span>`;
   const h = `<button class="close" aria-label="${tr('close')}">×</button><h2>${tr('How to use')}</h2>
   <p>${tr('Choose a piece and press <b>Listen</b>. Press <b>W</b> to mark a moment you like and <b>A</b> to hear it again.')}</p>
-  <h4>${tr('Make music')}</h4>
-  <p>${tr('Choose <b>✦ Make music</b>, write your story and send the copied prompt to your AI. Paste the text starting with <b>melody: 1</b> back here, or drop a .mld file onto the page.')}</p>
+  <h4>${tr('Make a melody')}</h4>
+  <p>${tr('Choose <b>✦ Make a melody</b>, write your story and send the copied prompt to your AI. Paste the text starting with <b>melody: 1</b> back here, or drop a .mld file onto the page.')}</p>
   <h4>${tr('Keys')}</h4>
   <div class="keys">
   ${k(tr('space'), tr('listen / pause'))}
@@ -8709,7 +8709,7 @@ function renderBar() {
   $('b-stay').dataset.tip = tr('move on') + ' · S';
   $('b-stay').setAttribute('aria-label', tr('move on'));
   $('b-pieces').innerHTML = ICON.pieces + `<span>${tr('Pieces')}</span>`;
-  $('b-make').innerHTML = ICON.star + `<span>${tr('Make music')}</span>`;
+  $('b-make').innerHTML = ICON.star + `<span>${tr('Make a melody')}</span>`;
   $('b-more').dataset.tip = tr('more');
   $('b-more').setAttribute('aria-label', tr('more'));
   document.body.dataset.drop = tr('let go to open this piece');

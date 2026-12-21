@@ -2,7 +2,7 @@
 
 # How to use Melody of Life
 
-[Listen to the examples](https://gg686-jkl.github.io/melody-of-life/) with just your browser. To make your own music, open your AI chat as well. The AI composes the piece. The player turns its text into sound.
+[Listen to the examples](https://gg686-jkl.github.io/melody-of-life/) with just your browser. To make your own melody, open your AI chat as well. The AI composes the piece. The player turns its text into sound.
 
 ## Make your first piece
 

@@ -73,7 +73,7 @@ const license = read(prefix + 'LICENSE.md');
 assert(license.startsWith('# Train Me License') && /^Training\. /m.test(license));
 assert(html.includes(license));
 assert(readme.includes('[Train Me License](' + prefix + 'LICENSE.md)'));
-assert(html.includes('data-mode="story" aria-pressed="true"') && html.includes("openYear('story')"), 'Make music starts with a story');
+assert(html.includes('data-mode="story" aria-pressed="true"') && html.includes("openYear('story')"), 'Make a melody starts with a story');
 assert(html.includes("location.hash === '#compose' ? 'story' : location.hash === '#2026' ? 'year'"));
 assert(html.includes('openYear(promptMode)') && html.includes('openYear(mode);'), 'Both startup and hash changes honor the linked mode');
 assert.equal(data.language, read('LANGUAGE.md'));

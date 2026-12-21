@@ -306,7 +306,7 @@ body:has(.panel.show, .overlay.show, .drawer.show, dialog[open], #veil.show) #ep
 :lang(zh-Hans) #v-about, :lang(zh-Hans) #epigraph .x { font-style: normal; }
 @media (max-height: 660px) { #v-about { -webkit-line-clamp: 3; margin-top: 8px; font-size: 15px; } }
 
-/* ---- "Make music": plain and quiet ---- */
+/* ---- "Make a melody": plain and quiet ---- */
 #year { width: min(520px, 94vw); max-height: 92dvh; padding: 20px 30px 22px; font-size: 15px; line-height: 1.6; color: #c4bfd1; color-scheme: dark; overscroll-behavior: contain;
   background: #0b0c16; border: 1px solid #ffffff14; border-radius: 20px; box-shadow: 0 30px 90px #000b; }
 #year::backdrop { background: #04050cd4; backdrop-filter: blur(8px); }
@@ -472,7 +472,7 @@ body.light .panel input[type=range]::-moz-range-thumb { background: var(--warm);
   body.light .panel select option:hover, body.light .panel select option:focus-visible { background: rgba(var(--ink-rgb), 0.05); }
 }
 body.light.dragging::after { background: rgba(var(--page-rgb), 0.78); border-color: rgba(var(--accent-rgb), 0.5); }
-/* the about and help sheets, and "Make music", are paper too */
+/* the about and help sheets, and "Make a melody", are paper too */
 body.light .overlay { background: rgba(var(--page-rgb), 0.62); }
 body.light .sheet { background: rgba(var(--sheet-rgb), 0.97); box-shadow: 0 30px 90px rgba(var(--shadow-rgb), 0.18); }
 body.light #year { color: var(--dim); color-scheme: light; background: rgb(var(--sheet-rgb)); border-color: var(--line); box-shadow: 0 30px 90px rgba(var(--shadow-rgb), 0.2); }

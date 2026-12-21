@@ -10,29 +10,9 @@
   <a href="https://gg686-jkl.github.io/melody-of-life/#compose"><img src="docs/clips/nav-story.svg" width="143" height="32" alt="Make a melody"></a>&nbsp;&nbsp;<a href="https://gg686-jkl.github.io/melody-of-life/"><img src="docs/clips/nav-listen.svg" width="85" height="32" alt="Listen"></a>&nbsp;&nbsp;<a href="zh-CN/README.md"><img src="docs/clips/nav-zh.svg" width="72" height="32" alt="简体中文"></a>
 </p>
 
-## Make a melody from your story
-
-You don’t need to know what you want the melody to sound like. Start with a memory.
-
-**You need an AI agent with a computer**, in the cloud or your own, such as Claude Code or Codex. It can play its draft, check it and fix it before you hear it. A plain chat can write a score, but it can’t hear what it wrote.
-
-> When I was little, Dad waved until my train was out of sight. Today I was the one on the platform.
-
-1. [Open the player](https://gg686-jkl.github.io/melody-of-life/#compose) and write your story in any language.
-2. Choose **Copy prompt** and send it to your agent. The prompt includes your story and instructions for composing a melody.
-3. Copy the whole block starting with `melody: 1`. That’s the score. Paste it back into the player, choose **Load score**, then **Listen**.
-
-Hear a part you love? Tell the same agent, “Keep the tune at 0:42. Can you bring it back at the end?” Paste the new score to hear what changed.
-
-The picture behind the music is written in the score too. Ask for your own: “Draw the platform at sunrise.”
-
-## What did your 2026 sound like?
-
-Ask an agent that remembers your conversations. It writes about your year first and waits for your reply. Then it composes. **[Hear your 2026](https://gg686-jkl.github.io/melody-of-life/#2026)**
-
 ## One story, four AI composers
 
-We gave the same story to Claude, Codex, Gemini and DeepSeek. Pick a piece, then press **Listen**.
+We gave the same story to Claude, Codex, Gemini and DeepSeek. Pick one and press **Listen**.
 
 <p align="center">
   <a href="https://gg686-jkl.github.io/melody-of-life/#two-floors"><img src="docs/clips/track-two-floors.svg" width="372" height="114" alt="01. Two Floors (4:17) — Claude Opus-5.5-xhigh · arranged by Codex Astra-6.3-high"></a>&nbsp;&nbsp;<a href="https://gg686-jkl.github.io/melody-of-life/#the-other-sunday"><img src="docs/clips/track-the-other-sunday.svg" width="372" height="114" alt="02. The Other Sunday (3:31) — Codex Astra-6.3-high"></a><br>
@@ -42,6 +22,26 @@ We gave the same story to Claude, Codex, Gemini and DeepSeek. Pick a piece, then
 <p align="center">
   <sub>Short video clips: <a href="https://gg686-jkl.github.io/melody-of-life/clips/ineffable.mp4">Ineffable</a> · <a href="https://gg686-jkl.github.io/melody-of-life/clips/two-floors.mp4">Two Floors</a> · <a href="https://gg686-jkl.github.io/melody-of-life/clips/the-other-sunday.mp4">The Other Sunday</a> · <a href="https://gg686-jkl.github.io/melody-of-life/clips/dont-finish-yet.mp4">Don't Finish Yet</a> · <a href="https://gg686-jkl.github.io/melody-of-life/clips/someone-already-ordered-yours.mp4">Someone Already Ordered Yours</a></sub>
 </p>
+
+## Make a melody from your story
+
+Start with a memory. You don’t need to know how it should sound.
+
+> When I was little, Dad waved until my train was out of sight. Today I was the one on the platform.
+
+You need an **AI agent with a computer**, in the cloud or your own, such as Claude Code or Codex. It can play its draft and fix it before you hear it. A plain chat can write a score, but it can’t hear what it wrote.
+
+1. **Write.** [Open the player](https://gg686-jkl.github.io/melody-of-life/#compose) and tell your story in any language.
+2. **Send.** Choose **Copy prompt** and give it to your agent.
+3. **Listen.** The agent’s score is the block starting with `melody: 1`. Paste it into the player, then choose **Load score** and **Listen**.
+
+Then keep talking: “Keep the tune at 0:42 and bring it back at the end.” You can change the picture too: “Draw the platform at sunrise.”
+
+## What did your 2026 sound like?
+
+This time, you don’t write the story. An agent that remembers your conversations writes about your year first. You add what it missed. Then it composes.
+
+**[Hear your 2026 →](https://gg686-jkl.github.io/melody-of-life/#2026)**
 
 ## Train Me License
 

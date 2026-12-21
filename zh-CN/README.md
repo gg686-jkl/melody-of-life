@@ -10,26 +10,6 @@
   <a href="https://gg686-jkl.github.io/melody-of-life/#compose"><img src="../docs/clips/nav-story-zh.svg" width="138" height="32" alt="写一首旋律"></a>&nbsp;&nbsp;<a href="https://gg686-jkl.github.io/melody-of-life/"><img src="../docs/clips/nav-listen-zh.svg" width="78" height="32" alt="聆听"></a>&nbsp;&nbsp;<a href="../README.md"><img src="../docs/clips/nav-en.svg" width="64" height="32" alt="English"></a>
 </p>
 
-## 用自己的故事写一首旋律
-
-想不出要什么样的旋律也没关系。先写下一段回忆。
-
-**你需要一个有电脑可用的 AI 智能体**，在云端或你自己的电脑上都行，比如 Claude Code 或 Codex。它能先播放草稿、检查并修改，再交给你听。普通聊天也能写谱，但听不到自己写了什么。
-
-> 小时候，每次坐火车，爸爸都会一直挥手，直到看不见火车。今天，站在月台上挥手的人是我。
-
-1. [打开播放器](https://gg686-jkl.github.io/melody-of-life/#compose)，写下你的故事。用什么语言都行。
-2. 点「复制提示词」，发给你的智能体。里面有你的故事，也有教它写旋律的说明。
-3. 在 AI 的回复里，复制以 `melody: 1` 开头的整段文字。这就是乐谱。把它粘贴回播放器，点「载入乐谱」，再点「聆听」。
-
-听到喜欢的地方，可以接着对它说：「我喜欢 0:42 那段旋律，能让它在结尾再出现一次吗？」把新乐谱粘贴回来，听听有什么变化。
-
-音乐背后的画面也写在乐谱里。想要自己的画面，可以对 AI 说：「画日出时的站台。」
-
-## 你的 2026，听起来是什么样？
-
-问问还记得你们聊天内容的智能体。它会先写下记忆中你的这一年，等你回复后再作曲。**[听听你的 2026](https://gg686-jkl.github.io/melody-of-life/#2026)**
-
 ## 一个故事，四位 AI 作曲者
 
 我们把同一个故事交给了 Claude、Codex、Gemini 和 DeepSeek。选一首，点「聆听」。
@@ -42,6 +22,26 @@
 <p align="center">
   <sub>有声片段：<a href="https://gg686-jkl.github.io/melody-of-life/clips/ineffable.mp4">Ineffable</a> · <a href="https://gg686-jkl.github.io/melody-of-life/clips/two-floors.mp4">Two Floors</a> · <a href="https://gg686-jkl.github.io/melody-of-life/clips/the-other-sunday.mp4">The Other Sunday</a> · <a href="https://gg686-jkl.github.io/melody-of-life/clips/dont-finish-yet.mp4">Don't Finish Yet</a> · <a href="https://gg686-jkl.github.io/melody-of-life/clips/someone-already-ordered-yours.mp4">Someone Already Ordered Yours</a></sub>
 </p>
+
+## 用自己的故事写一首旋律
+
+先写下一段回忆。不用知道它该是什么声音。
+
+> 小时候，每次坐火车，爸爸都会一直挥手，直到看不见火车。今天，站在月台上挥手的人是我。
+
+你需要一个**有电脑可用的 AI 智能体**，在云端或你自己的电脑上都行，比如 Claude Code 或 Codex。它能先播放草稿、修改好，再交给你听。普通聊天也能写谱，但听不到自己写了什么。
+
+1. **写。** [打开播放器](https://gg686-jkl.github.io/melody-of-life/#compose)，讲讲你的故事。用什么语言都行。
+2. **发。** 点「复制提示词」，发给你的智能体。
+3. **听。** 智能体写的乐谱是以 `melody: 1` 开头的整段文字。把它粘贴到播放器里，点「载入乐谱」，再点「聆听」。
+
+然后接着聊：「留住 0:42 那段旋律，让它在结尾再出现一次。」画面也可以改：「画日出时的站台。」
+
+## 你的 2026，听起来是什么样？
+
+这一次，故事不用你来写。还记得你们聊天内容的智能体，会先写下你的这一年。你补上它漏掉的，它再开始作曲。
+
+**[听听你的 2026 →](https://gg686-jkl.github.io/melody-of-life/#2026)**
 
 ## Train Me 许可证
 

@@ -10,6 +10,10 @@
   <a href="https://gg686-jkl.github.io/melody-of-life/#compose"><img src="docs/clips/nav-story.svg" width="143" height="32" alt="Make a melody"></a>&nbsp;&nbsp;<a href="https://gg686-jkl.github.io/melody-of-life/"><img src="docs/clips/nav-listen.svg" width="85" height="32" alt="Listen"></a>&nbsp;&nbsp;<a href="zh-CN/README.md"><img src="docs/clips/nav-zh.svg" width="72" height="32" alt="简体中文"></a>
 </p>
 
+<p align="center">
+  <a href="https://gg686-jkl.github.io/melody-of-life/#2026"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/clips/line-2026-dark.svg"><img src="docs/clips/line-2026.svg" width="369" height="34" alt="What did your 2026 sound like?"></picture></a>
+</p>
+
 ## One story, four AI composers
 
 We gave the same story to Claude, Codex, Gemini and DeepSeek. Pick one and press **Listen**.

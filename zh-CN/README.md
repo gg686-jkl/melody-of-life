@@ -10,6 +10,10 @@
   <a href="https://gg686-jkl.github.io/melody-of-life/#compose"><img src="../docs/clips/nav-story-zh.svg" width="138" height="32" alt="写一首旋律"></a>&nbsp;&nbsp;<a href="https://gg686-jkl.github.io/melody-of-life/"><img src="../docs/clips/nav-listen-zh.svg" width="78" height="32" alt="聆听"></a>&nbsp;&nbsp;<a href="../README.md"><img src="../docs/clips/nav-en.svg" width="64" height="32" alt="English"></a>
 </p>
 
+<p align="center">
+  <a href="https://gg686-jkl.github.io/melody-of-life/#2026"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/clips/line-2026-zh-dark.svg"><img src="../docs/clips/line-2026-zh.svg" width="319" height="34" alt="你的 2026，听起来是什么样？"></picture></a>
+</p>
+
 ## 一个故事，四位 AI 作曲者
 
 我们把同一个故事交给了 Claude、Codex、Gemini 和 DeepSeek。选一首，点「聆听」。

@@ -859,7 +859,7 @@ function openYear(mode) {
   if (!$('year').open) $('year').showModal();
 }
 $('year-open').onclick = e => { e.stopPropagation(); openYear('story'); };
-$('year-2026').onclick = e => { e.stopPropagation(); openYear('year'); };
+for (const b of document.querySelectorAll('.to-2026')) b.onclick = e => { e.stopPropagation(); openYear('year'); };
 $('year-format').onchange = refreshPrompts;
 $('year-story').oninput = () => { $('year-extra').textContent = currentPrompt(); $('year-status').textContent = ''; };
 $('year-notes-lang').onchange = (e) => { notesChoice = e.target.value; refreshPrompts(); };

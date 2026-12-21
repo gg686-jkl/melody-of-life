@@ -33,12 +33,17 @@ kbd { font-family: var(--mono); font-size: 0.82em; padding: 1px 5px; border: 1px
 #v-agent { margin: 16px auto 0; font-size: 13.5px; color: var(--dim); text-wrap: balance; }
 /* 2026 has its own door, apart from the buttons */
 #year-2026 { display: block; margin: 44px auto 0; padding: 8px 14px; font: italic 22px/1.4 var(--serif); color: var(--ink); }
-#year-2026 b { font-weight: 400; color: var(--warm); }
-#year-2026 span { white-space: nowrap; }
+.to-2026 b { font-weight: 400; color: var(--warm); }
+.to-2026 span { white-space: nowrap; }
 @media (max-width: 460px) { #year-2026 { padding: 8px 0; font-size: 20px; } }
-#year-2026 span::after { content: "→"; display: inline-block; margin-left: 9px; font: 17px var(--sans); color: var(--warm); transition: translate 0.3s ease; }
-#year-2026:hover span::after { translate: 4px 0; }
-#year-2026:hover span { text-decoration: underline; text-decoration-color: var(--warm); text-decoration-thickness: 1px; text-underline-offset: 6px; }
+.to-2026 span::after { content: "→"; display: inline-block; margin-left: 9px; font: 17px var(--sans); color: var(--warm); transition: translate 0.3s ease; }
+.to-2026:hover span::after { translate: 4px 0; }
+.to-2026:hover span { text-decoration: underline; text-decoration-color: var(--warm); text-decoration-thickness: 1px; text-underline-offset: 6px; }
+/* the same door while a piece plays, in the title row above the bar */
+#b-2026 { margin-left: auto; padding: 4px 12px; font: italic 16px/1.4 var(--serif); color: var(--ink); }
+#b-2026 span::after { margin-left: 7px; font-size: 14px; }
+#b-2026 .short, #veil.show ~ #hud #b-2026, #h-version:empty, #h-version:not(:empty) + #b-2026 { display: none; }
+@media (max-width: 720px) { #b-2026 { padding: 4px 6px; } #b-2026 .long { display: none; } #b-2026 .short { display: inline; } }
 #year .year-steps { margin-top: 24px; }
 .listen:hover { background: rgba(255, 211, 161, 0.08); border-color: rgba(255, 211, 161, 0.7); box-shadow: 0 0 30px rgba(255, 211, 161, 0.15); }
 #veil .hint { margin-top: 30px; font-size: 12px; color: var(--faint); }
@@ -272,7 +277,7 @@ body.idle #lang { opacity: 0; pointer-events: none; }
   #lang { top: 12px; right: 12px; }
 }
 :lang(zh-Hans) #veil h1, :lang(zh-Hans) #v-sub { word-break: keep-all; overflow-wrap: anywhere; }
-:lang(zh-Hans) #year-2026, :lang(zh-Hans) #v-by { font-style: normal; }
+:lang(zh-Hans) :is(.to-2026, #b-2026, #v-by) { font-style: normal; }
 
 /* The bar: pieces and making your own carry words; "stay" only shows while it is on. */
 .ic.lab { width: auto; display: inline-flex; align-items: center; gap: 7px; padding: 0 12px 0 10px; font-size: 13px; letter-spacing: .02em; white-space: nowrap; }

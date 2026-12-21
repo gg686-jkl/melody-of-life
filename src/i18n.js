@@ -17,6 +17,7 @@ const ZH = {
   'listen to all {0}': '{0}首连着听',
   'Turn your story into a melody': '把你的故事写成旋律',
   'What did your 2026 sound like?': '你的 2026，听起来是什么样？',
+  'What did your <b>2026</b> sound like?': '你的 <b>2026</b>，听起来是什么样？',
   'Send the prompt to your AI agent': '把提示词发给你的 AI 智能体',
   'The instructions are in English. You can reply in any language.': '提示词里的说明是英文的。你可以直接用中文回复。',
   'Copy the prompt and send it to an AI agent that remembers your chats. It writes about your year first. Reply with any changes or ask it to start composing.': '复制提示词，发给一个记得你们聊天内容的 AI 智能体。它会先写下你的这一年。你可以回复补充细节，或直接让它开始作曲。',

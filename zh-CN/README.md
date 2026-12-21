@@ -28,8 +28,6 @@
 
 ## 你的 2026，听起来是什么样？
 
-<a href="https://gg686-jkl.github.io/melody-of-life/#2026"><img src="../docs/clips/birds-2026.svg" width="310" alt="十二只鸟，一只是一个月。最后一只是红色的。"></a>
-
 问问还记得你们聊天内容的智能体。它会先写下记忆中你的这一年，等你回复后再作曲。**[听听你的 2026](https://gg686-jkl.github.io/melody-of-life/#2026)**
 
 ## 一个故事，四位 AI 作曲者

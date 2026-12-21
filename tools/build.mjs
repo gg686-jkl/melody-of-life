@@ -9,7 +9,7 @@ import { createRequire } from 'node:module';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
-const VERSION = '0.0.7';
+const VERSION = '0.0.8';
 
 const require = createRequire(import.meta.url);
 const L = require(path.join(root, 'src/language.js'));

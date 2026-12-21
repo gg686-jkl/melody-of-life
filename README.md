@@ -28,8 +28,6 @@ The picture behind the music is written in the score too. Ask for your own: “D
 
 ## What did your 2026 sound like?
 
-<a href="https://gg686-jkl.github.io/melody-of-life/#2026"><img src="docs/clips/birds-2026.svg" width="310" alt="Twelve birds, one for each month of 2026. The last one is red."></a>
-
 Ask an agent that remembers your conversations. It writes about your year first and waits for your reply. Then it composes. **[Hear your 2026](https://gg686-jkl.github.io/melody-of-life/#2026)**
 
 ## One story, four AI composers

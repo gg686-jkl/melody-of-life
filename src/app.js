@@ -224,7 +224,7 @@ function pieceTitle() {
 function showVeil(mode) {
   $('veil').dataset.mode = mode;
   const c = app.c;
-  // The front page is one piece and nothing else: listen, choose another, or make your own.
+  // One piece and three things to do: listen, make your own, or hear your 2026.
   const home = mode === 'start' && app.home;
   $('veil').classList.toggle('home', home);
   const after = $('v-after');
@@ -240,20 +240,15 @@ function showVeil(mode) {
   $('v-title').textContent = pieceTitle();
   $('v-by').textContent = [c.meta.by, c.meta.date].filter(Boolean).join(' · ');
   $('v-sub').textContent = c.meta.subtitle || '';
-  $('v-about').textContent = mode === 'start' ? aboutLine() : '';
-  const story = c.meta.notes || c.meta.story || inspiration();
-  if (mode !== 'end' && !home && story) add(tr('about this piece'), openAbout);
-  if (mode === 'end' && player.ear.returns.length) add(tr('what came back'), openEar);
+  $('v-about').textContent = mode === 'start' && !c.meta.subtitle ? firstLine(aboutLine()).replace(/[.。]$/, '') : '';
+  // Only the listener's own marks join the end screen. The rest lives in Pieces and the ⋯ menu.
   if (mode === 'end') {
     const ms = app.moments.slice().sort((a, b) => a.t - b.t);
     for (const m of ms.slice(-6)) {
       const b = add('✶ ' + clock(m.t), () => { hideVeil(); again(m); });
       b.title = tr('hear how you got there');
     }
-    if (story) add(tr('about this piece'), openAbout);
   }
-  if (DATA.pieces.length > 1 && !home && app.source.kind === 'builtin') add(concertLabel(), () => playConcert());
-  if (DATA.pieces.length > 1) add(tr('choose a piece'), () => togglePanel('p-pieces', renderPieces));
   $('veil').classList.add('show');
 }
 function hideVeil() { $('veil').classList.remove('show'); }

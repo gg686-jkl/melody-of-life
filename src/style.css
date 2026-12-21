@@ -24,15 +24,16 @@ kbd { font-family: var(--mono); font-size: 0.82em; padding: 1px 5px; border: 1px
 #veil h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(36px, 6.2vw, 74px); line-height: 1.05; margin: 0 0 14px; letter-spacing: -0.01em; text-shadow: 0 0 40px rgba(255, 210, 160, 0.18); }
 #v-sub { font-family: var(--serif); color: var(--ink); opacity: 0.78; font-size: 18px; margin: -4px 0 10px; max-width: 34em; line-height: 1.45; }
 #v-sub:empty { display: none; }
-#v-by { font-family: var(--serif); font-style: italic; color: var(--dim); font-size: 17px; min-height: 1.4em; }
-.v-do { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 36px; }
+#v-by { color: var(--dim); font: 14px/1.5 var(--sans); min-height: 1.5em; margin-top: 12px; text-wrap: balance; }
+@media (max-width: 460px) { #v-by { font-size: 13px; } }
+.v-do { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 44px; }
+#v-after:empty { display: none; }
 .listen { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-width: 128px; padding: 13px 26px; border-radius: 999px; border: 1px solid rgba(255, 211, 161, 0.45); color: var(--warm); font: 500 16px var(--sans); transition: background 0.3s, border-color 0.3s, box-shadow 0.3s, filter 0.3s; }
 #v-listen { display: inline-block; text-transform: lowercase; }
 #v-listen::first-letter { text-transform: uppercase; }
 .listen svg { width: 15px; height: 15px; }
-#v-agent { margin: 16px auto 0; font-size: 13.5px; color: var(--dim); text-wrap: balance; }
 /* 2026 has its own door, apart from the buttons */
-#year-2026 { display: block; margin: 44px auto 0; padding: 8px 14px; font: italic 22px/1.4 var(--serif); color: var(--ink); }
+#year-2026 { display: block; margin: 60px auto 0; padding: 8px 14px; font: italic 22px/1.4 var(--serif); color: var(--ink); }
 .to-2026 b { font-weight: 400; color: var(--warm); }
 .to-2026 span { white-space: nowrap; text-decoration: underline; text-decoration-color: var(--warm); text-decoration-thickness: 1px; text-underline-offset: 6px; }
 @media (max-width: 460px) { #year-2026 { padding: 8px 0; font-size: 20px; } }
@@ -42,7 +43,7 @@ kbd { font-family: var(--mono); font-size: 0.82em; padding: 1px 5px; border: 1px
 /* the same door while a piece plays, in the title row above the bar */
 #b-2026 { margin-left: auto; padding: 4px 12px; font: italic 16px/1.4 var(--serif); color: var(--ink); }
 #b-2026 span::after { margin-left: 7px; font-size: 14px; }
-#b-2026 .short, #veil.show ~ #hud #b-2026, #h-version:empty, #h-version:not(:empty) + #b-2026 { display: none; }
+#b-2026 .short, #veil.show ~ #hud :is(#b-2026, #b-make), #h-version:empty, #h-version:not(:empty) + #b-2026 { display: none; }
 @media (max-width: 720px) { #b-2026 { padding: 4px 6px; } #b-2026 .long { display: none; } #b-2026 .short { display: inline; } }
 #year .year-steps { margin-top: 24px; }
 .listen:hover { background: rgba(255, 211, 161, 0.08); border-color: rgba(255, 211, 161, 0.7); box-shadow: 0 0 30px rgba(255, 211, 161, 0.15); }
@@ -248,7 +249,7 @@ body.dragging::after { content: attr(data-drop); position: fixed; inset: 18px; b
 @media (max-height: 660px) {
   #veil.show { z-index: 1; background: #050715da; }
   #veil .eyebrow, #veil h1 { margin-bottom: 8px; }
-  #v-after, .v-do, #v-agent { margin-top: 10px; }
+  #v-after, .v-do { margin-top: 14px; }
   #year-2026 { margin-top: 12px; padding: 2px 14px; }
   .panel, .overlay, .drawer, #toast { z-index: 2; }
 }
@@ -277,7 +278,7 @@ body.idle #lang { opacity: 0; pointer-events: none; }
   #lang { top: 12px; right: 12px; }
 }
 :lang(zh-Hans) #veil h1, :lang(zh-Hans) #v-sub { word-break: keep-all; overflow-wrap: anywhere; }
-:lang(zh-Hans) :is(.to-2026, #b-2026, #v-by) { font-style: normal; }
+:lang(zh-Hans) :is(.to-2026, #b-2026) { font-style: normal; }
 
 /* The bar: pieces and making your own carry words; "stay" only shows while it is on. */
 .ic.lab { width: auto; display: inline-flex; align-items: center; gap: 7px; padding: 0 12px 0 10px; font-size: 13px; letter-spacing: .02em; white-space: nowrap; }
@@ -302,7 +303,7 @@ body.idle #lang { opacity: 0; pointer-events: none; }
 #m-tools h3 { margin-top: 12px; }
 
 /* What a piece is about comes first: on its opening screen, or over the sky as it starts. */
-#v-about { font-family: var(--serif); font-style: italic; color: var(--ink); opacity: .84; font-size: 17px; line-height: 1.62; max-width: 31em; margin: 16px auto 4px; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; text-wrap: pretty; }
+#v-about { font-family: var(--serif); font-style: italic; color: var(--ink); font-size: 21px; line-height: 1.45; max-width: 27em; margin: 6px auto 0; text-wrap: balance; }
 #v-about:empty { display: none; }
 #epigraph { position: fixed; left: 50%; top: 32%; width: min(600px, 86vw); text-align: center; pointer-events: none; z-index: 1;
   opacity: 0; filter: blur(4px); transform: translate(-50%, calc(-50% + 10px)); transition: opacity 1.1s ease, filter 1.1s ease, transform 1.4s cubic-bezier(.2, .7, .2, 1); }
@@ -313,7 +314,7 @@ body:has(.panel.show, .overlay.show, .drawer.show, dialog[open], #veil.show) #ep
 #epigraph .t { font-size: 11px; letter-spacing: .38em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
 #epigraph .x { font-family: var(--serif); font-style: italic; font-size: clamp(19px, 2.4vw, 25px); text-wrap: balance; line-height: 1.62; color: var(--ink); opacity: .9; text-shadow: 0 0 22px #04060d, 0 0 6px #04060d; text-wrap: pretty; }
 :lang(zh-Hans) #v-about, :lang(zh-Hans) #epigraph .x { font-style: normal; }
-@media (max-height: 660px) { #v-about { -webkit-line-clamp: 3; margin-top: 8px; font-size: 15px; } }
+@media (max-height: 660px) { #v-about { margin-top: 4px; font-size: 18px; } }
 
 /* ---- "Make a melody": plain and quiet ---- */
 #year { width: min(520px, 94vw); max-height: 92dvh; padding: 20px 30px 22px; font-size: 15px; line-height: 1.6; color: #c4bfd1; color-scheme: dark; overscroll-behavior: contain;

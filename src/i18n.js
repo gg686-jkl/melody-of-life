@@ -4,7 +4,6 @@
 'use strict';
 const ZH = {
   'Make a melody': '写一首旋律',
-  'To make one, use an AI agent with a computer, in the cloud or your own.': '想写一首，请用有电脑可用的 AI 智能体，在云端或你自己的电脑上都行。',
   '<b>Use an agent with a computer</b>, in the cloud or your own, such as Claude Code or Codex. It can play its draft, check it and fix it before you hear it. A plain chat can write a score, but it can’t hear what it wrote.': '<b>请用有电脑可用的智能体</b>，在云端或你自己的电脑上都行，比如 Claude Code 或 Codex。它能先播放草稿、检查并修改，再交给你听。普通聊天也能写谱，但听不到自己写了什么。',
   'Your story': '你的故事',
   'listen': '聆听',

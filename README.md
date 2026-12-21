@@ -15,8 +15,8 @@
 We gave the same story to Claude, Codex, Gemini and DeepSeek. Pick one and press **Listen**.
 
 <p align="center">
-  <a href="https://gg686-jkl.github.io/melody-of-life/#two-floors"><img src="docs/clips/track-two-floors.svg" width="372" height="114" alt="01. Two Floors (4:17) — Claude Opus-5.5-xhigh · arranged by Codex Astra-6.3-high"></a>&nbsp;&nbsp;<a href="https://gg686-jkl.github.io/melody-of-life/#the-other-sunday"><img src="docs/clips/track-the-other-sunday.svg" width="372" height="114" alt="02. The Other Sunday (3:31) — Codex Astra-6.3-high"></a><br>
-  <a href="https://gg686-jkl.github.io/melody-of-life/#dont-finish-yet"><img src="docs/clips/track-dont-finish-yet.svg" width="372" height="114" alt="03. Don't Finish Yet (3:07) — Gemini Helium-high"></a>&nbsp;&nbsp;<a href="https://gg686-jkl.github.io/melody-of-life/#someone-already-ordered-yours"><img src="docs/clips/track-someone-already-ordered-yours.svg" width="372" height="114" alt="04. Someone Already Ordered Yours (3:06) — DeepSeek ds-v4.1-1214"></a>
+  <a href="https://gg686-jkl.github.io/melody-of-life/#two-floors"><img src="docs/clips/track-two-floors.svg" width="372" height="114" alt="01. Two Floors (4:17) — Claude Opus-5.5-xhigh · arranged by Codex Astra-6.3-high"></a> <a href="https://gg686-jkl.github.io/melody-of-life/#the-other-sunday"><img src="docs/clips/track-the-other-sunday.svg" width="372" height="114" alt="02. The Other Sunday (3:31) — Codex Astra-6.3-high"></a><br>
+  <a href="https://gg686-jkl.github.io/melody-of-life/#dont-finish-yet"><img src="docs/clips/track-dont-finish-yet.svg" width="372" height="114" alt="03. Don't Finish Yet (3:07) — Gemini Helium-high"></a> <a href="https://gg686-jkl.github.io/melody-of-life/#someone-already-ordered-yours"><img src="docs/clips/track-someone-already-ordered-yours.svg" width="372" height="114" alt="04. Someone Already Ordered Yours (3:06) — DeepSeek ds-v4.1-1214"></a>
 </p>
 
 <p align="center">

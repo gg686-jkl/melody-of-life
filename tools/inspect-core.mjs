@@ -23,9 +23,17 @@ export function inspect(L, roots, args = process.argv.slice(2)) {
       silenceHints.push(`  ~ scene ${sc.index + 1} "${sc.name}": every voice stops at ${fromNow}, ${(sc.end - Math.max(quiet, sc.t)).toFixed(1)}s before the scene ends. Meant as a silence? Then keep it.`);
     }
   }
+  // A pedal left down at the end of a scene keeps the old harmony ringing under the new one.
+  const pedalHints = [];
+  for (const v of c.voices) for (const sc of c.scenes.slice(1)) {
+    const mine = (by[v.name] || []).filter((s) => s.fam === 'struck' && !s.muted);
+    if (!mine.some((s) => s.t >= sc.t - 0.05 && s.t < sc.end)) continue;
+    const rung = mine.filter((s) => s.t < sc.t - 0.05 && s.t + s.d > sc.t + 1.5);
+    if (rung.length) pedalHints.push(`  ~ ${v.name}: the pedal is still down when scene ${sc.index + 1} begins, so ${[...new Set(rung.map((s) => L.midiName(s.pts[0][1])))].slice(0, 6).join(' ')} ${rung.length > 1 ? 'ring' : 'rings'} on under it for ${(Math.max(...rung.map((s) => s.t + s.d)) - sc.t).toFixed(1)}s. End the scene before with unped if you don't want that.`);
+  }
   // A note far from every recording is that recording stretched; count them.
-  const lowest = { upright: 21, solo: 55, violins: 55, violas: 48, cellos: 36, bass: 28, pizz: 28, ensemble: 28, flute: 60, harp: 28, glock: 60 };
-  const rootsOf = (name) => name === 'ensemble' ? ['bass', 'cellos', 'violas', 'violins'].flatMap(rootsOf) : (roots[name] || []).map((k) => Math.round(Number(k)));
+  const lowest = { upright: 21, solo: 55, violins: 55, violas: 48, cellos: 36, bass: 28, pizz: 28, ensemble: 28, flute: 60, harp: 28, glock: 60, pipes: 24, horns: 34 };
+  const rootsOf = (name) => name === 'ensemble' ? ['bass', 'cellos', 'violas', 'violins'].flatMap(rootsOf) : (name === 'pipes' ? [...(roots.pipes || []), ...(roots.plenum || [])] : ['cymbal', 'drum'].includes(name) ? [] : roots[name] || []).map((k) => Math.round(Number(k)));
   for (const v of c.voices) {
     const r = v.sample ? rootsOf(v.sample) : [];
     if (!r.length) continue;
@@ -82,6 +90,7 @@ export function inspect(L, roots, args = process.argv.slice(2)) {
   for (const w of c.warnings) console.log(`  ! line ${w.line}: ${w.msg}`);
   for (const s of c.scenes) console.log(`  scene ${String(s.index + 1).padStart(2)} ${L.clock(s.t, true).padStart(8)} → ${L.clock(s.end, true).padStart(8)}  ${s.name}${c.hasLead ? '  ·  ' + (s.lead.join(' + ') || 'melody rests') : ''}`);
   for (const l of silenceHints) console.log(l);
+  for (const l of pedalHints) console.log(l);
   const AMBIENT = new Set(['room', 'tick']);
   for (const v of c.voices) {
     const list = by[v.name] || [];

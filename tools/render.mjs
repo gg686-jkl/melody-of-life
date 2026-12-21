@@ -124,7 +124,7 @@ async function renderInNode(W, repoRoot, text, opts) {
   g.AudioContext = W.AudioContext;
   if (!g.MelodyPlayer) {
     const read = (f) => fs.readFileSync(path.join(repoRoot, f), 'utf8');
-    g.MOL_BANK = { ...JSON.parse(read('assets/chamber.json')), ...JSON.parse(read('assets/solo.json')) };
+    g.MOL_BANK = { ...JSON.parse(read('assets/chamber.json')), ...JSON.parse(read('assets/solo.json')), ...JSON.parse(read('assets/orchestra.json')) };
     for (const f of ['src/language.js', 'src/audio.js', 'src/player.js']) vm.runInThisContext(read(f), { filename: f });
   }
   const L = g.MelodyLanguage, A = g.MelodyAudio, P = g.MelodyPlayer;

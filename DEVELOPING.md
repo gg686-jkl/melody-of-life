@@ -19,7 +19,7 @@ cd melody-of-life
 node tools/build.mjs
 ```
 
-Now open `melody-of-life.html` in your browser. Double-clicking it is enough. That one file is the whole instrument: the player, the 22 recorded instruments, the four pieces and the guide. It works offline, and you can copy it anywhere.
+Now open `melody-of-life.html` in your browser. Double-clicking it is enough. That one file is the whole instrument: the player, the 25 recorded instruments, the four pieces and the guide. It works offline, and you can copy it anywhere.
 
 To run the website version instead:
 
@@ -52,6 +52,7 @@ src/language.js    the score language: the text of a .mld file → a timeline of
                    (pure: no page, no audio, same text and seed → same piece)
 src/audio.js       the instruments: Web Audio, the recordings, the rooms
 src/player.js      puts sounds on the audio clock a little ahead; seeking, staying, varying
+src/picture.js     draws the picture: a composer keeps in the score
 src/view.js        what you see while it plays: the night sky, ink birds on paper, rings on water, or lights (world:)
 src/app.js         the page: the opening screen, controls, keys, "Make a melody"
 src/photo.js       the frequency photo (G)
@@ -127,6 +128,7 @@ node tools/inspect.mjs pieces/01-two-floors.mld                       # scenes, 
 node tools/render.mjs pieces/01-two-floors.mld /tmp/two-floors.wav     # the real instrument, headless
 node tools/render.mjs pieces/01-two-floors.mld /tmp/lead.wav --mix lead --to 0:30
 node tools/feel.mjs /tmp/two-floors.wav                                # breaths, color turns, held notes
+node tools/follow.mjs pieces/01-two-floors.mld                         # the main melody, note by note, as it really sounded
 node tools/photo.mjs /tmp/two-floors.wav /tmp/photo.png                # the frequency photo as a PNG
 node tools/listen.mjs /tmp/two-floors.wav                              # which phrases come back, and when
 ```

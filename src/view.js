@@ -175,6 +175,7 @@ class View {
   // The world being drawn: the listener's choice, or else the one the score asks for.
   world() {
     if (this.wallpaper !== 'auto') return this.wallpaper;
+    if (this.painter) return 'picture';
     return (this.c && this.c.meta && SCORE_WORLDS[this.c.meta.world]) || 'universe';
   }
 
@@ -322,6 +323,7 @@ class View {
 
   setPiece(c) {
     this.c = c;
+    this.painter = c.picture && root.MelodyPicture ? new root.MelodyPicture.Painter(c) : null;
     this.cols = c.voices.map((v) => rgb(v.color));
     const lo = c.range[0], hi = c.range[1];
     const span = Math.max(14, hi - lo + 6);
@@ -432,6 +434,7 @@ class View {
     const look = this.lookAt(t);
     const loud = opts.loudness != null ? opts.loudness : this.loudness(t);
     const world = this.world();
+    if (world === 'picture') return this.painter.draw(this.cv, g, W, H, t);
     if (world === 'paper') return this.drawPaper(t, look, loud, opts);
     if (world === 'water') return this.drawWater(t, look, loud, opts);
     if (world === 'lights') return this.drawLights(t, look, loud, opts);

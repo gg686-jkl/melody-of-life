@@ -77,7 +77,7 @@ assert(html.includes('data-mode="story" aria-pressed="true"') && html.includes("
 assert(html.includes("location.hash === '#compose' ? 'story' : location.hash === '#2026' ? 'year'"));
 assert(html.includes('openYear(promptMode)') && html.includes('openYear(mode);'), 'Both startup and hash changes honor the linked mode');
 assert.equal(data.language, read('LANGUAGE.md'));
-const bank = {...JSON.parse(read('assets/chamber.json')), ...JSON.parse(read('assets/solo.json'))};
+const bank = {...JSON.parse(read('assets/chamber.json')), ...JSON.parse(read('assets/solo.json')), ...JSON.parse(read('assets/orchestra.json'))};
 if (process.argv.includes('--pages')) {
   assert.equal(read('docs/LANGUAGE.txt'), data.language);
   const run = (tool, file) => spawnSync(process.execPath, [tool, file, '--strict'], {

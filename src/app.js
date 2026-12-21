@@ -44,9 +44,19 @@ const WORLD_COLOR = { paper: '#f6f1e8', water: '#e9eff1', lights: '#0c0809' };
 function applyWorld() {
   const w = view.world();
   for (const k of ['paper', 'water', 'lights']) document.body.classList.toggle(k, w === k);
-  document.body.classList.toggle('light', w === 'paper' || w === 'water');
+  document.body.classList.toggle('picture', w === 'picture');
+  const bright = w === 'picture' && !!view.painter && view.painter.bright(player.now());
+  document.body.classList.toggle('light', w === 'paper' || w === 'water' || bright);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = WORLD_COLOR[w] || '#04060d';
+  if (meta) meta.content = w === 'picture' ? view.painter.topColour(player.now()) : WORLD_COLOR[w] || '#04060d';
+}
+// A picture's sky can go from day to night in the middle of a piece. The words on top follow it.
+let skyChecked = 0;
+function followSky(t) {
+  const now = performance.now();
+  if (view.world() !== 'picture' || now - skyChecked < 250) return;
+  skyChecked = now;
+  if (view.painter.bright(t) !== document.body.classList.contains('light')) applyWorld();
 }
 function setWallpaper(id) {
   view.setWallpaper(id);
@@ -1766,6 +1776,7 @@ function frame() {
   const t = player.now();
   if (app.c) {
     view.draw(t, { labels: app.margins });
+    followSky(t);
     let title = pieceTitle();
     if (player.mix === 'lead') {
       const scene = app.c.scenes.find(s => s.t <= t && t < s.end);

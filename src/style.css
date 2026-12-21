@@ -421,6 +421,8 @@ input[type=checkbox]:focus-visible { outline: 1px solid #ffd3a199; outline-offse
 /* ---- light worlds (paper, water): the same page in ink on a pale ground. Each world names its own ink, accent and page. ---- */
 body.paper { --ink-rgb: 29, 26, 23; --accent-rgb: 200, 56, 26; --page-rgb: 246, 241, 232; --shadow-rgb: 60, 45, 25; --sheet-rgb: 250, 247, 241; --field-rgb: 255, 253, 249; --ink: #1d1a17; --warm: #c8381a; --deep: #b03016; }
 body.water { --ink-rgb: 27, 46, 56; --accent-rgb: 22, 104, 140; --page-rgb: 233, 239, 241; --shadow-rgb: 30, 50, 62; --sheet-rgb: 244, 248, 249; --field-rgb: 252, 254, 254; --ink: #1b2e38; --warm: #16688c; --deep: #0f5272; }
+/* a picture kept in the score: dark words on a bright sky, light words on a dark one */
+body.picture.light { --ink-rgb: 26, 34, 44; --accent-rgb: 150, 62, 30; --page-rgb: 236, 232, 222; --shadow-rgb: 40, 44, 52; --sheet-rgb: 248, 246, 240; --field-rgb: 255, 254, 250; --ink: #1a222c; --warm: #8f3a1a; --deep: #6d2c14; }
 html:has(body.paper) { background: #f6f1e8; }
 html:has(body.water) { background: #e9eff1; }
 body.light { background: rgb(var(--page-rgb)); }
@@ -506,3 +508,7 @@ body.lights #veil { background: radial-gradient(ellipse at 50% 50%, rgba(12, 8, 
 body.lights #veil.show { background: radial-gradient(ellipse at center, rgba(14, 9, 9, 0.5), rgba(10, 7, 8, 0.66)); }
 @media (max-height: 660px) { body.lights #veil.show { background: rgba(12, 8, 9, 0.85); } }
 body.lights #hud { background: linear-gradient(to top, rgba(12, 8, 9, 0.85), rgba(12, 8, 9, 0)); }
+body.picture.light #veil { background: rgba(var(--page-rgb), 0.18); }
+body.picture.light #veil.show { background: radial-gradient(ellipse at 50% 46%, rgba(var(--page-rgb), 0.93) 18%, rgba(var(--page-rgb), 0.5) 75%); }
+body.picture:not(.light) #veil.show { background: radial-gradient(ellipse at 50% 46%, rgba(6, 8, 16, 0.78) 18%, rgba(6, 8, 16, 0.4) 75%); }
+body.picture #hud { transition: background 0.8s; }

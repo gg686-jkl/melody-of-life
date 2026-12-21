@@ -19,8 +19,12 @@ export function splitBank(bank, pieces) {
       for (const [, pitch] of s.pts) {
         if (v.sample === 'ensemble') {
           add(pitch < 41 ? 'bass' : pitch < 55 ? 'cellos' : pitch < 68 ? 'violas' : 'violins', pitch);
-        } else {
+        } else if (v.sample === 'cymbal') add(s.acc ? 'crash' : 'roll', 60);
+        else if (v.sample === 'drum') { add('drum', 36); add('drum2', 36); }
+        else {
           add(v.sample, pitch);
+          if (v.sample === 'pipes') add('plenum', pitch);
+          if (v.sample === 'horns') add('brass', pitch);
           if (v.sample === 'upright' && s.vel > 0.49 && pitch >= 49) add('upright2', pitch);
           if (v.sample === 'solo') add('strong', pitch);
         }

@@ -112,6 +112,19 @@ for (const [name, notes] of Object.entries(bank)) {
 }
 
 const solo = JSON.parse(fs.readFileSync(path.join(root, 'assets/solo.json'), 'utf8'));
+const orchestra = JSON.parse(fs.readFileSync(path.join(root, 'assets/orchestra.json'), 'utf8'));
+for (const [name, notes] of Object.entries(orchestra)) check(name + ' is recorded', Object.values(notes).every((d) => Buffer.from(d, 'base64').subarray(0, 4).toString() === 'OggS'));
+{
+  // players: together knows every older recording, and only a score that asks for it changes.
+  const src = fs.readFileSync(path.join(root, 'src/audio.js'), 'utf8');
+  const table = new Function('return {' + src.split('const SPEAK = {')[1].split('\n};')[0] + '}')();
+  const known = (name, rows) => Object.keys(rows).every((k) => table[name] && Array.isArray(table[name][k]) && table[name][k].length === 3 && table[name][k][0] < 1.5 && Math.abs(table[name][k][1]) <= 6);
+  check('every older recording has its measured start and level', [...Object.entries(bank), ...Object.entries(solo)].every(([n, r]) => known(n, r)));
+  const say = (h) => L.compile('melody: 1\n' + h + 'voice a: violin sample=violins\nscene "x"\n  a: A4:1\n');
+  check('players: together is a choice', say('').meta.players === 'free' && say('players: together\n').meta.players === 'together' && !say('players: together\n').warnings.length && say('players: loud\n').warnings.length === 1);
+  const big = L.compile('melody: 1\nvoice a: organ sample=pipes\nvoice b: horn sample=horns\nvoice c: cymbal sample=cymbal\nvoice d: drum sample=drum\nscene "x"\n  a: C4:1\n  b: C4:1\n  c: C4:1!\n  d: C2:1\n');
+  check('organ, horn, cymbal and drum are part of the palette', !big.warnings.length && big.sounds.length === 4);
+}
 for (const [name, notes] of Object.entries(solo)) {
   for (const [key, row] of Object.entries(notes)) {
     check(`${name} ${key} has audio`, Buffer.from(row.audio, 'base64').subarray(0, 4).toString() === 'OggS');
@@ -122,7 +135,7 @@ for (const [name, notes] of Object.entries(solo)) {
 for (const f of pieces) {
   const c = L.compile(fs.readFileSync(path.join(root, 'pieces', f), 'utf8'));
   for (const v of c.voices.filter(v => v.sample)) {
-    check(`${f} has recordings for ${v.name}`, v.sample === 'ensemble' || !!bank[v.sample] || !!solo[v.sample]);
+    check(`${f} has recordings for ${v.name}`, v.sample === 'ensemble' || !!bank[v.sample] || !!solo[v.sample] || !!orchestra[v.sample] || v.sample === 'cymbal');
   }
 }
 
@@ -145,7 +158,7 @@ const overlap = L.compile('scene "one" lead=piano\n  piano: D4:4\nscene "two" ov
 check('a note keeps its role across an overlap', overlap.sounds[0].lead && !overlap.sounds[1].lead);
 for (const text of pieces.map(f => fs.readFileSync(path.join(root, 'pieces', f), 'utf8'))) {
   const c = L.compile(text);
-  const bare = L.compile(text.replace(/^(scene .*) lead=[\w+-]+$/gm, '$1'));
+  const bare = L.compile(text.replace(/^(scene .*?) lead=[\w+-]+/gm, '$1'));
   check(c.meta.title + ' roles preserve the performance', sig(c) === sig(bare) && !bare.hasLead);
 }
 
@@ -248,7 +261,7 @@ check('an empty file is fine', (() => { try { L.compile(''); return true; } catc
   const echoBareNum = one('voice a: piano sample=upright\nvoice b: piano sample=upright\nscene "x"\n  a: C4:1\n  b: echo a late 1 70\n');
   check('echo still rejects stray bare numbers', echoBareNum.warnings.some((w) => /don't know "70"/.test(w.msg)));
   const odd = one('voice a: oboe\nscene "x"\n  a: A4:1\n');
-  check('an unknown instrument names only the recordings', /piano, violin, viola, cello, bass, strings, flute, harp and glass/.test(odd.warnings[0].msg) && !/marimba/.test(odd.warnings[0].msg));
+  check('an unknown instrument names only the recordings', /piano, violin, viola, cello, bass, strings, flute, horn, organ, harp, glass, cymbal and drum/.test(odd.warnings[0].msg) && !/marimba/.test(odd.warnings[0].msg));
 }
 
 // Out-of-range pitch hints pinpoint scene, timestamp, pitch, and source line while staying advisory.
@@ -567,6 +580,76 @@ check('an empty file is fine', (() => { try { L.compile(''); return true; } catc
     globalThis.MelodyAudio = had.A;
     globalThis.MelodyCompanion = had.C;
   }
+}
+
+// picture: the composer's own drawing, kept in the score. Only shapes, colours and times; nothing that runs.
+{
+  const head = ['melody: 1', 'title: Drawn', 'tempo: 60'];
+  const music = ['voice keys: piano sample=upright loose=0', 'voice bow: violin sample=solo loose=0',
+    'scene "1" lead=keys', '  keys: D5:1 B4 D5 B4', '  bow: _:4', 'scene "2" lead=bow', '  bow: ( E4:1 G4 ) E4 G4'];
+  const withPicture = (...lines) => L.compile([...head, 'picture:', ...lines.map((l) => '  ' + l), ...music].join('\n'));
+  const plain = L.compile([...head, ...music].join('\n'));
+  const drawn = withPicture('sky #17233f #3c4a6b #d08b63', 'sky #000 #fff from=scene2 fade=2  // night', '# a comment', 'ridge lead base=560 height=18 fill=#234/#89a',
+    'ridge bow base=560 down', 'notes keys light #ffe2b0 on=ridge', 'path 0 560 "M0 0 L10 -20 Z" at=scene2+1 swing=keys:25', 'circle 1200 300 40 fill=#fff>#f00 alpha=0>1 over=2',
+    'water 560 mirror=0.7', 'stars 80 to=scene2', 'rect 0 0 10 10 at=0:01..0:06 many=5', 'view speed=40 whole=end-2 over=2');
+  check('a picture reads without warnings', !drawn.warnings.length && drawn.picture.items.length === 11, JSON.stringify(drawn.warnings));
+  const strip = (c) => JSON.stringify(c.sounds.map(({ line, ...x }) => x));
+  check('a picture never changes the music', strip(plain) === strip(drawn) && plain.duration === drawn.duration && plain.picture === null);
+  const by = (k) => drawn.picture.items.filter((i) => i.kind === k);
+  check('picture times follow the scenes', by('sky')[1].from === 4 && by('path')[0].at === 5 && by('view')[0].whole === drawn.duration - 2);
+  const says = (line, re) => { const c = withPicture('sky #000', line); return c.warnings.length === 1 && c.warnings[0].line === 6 && re.test(c.warnings[0].msg) || JSON.stringify(c.warnings); };
+  for (const [name, line, re] of [
+    ['an unknown thing', 'banana 3', /can't draw "banana"/], ['a missing number', 'circle 1 2', /circle wants 3 numbers/],
+    ['an unknown setting', 'rect 0 0 5 5 zoom=2', /don't know "zoom="/], ['an unknown voice', 'ridge tuba', /no voice "tuba"/],
+    ['a scene that is not there', 'circle 1 2 3 from=scene9', /no scene 9/], ['a bad colour', 'circle 1 2 3 fill=red', /wants a colour/], ['a note that is not one', 'circle 1 2 3 only=H', /should name notes/],
+    ['a path that is not a path', 'path 0 0 "javascript:alert(1)"', /like the d="" of an SVG path/],
+    ['a link in a note shape', 'notes keys "url(https://example.com/x.svg)"', /like the d="" of an SVG path/],
+  ]) { const r = says(line, re); check('picture: ' + name + ' is pointed to by line', r === true, r); }
+  {
+    const { Painter } = require('../src/picture.js');
+    const c = L.compile('melody: 1\ntempo: 60\npicture:\n  circle 1 2 3 pulse=a only=F#\n  circle 1 2 3 pulse=a only=F#4,A4\n  circle 1 2 3 pulse=a\nvoice a: violin sample=solo\nscene "x"\n  a: ( F#4:1 A4:2 ) F#5:1\n');
+    const on = new Painter(c).items.map((i) => i.pulse.on.map((o) => o.m + '@' + Math.round(o.t) + '+' + Math.round(o.d)).join(' '));
+    check('only= follows one pitch, in a slur too, for as long as it sounds', !c.warnings.length && on[0].startsWith('66@0+1 78@3') && on[1] === '66@0+1 69@1+2' && on[2].split(' ').length === 3, JSON.stringify(on));
+  }
+  const many = withPicture('sky #000', ...Array.from({ length: 12 }, () => 'circle 1 2 3 many=400'));
+  check('a picture has a limit', many.warnings.some((w) => /more than 2400/.test(w.msg)) && many.picture.items.length < 9);
+  check('a comment in a picture is not a colour', withPicture('sky #123 #456 # dawn', 'circle 1 2 3 fill=#fff // sun').warnings.length === 0);
+
+  // Draw it without a browser, and check that the drawing follows the notes.
+  let calls = {};
+  const ctx = new Proxy({}, {
+    get: (o, k) => (k in o ? o[k] : /^create.*Gradient$/.test(k) ? () => ({ addColorStop() {} }) : (...a) => { (calls[k] = calls[k] || []).push(a); }),
+    set: (o, k, v) => { o[k] = v; return true; },
+  });
+  const stub = () => ({ width: 1600, height: 900, clientWidth: 1600, clientHeight: 900, getContext: () => ctx });
+  const had = { document: globalThis.document, Path2D: globalThis.Path2D };
+  globalThis.document = { createElement: stub };
+  globalThis.Path2D = class { constructor(d) { this.d = d; } };
+  try {
+    const { Painter, measure } = require('../src/picture.js');
+    const p = new Painter(drawn);
+    let threw = '';
+    const cv = stub();
+    try { for (const [w, h] of [[1600, 900], [390, 844], [2560, 700]]) for (const t of [0, 0.5, 3.9, 4.2, 6, 7.9, 30]) p.draw(cv, ctx, w, h, t); } catch (e) { threw = e.stack; }
+    check('a picture draws at every size and moment without an error', !threw, threw);
+    check('a picture draws its paths, land and water', calls.fill.length > 40 && calls.lineTo.length > 1000 && calls.drawImage.length > 100);
+    p.draw(cv, ctx, 1600, 900, 0);
+    const up = p.items.find((i) => i.kind === 'ridge' && !i.down), down = p.items.find((i) => i.down);
+    check('the land rises when a note sounds, not before', p.rise(up, 1, 0.99) < p.rise(up, 1, 1.9) - 5 && p.rise(up, 3, 0.5) === 0);
+    check('a higher note makes a higher peak, and a lower one a deeper reflection', p.rise(up, 2, 9) > p.rise(up, 1, 9) && p.rise(down, 4, 9) > p.rise(down, 5, 9));
+    const wave = p.items.find((i) => i.swing).swing;
+    check('a swing changes sides with every note', p.swingAt(wave, 0.6) > 0.9 && p.swingAt(wave, 1.6) < -0.9 && p.swingAt(wave, 2.6) > 0.9);
+    p.place(100);
+    check('at the end the whole piece fits in the frame', p.landX(0) >= 0 && p.landX(drawn.duration) <= 1600 && p.landX(drawn.duration) - p.landX(0) > 1200);
+    check('it knows a bright sky from a dark one', new Painter(withPicture('sky #fff #eee')).bright(0) && !new Painter(withPicture('sky #012')).bright(0));
+    const m = measure('M10 10 l20 0 v30 h-20 z');
+    check('a path is measured, relative steps included', m.x0 === 10 && m.x1 === 30 && m.y1 === 40 && m.len > 95 && m.len < 125, JSON.stringify(m));
+  } finally { Object.assign(globalThis, had); }
+
+  // The public form of a score keeps the drawing and drops the comments in it.
+  const { arrangement } = await import('./program.mjs');
+  const pub = arrangement([...head, 'story: |', '  PRIVATE', 'picture:', '  # for PRIVATE', '  sky #123 #456 # PRIVATE', '  circle 1 2 3 fill=#fff // PRIVATE', '', ...music].join('\n'));
+  check('the public form keeps the picture and drops its comments', !/PRIVATE/.test(pub) && /  sky #123 #456\n  circle 1 2 3 fill=#fff\n/.test(pub), pub);
 }
 
 console.log(`\n${passed} passed, ${failed} failed`);

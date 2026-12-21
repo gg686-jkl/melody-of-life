@@ -22,6 +22,8 @@ You don’t need to know what you want the melody to sound like. Start with a me
 
 Hear a part you love? Tell the same AI, “Keep the tune at 0:42. Can you bring it back at the end?” Paste the new score to hear what changed.
 
+The picture behind the music is written in the score too. Ask for your own: “Draw the platform at sunrise.”
+
 If your AI remembers your conversations, try [Your 2026](https://gg686-jkl.github.io/melody-of-life/#2026). It writes about your year first and waits for your reply before composing.
 
 ## One story, four AI composers

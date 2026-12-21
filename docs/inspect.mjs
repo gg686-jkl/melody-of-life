@@ -90,6 +90,9 @@ const INSTRUMENTS = {
   tick:    { fam: 'struck', lo: 36, hi: 108, color: '#e4e4ff', about: 'a small dry tap, a click, a key being pressed' },
   pad:     { fam: 'held',   lo: 24, hi: 96,  color: '#86a9ff', about: 'a soft synthetic haze' },
   strings: { fam: 'held',   lo: 28, hi: 96,  color: '#ffbfa3', about: 'a quiet string section' },
+  horn:    { fam: 'blown',  lo: 36, hi: 79,  color: '#ffc27a', about: 'a French horn, round and far; brassy when loud' },
+  cymbal:  { fam: 'struck', lo: 0, hi: 127, color: '#ffeec2', about: 'a cymbal: a held note swells into its end, an accent is a crash; pitch is ignored' },
+  drum:    { fam: 'struck', lo: 0, hi: 127, color: '#c98f6a', about: 'a great bass drum; pitch is ignored' },
   room:    { fam: 'ambient', lo: 0, hi: 127, color: '#ffe2b8', about: 'people talking in a room; pitch is ignored' },
 };
 const ALIASES = {
@@ -541,10 +544,10 @@ const TEMPERAMENTS = {
 };
 
 const HEADER_KEYS = new Set(['melody', 'title', 'subtitle', 'by', 'date', 'story', 'notes', 'wish', 'tempo', 'key', 'seed',
-  'room', 'look', 'world', 'tuning', 'temperament', 'vary', 'swap', 'mute', 'moment', 'about', 'for', 'language', 'instrument']);
+  'room', 'look', 'world', 'picture', 'tuning', 'temperament', 'players', 'vary', 'swap', 'mute', 'moment', 'about', 'for', 'language', 'instrument']);
 // Where the music is drawn. A world is a whole way of drawing, not a colour: the look tints it.
 const WORLDS = ['night', 'paper', 'water', 'lights'];
-const BLOCK_KEYS = new Set(['story', 'notes', 'wish', 'about']);
+const BLOCK_KEYS = new Set(['story', 'notes', 'wish', 'about', 'picture']);
 const RESERVED = new Set([...HEADER_KEYS, 'voice', 'phrase', 'scene', 'echo']);
 
 function stripComment(line) {
@@ -610,6 +613,13 @@ function readFile(text, warn) {
 
   const flushBlock = () => {
     if (!block) return;
+    if (block.key === 'picture') {
+      // Kept as lines, so a mistake in the drawing can be pointed to.
+      doc.picture = { line: block.line, lines: block.lines.map((text, i) => ({ text, line: block.line + 1 + i })) };
+      if (block.first) doc.picture.lines.unshift({ text: block.first, line: block.line });
+      block = null;
+      return;
+    }
     const body = block.lines.join('\n').replace(/^\n+|\s+$/g, '');
     const indent = Math.min(...block.lines.filter((l) => l.trim()).map((l) => l.match(/^\s*/)[0].length), 99);
     doc.header[block.key] = (block.first ? block.first + (body ? '\n' : '') : '') +
@@ -648,7 +658,7 @@ function readFile(text, warn) {
     if ((m = /^voice\s+([A-Za-z][\w-]*)\s*[:=]\s*(\S+)?(.*)$/i.exec(s))) {
       const inst = instName(m[2]);
       if (!inst && /=|^echo$/i.test(m[2] || '')) warn(ln, `a voice line starts with its instrument: "voice ${m[1]}: piano sample=upright ${(m[2] || '') + (m[3] || '')}".`.replace(/ echo .*"\.$/, '".') + (/echo/i.test(s) ? ` An echo goes inside a scene, on the voice's own line: "${m[1]}: echo other-voice late 2".` : '') + ' Using piano.');
-      else if (!inst) warn(ln, `I don't have an instrument called "${m[2] || ''}". The recorded ones are piano, violin, viola, cello, bass, strings, flute, harp and glass, each with its sample= (see the instruments), plus room and tick. Using piano.`);
+      else if (!inst) warn(ln, `I don't have an instrument called "${m[2] || ''}". The recorded ones are piano, violin, viola, cello, bass, strings, flute, horn, organ, harp, glass, cymbal and drum, each with its sample= (see the instruments), plus room and tick. Using piano.`);
       declareVoice(m[1], inst || 'piano', parseOptions(m[3] || '', ln, warn), ln);
       target = null;
       continue;
@@ -688,7 +698,8 @@ function readFile(text, warn) {
           const mm = /^(\S+)\s*(?:"([^"]*)")?/.exec(val);
           if (mm && parseClock(mm[1]) != null) doc.take.moments.push({ t: parseClock(mm[1]), label: mm[2] || '' });
         } else if (BLOCK_KEYS.has(key) || val === '|' || val === '') {
-          block = { key, first: val === '|' ? '' : val, lines: [] };
+          block = { key, first: val === '|' ? '' : val, lines: [], line: ln };
+          if (key === 'picture') block.first = pictureComment(raw.replace(/^[^:]*:/, '')).trim().replace(/^\|$/, '');
         } else {
           doc.header[key] = val;
         }
@@ -1391,7 +1402,7 @@ function compilePass(text, takeIn, varyOverride) {
     seed: H.seed != null && /^\d+$/.test(String(H.seed).trim()) ? parseInt(H.seed, 10) >>> 0 : hash(H.seed || 'melody of life'),
     tuning: parseFloat(H.tuning) > 300 ? parseFloat(H.tuning) : 440,
     temperament: 'equal',
-    room: 'room', roomAmount: 1, look: H.look || 'night', world: 'night', open: false,
+    players: /^together$/i.test(String(H.players || '').trim()) ? 'together' : 'free', room: 'room', roomAmount: 1, look: H.look || 'night', world: 'night', open: false,
   };
   if (H.world) {
     const w = String(H.world).toLowerCase().trim();
@@ -1403,6 +1414,7 @@ function compilePass(text, takeIn, varyOverride) {
     if (TEMPERAMENTS[tp]) meta.temperament = tp;
     else warn(0, `I don't know the temperament "${H.temperament}". Using equal (options: ${Object.keys(TEMPERAMENTS).join(', ')}).`);
   }
+  if (H.players && !/^(together|free)$/i.test(String(H.players).trim())) warn(0, `I don't know "players: ${H.players}". Write "players: together", or leave it out.`);
   if (H.key && !parseKey(H.key)) warn(0, `I can't read the key "${H.key}"; using C major`);
   if (H.room) {
     const rm = /^(\w+)\s*([\d.]+)?/.exec(H.room);
@@ -1425,7 +1437,7 @@ function compilePass(text, takeIn, varyOverride) {
     const num = (x, d, lo, hi) => { const n = parseFloat(x); return isFinite(n) ? clamp(n, lo, hi) : d; };
     const inst = take.swap[v.name] || v.inst;
     const sample = o.sample || null;
-    if (sample && !['upright', 'harp', 'glock', 'flute', 'cellos', 'violas', 'violins', 'bass', 'solo', 'ensemble', 'pizz'].includes(sample)) {
+    if (sample && !['upright', 'harp', 'glock', 'flute', 'cellos', 'violas', 'violins', 'bass', 'solo', 'ensemble', 'pizz', 'pipes', 'horns', 'cymbal', 'drum'].includes(sample)) {
       warn(v.line, `Unknown recording "${sample}". Using synthesis.`);
     }
     return {
@@ -1649,8 +1661,10 @@ function compilePass(text, takeIn, varyOverride) {
   for (const s of sounds) tail = Math.max(tail, s.t + s.d);
   const duration = meta.open ? Infinity : Math.max(prevEnd, Math.min(tail, prevEnd + 6));
 
+  const picture = doc.picture ? buildPicture(doc.picture, { voices, scenes, duration }, warn) : null;
+
   return {
-    language: LANGUAGE_VERSION, meta, voices, sounds, params, looks, margins, marks: markList, scenes, chance: chanceList, rolls,
+    language: LANGUAGE_VERSION, meta, voices, picture, sounds, params, looks, margins, marks: markList, scenes, chance: chanceList, rolls,
     hasLead: sounds.some(s => s.lead), take, duration, range: [lo, hi], warnings, hash: fnv(String(text)).toString(36),
   };
 }
@@ -1731,6 +1745,197 @@ function makeParamReader(voices, params) {
   };
 }
 
+/* --------------------------------------------------------------- the picture */
+// picture: the composer's own drawing, kept in the score with the music. Every line is one
+// thing, back to front, in a frame 1600 wide and 900 high. It is only ever read as shapes,
+// colours and times: nothing in it can run, load or link to anything.
+
+const PICTURE_KINDS = {
+  view: [], sky: [], stars: ['n'], rain: ['n'], snow: ['n'], mist: ['y', 'h'],
+  circle: ['x', 'y', 'r', 'r2'], rect: ['x', 'y', 'w', 'h', 'r'], line: null, path: ['x', 'y'],
+  water: ['y'], ridge: [], notes: [],
+};
+const PICTURE_SHAPES = ['light', 'star', 'dash', 'bird', 'ring', 'dot', 'leaf', 'thread'];
+const PICTURE_KEYS = {
+  numbers: ['alpha', 'size', 'turn', 'trace', 'x', 'y'],           // may change over time: alpha=0>1
+  colours: ['fill', 'stroke', 'edge'],                             // may change over time: fill=#123>#456
+  single: ['width', 'glow', 'fade', 'over', 'many', 'loose', 'base', 'height', 'far', 'rough', 'sway', 'now', 'speed', 'rise', 'fall', 'keep', 'mirror', 'smooth'],
+  pairs: ['spread', 'drift', 'band'],
+  times: ['from', 'to', 'whole'],
+  voices: ['swing', 'pulse', 'hop'],
+};
+const PICTURE_LIMIT = { lines: 240, copies: 400, total: 2400, path: 8000 };
+
+function pictureTokens(s) {
+  const out = [], re = /([a-z][\w-]*)=("[^"]*"|\S+)|"([^"]*)"|(\S+)/gi;
+  let m;
+  while ((m = re.exec(s))) {
+    if (m[1]) out.push({ key: m[1].toLowerCase(), val: m[2].replace(/^"|"$/g, '') });
+    else if (m[3] != null) out.push({ str: m[3] });
+    else out.push({ word: m[4] });
+  }
+  return out;
+}
+
+function pictureComment(s) {
+  // Colours start with #, so here a comment is "//", or "#" with a space after it.
+  let inStr = false;
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] === '"') inStr = !inStr;
+    if (inStr || (i && !/\s/.test(s[i - 1]))) continue;
+    if ((s[i] === '/' && s[i + 1] === '/') || (s[i] === '#' && (i + 1 >= s.length || /\s/.test(s[i + 1])))) return s.slice(0, i);
+  }
+  return s;
+}
+
+function buildPicture(src, score, warn) {
+  const items = [];
+  let total = 0;
+  const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
+  const { voices, scenes, duration } = score;
+  const names = voices.map((v) => v.name);
+
+  const timeOf = (s, ln) => {
+    // 1:20.5, 12s, scene3, scene3+4, scene3-1.5s, end, end-10
+    s = String(s).trim().toLowerCase();
+    let m;
+    if ((m = /^(scene\s*(\d+)|end)\s*(?:([+-])\s*(\d+(?:\.\d+)?)s?)?$/.exec(s))) {
+      let t;
+      if (m[2]) {
+        const sc = scenes[parseInt(m[2], 10) - 1];
+        if (!sc) { warn(ln, `picture: there is no scene ${m[2]}; the piece has ${scenes.length}`); return null; }
+        t = sc.t;
+      } else t = isFinite(duration) ? duration : (scenes.length ? scenes[scenes.length - 1].t + 60 : 60);
+      if (m[3]) t += (m[3] === '-' ? -1 : 1) * parseFloat(m[4]);
+      return Math.max(0, t);
+    }
+    const t = parseClock(s);
+    if (t == null) warn(ln, `picture: I can't read the time "${s}". Write 1:20.5, scene3, scene3+4 or end-10`);
+    return t;
+  };
+  const numbersOf = (val, ln, key) => {
+    const list = String(val).split('>').map((x) => parseFloat(x));
+    if (list.some((x) => !isFinite(x))) { warn(ln, `picture: ${key}= wants a number, or numbers to move between: ${key}=0>1`); return null; }
+    return list;
+  };
+  const colourOf = (val, ln, key) => {
+    if (/^none$/i.test(val)) return 'none';
+    const list = String(val).split('>').map((x) => x.split('/').map((c) => c.trim()));
+    if (list.some((stop) => stop.length > 4 || stop.some((c) => !HEX.test(c)))) {
+      warn(ln, `picture: ${key}= wants a colour: ${key}=#f0603a, #top/#bottom for a gradient, #from>#to to change over time`);
+      return null;
+    }
+    return list;
+  };
+  const voicesOf = (val, ln) => {
+    const pick = new Set();
+    let lead = false;
+    for (const n of String(val).toLowerCase().split('+').filter(Boolean)) {
+      if (names.includes(n)) pick.add(names.indexOf(n));
+      else if (n === 'lead' || n === 'melody') lead = true;
+      else if (n === 'side') lead = 'side';
+      else if (n === 'all') voices.forEach((v) => pick.add(v.index));
+      else warn(ln, `picture: there is no voice "${n}". Voices: ${names.join(', ')}, or lead, side, all`);
+    }
+    return { v: [...pick], lead };
+  };
+
+  if (src.lines.length > PICTURE_LIMIT.lines) warn(src.line, `picture: only the first ${PICTURE_LIMIT.lines} lines are drawn`);
+  for (const { text, line } of src.lines.slice(0, PICTURE_LIMIT.lines)) {
+    const s = pictureComment(text).trim();
+    if (!s) continue;
+    const toks = pictureTokens(s);
+    const kind = (toks[0].word || '').toLowerCase().replace(/:$/, '');
+    if (!Object.prototype.hasOwnProperty.call(PICTURE_KINDS, kind)) {
+      warn(line, `picture: I can't draw "${(toks[0].word || toks[0].key || '').slice(0, 30)}". Start the line with one of: ${Object.keys(PICTURE_KINDS).join(', ')}`);
+      continue;
+    }
+    const it = { kind, line, from: 0, to: null, fade: null, at: null, seed: hash('picture', items.length, kind) };
+    const nums = [], hexes = [], words = [], strs = [];
+    let bad = false;
+    for (const tk of toks.slice(1)) {
+      if (tk.str != null) { strs.push(tk.str); continue; }
+      if (tk.word != null) {
+        if (HEX.test(tk.word)) hexes.push(tk.word);
+        else if (/^-?\d+(\.\d+)?$/.test(tk.word)) nums.push(parseFloat(tk.word));
+        else words.push(tk.word.toLowerCase());
+        continue;
+      }
+      const { key, val } = tk;
+      if (key === 'scene') {
+        const m = /^(\d+)(?:-(\d+))?$/.exec(val), a = m && scenes[m[1] - 1], b = m && scenes[(m[2] || m[1]) - 1];
+        if (a && b) { it.from = a.t; it.to = b.end; } else warn(line, `picture: scene=${val} should be like scene=2 or scene=2-4; the piece has ${scenes.length} scenes`);
+      } else if (key === 'at') {
+        const [a, b] = val.split('..');
+        it.at = timeOf(a, line);
+        if (b != null) it.at2 = timeOf(b, line);
+        if (it.at == null) bad = true;
+      } else if (PICTURE_KEYS.times.includes(key)) { const t = timeOf(val, line); if (t != null) it[key] = t; }
+      else if (PICTURE_KEYS.numbers.includes(key)) { const v = numbersOf(val, line, key); if (v) it[key] = v; }
+      else if (PICTURE_KEYS.colours.includes(key)) { const v = colourOf(val, line, key); if (v) it[key] = v; }
+      else if (PICTURE_KEYS.single.includes(key)) {
+        const v = parseFloat(val);
+        if (isFinite(v)) it[key] = v; else warn(line, `picture: ${key}= wants a number`);
+      } else if (PICTURE_KEYS.pairs.includes(key)) {
+        const v = val.split(',').map(parseFloat);
+        if (v.length <= 2 && v.every(isFinite)) it[key] = v; else warn(line, `picture: ${key}= wants one or two numbers: ${key}=400,60`);
+      } else if (PICTURE_KEYS.voices.includes(key)) {
+        const m = /^([^:]+)(?::(-?[\d.]+))?$/.exec(val);
+        if (m) it[key] = { who: voicesOf(m[1], line), by: m[2] != null ? parseFloat(m[2]) : null };
+      } else if (key === 'only') {
+        // Follow only some notes: only=F# in any octave, only=F#4,A4 exactly there.
+        const list = val.split(',').filter(Boolean).map((n) => { const c = noteCore(n); return c && c.len === n.length && !c.cents ? { m: c.pc + 12 * ((c.oct == null ? 4 : c.oct) + 1), any: c.oct == null } : null; });
+        if (list.length && list.every(Boolean)) it.only = list; else warn(line, `picture: only=${val} should name notes: only=F# or only=F#4,A4`);
+      } else if (key === 'on') it.on = val.toLowerCase();
+      else warn(line, `picture: I don't know "${key}=" on a ${kind} line`);
+    }
+    if (it.at2 != null && it.at2 < it.at) [it.at, it.at2] = [it.at2, it.at];
+
+    if (kind === 'sky') {
+      if (!hexes.length) { warn(line, 'picture: sky wants colours from top to bottom: sky #17233f #3c4a6b #d08b63'); continue; }
+      it.stops = hexes.slice(0, 6);
+    } else if (kind === 'line') {
+      if (nums.length < 4 || nums.length % 2) { warn(line, 'picture: line wants points: line 100 600 400 560 700 600'); continue; }
+      it.pts = nums.slice(0, 200);
+    } else if (kind === 'path') {
+      const d = strs[0];
+      if (!d) { warn(line, 'picture: path wants a drawing in quotes: path 300 500 "M0 0 L20 -40 L40 0 Z"'); continue; }
+      if (d.length > PICTURE_LIMIT.path) { warn(line, `picture: this path is too long (${d.length} characters; up to ${PICTURE_LIMIT.path})`); continue; }
+      if (!/^\s*[Mm][MmLlHhVvCcSsQqTtAaZz0-9eE+\-.,\s]*$/.test(d)) { warn(line, 'picture: a path is written like the d="" of an SVG path: it starts with M and holds only letters like L C Q A Z and numbers'); continue; }
+      it.d = d.trim();
+      it.px = nums[0] || 0; it.py = nums[1] || 0;
+    } else if (kind === 'ridge' || kind === 'notes') {
+      const who = words.shift();
+      if (!who) { warn(line, `picture: ${kind} wants the voices it follows: ${kind} lead, or ${kind} ${names.slice(0, 2).join('+') || 'tune'}`); continue; }
+      it.who = voicesOf(who, line);
+      if (kind === 'ridge') it.down = words.includes('down');
+      else {
+        const shape = words.find((w) => PICTURE_SHAPES.includes(w));
+        const stray = words.find((w) => !PICTURE_SHAPES.includes(w));
+        if (stray) warn(line, `picture: I don't have the note shape "${stray}". Use ${PICTURE_SHAPES.join(', ')}, or draw your own in quotes`);
+        it.shape = shape || 'light';
+        if (strs[0]) {
+          if (/^\s*[Mm][MmLlHhVvCcSsQqTtAaZz0-9eE+\-.,\s]*$/.test(strs[0]) && strs[0].length <= PICTURE_LIMIT.path) { it.shape = 'own'; it.d = strs[0].trim(); }
+          else warn(line, 'picture: a note shape is written like the d="" of an SVG path');
+        }
+      }
+      if (hexes.length && !it.fill) it.fill = [[hexes[0]]];
+    } else {
+      const want = PICTURE_KINDS[kind];
+      want.forEach((k, i) => { if (nums[i] != null) it['p' + k] = nums[i]; });
+      if (hexes.length && !it.fill) it.fill = [hexes.slice(0, 4)];
+      const need = { circle: 3, rect: 4, water: 1, mist: 2 }[kind] || 0;
+      if (nums.length < need) { warn(line, `picture: ${kind} wants ${need} number${need > 1 ? 's' : ''}: ${kind} ${want.slice(0, need).join(' ')}`); continue; }
+    }
+    if (it.many != null) it.many = clamp(Math.round(it.many), 1, PICTURE_LIMIT.copies);
+    total += it.many || 1;
+    if (total > PICTURE_LIMIT.total) { warn(line, `picture: that is more than ${PICTURE_LIMIT.total} things to draw; I stop here`); break; }
+    if (!bad) items.push(it);
+  }
+  if (!items.length) { warn(src.line, 'picture: there is nothing to draw yet. Start with a sky line: sky #17233f #d08b63'); return null; }
+  return { items };
+}
+
 /* ------------------------------------------------------ comparing takes */
 
 function signature(s) {
@@ -1782,9 +1987,9 @@ function writeTake(text, take, label) {
 }
 
 const API = {
-  LANGUAGE_VERSION, HORIZON, WORLDS, INSTRUMENTS, ALIASES, TEMPERAMENTS, DYN, MODES,
+  LANGUAGE_VERSION, HORIZON, WORLDS, PICTURE_KINDS, PICTURE_SHAPES, INSTRUMENTS, ALIASES, TEMPERAMENTS, DYN, MODES,
   compile, firstDifference, writeTake, parseKey, parseDur, parseClock, clock, midiName, instName, hash, rng, fnv,
-  _internal: { tokenize, parseItems, readFile, dynCurve, shiftDiatonic, degreeOf },
+  _internal: { pictureComment, tokenize, parseItems, readFile, dynCurve, shiftDiatonic, degreeOf },
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 root.MelodyLanguage = API;
@@ -1815,9 +2020,17 @@ export function inspect(L, roots, args = process.argv.slice(2)) {
       silenceHints.push(`  ~ scene ${sc.index + 1} "${sc.name}": every voice stops at ${fromNow}, ${(sc.end - Math.max(quiet, sc.t)).toFixed(1)}s before the scene ends. Meant as a silence? Then keep it.`);
     }
   }
+  // A pedal left down at the end of a scene keeps the old harmony ringing under the new one.
+  const pedalHints = [];
+  for (const v of c.voices) for (const sc of c.scenes.slice(1)) {
+    const mine = (by[v.name] || []).filter((s) => s.fam === 'struck' && !s.muted);
+    if (!mine.some((s) => s.t >= sc.t - 0.05 && s.t < sc.end)) continue;
+    const rung = mine.filter((s) => s.t < sc.t - 0.05 && s.t + s.d > sc.t + 1.5);
+    if (rung.length) pedalHints.push(`  ~ ${v.name}: the pedal is still down when scene ${sc.index + 1} begins, so ${[...new Set(rung.map((s) => L.midiName(s.pts[0][1])))].slice(0, 6).join(' ')} ${rung.length > 1 ? 'ring' : 'rings'} on under it for ${(Math.max(...rung.map((s) => s.t + s.d)) - sc.t).toFixed(1)}s. End the scene before with unped if you don't want that.`);
+  }
   // A note far from every recording is that recording stretched; count them.
-  const lowest = { upright: 21, solo: 55, violins: 55, violas: 48, cellos: 36, bass: 28, pizz: 28, ensemble: 28, flute: 60, harp: 28, glock: 60 };
-  const rootsOf = (name) => name === 'ensemble' ? ['bass', 'cellos', 'violas', 'violins'].flatMap(rootsOf) : (roots[name] || []).map((k) => Math.round(Number(k)));
+  const lowest = { upright: 21, solo: 55, violins: 55, violas: 48, cellos: 36, bass: 28, pizz: 28, ensemble: 28, flute: 60, harp: 28, glock: 60, pipes: 24, horns: 34 };
+  const rootsOf = (name) => name === 'ensemble' ? ['bass', 'cellos', 'violas', 'violins'].flatMap(rootsOf) : (name === 'pipes' ? [...(roots.pipes || []), ...(roots.plenum || [])] : ['cymbal', 'drum'].includes(name) ? [] : roots[name] || []).map((k) => Math.round(Number(k)));
   for (const v of c.voices) {
     const r = v.sample ? rootsOf(v.sample) : [];
     if (!r.length) continue;
@@ -1874,6 +2087,7 @@ export function inspect(L, roots, args = process.argv.slice(2)) {
   for (const w of c.warnings) console.log(`  ! line ${w.line}: ${w.msg}`);
   for (const s of c.scenes) console.log(`  scene ${String(s.index + 1).padStart(2)} ${L.clock(s.t, true).padStart(8)} → ${L.clock(s.end, true).padStart(8)}  ${s.name}${c.hasLead ? '  ·  ' + (s.lead.join(' + ') || 'melody rests') : ''}`);
   for (const l of silenceHints) console.log(l);
+  for (const l of pedalHints) console.log(l);
   const AMBIENT = new Set(['room', 'tick']);
   for (const v of c.voices) {
     const list = by[v.name] || [];
@@ -1912,4 +2126,4 @@ export function inspect(L, roots, args = process.argv.slice(2)) {
   if (strict && (c.warnings.length || !c.sounds.length)) process.exitCode = 1;
 }
 
-inspect(globalThis.MelodyLanguage, {"bass":[28,30,31,34,36,38,40,42,44,45],"harp":[44.91,68.91,34.91,58.91,47.91,71.91,37.91,61.91,51.91,75.91,40.91,64.91,54.91],"flute":[69,72,76,81,84],"upright":[37,41,45,49,53,57,61,65,69,73,77,81],"upright2":[49,53,57,61,65,69,73,77,81],"violas":[48,50,52,55,59,62,65,69],"violins":[62,66,69,72,76,79],"glock":[84.1,79.1,91.1],"cellos":[43,47,50,53,57,60,64],"solo":[55,57,60,64,67,69,72,76,79,81,84,88],"strong":[55,57,60,64,67,69,72,76,79,81,84,88],"pizz":[28,30,31,34,36,38,40,42,44,45]});
+inspect(globalThis.MelodyLanguage, {"bass":[28,30,31,34,36,38,40,42,44,45],"harp":[44.91,68.91,34.91,58.91,47.91,71.91,37.91,61.91,51.91,75.91,40.91,64.91,54.91],"flute":[69,72,76,81,84],"upright":[37,41,45,49,53,57,61,65,69,73,77,81],"upright2":[49,53,57,61,65,69,73,77,81],"violas":[48,50,52,55,59,62,65,69],"violins":[62,66,69,72,76,79],"glock":[84.1,79.1,91.1],"cellos":[43,47,50,53,57,60,64],"solo":[55,57,60,64,67,69,72,76,79,81,84,88],"strong":[55,57,60,64,67,69,72,76,79,81,84,88],"pizz":[28,30,31,34,36,38,40,42,44,45],"pipes":[36,42,48,54,60,66,72,78,84,90],"plenum":[24,30,36,42,48,54,60,66,72,78,84],"horns":[36,39,43,46,50,53,57,60,74,77],"brass":[36,39,43,46,50,53,57,60],"roll":[60],"crash":[60],"drum":[36],"drum2":[36]});

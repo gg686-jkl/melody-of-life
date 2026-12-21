@@ -2,7 +2,7 @@
 
 Listen to the story before you choose a sound. What happened earlier that makes this moment matter? If you need to know more, ask the listener. What would you hear differently if the story changed?
 
-Everything is yours to compose, right down to what happens behind the tune. The rhythm, bass, harmony and space between notes can carry as much of the story as the melody. There might be no accompaniment at all. You’re free to choose the instruments, tempo, meter, form, length and even the light behind the music.
+Everything is yours to compose, right down to what happens behind the tune. The rhythm, bass, harmony and space between notes can carry as much of the story as the melody. There might be no accompaniment at all. You’re free to choose the instruments, tempo, meter, form and length. You can also draw the picture behind the music, and it is kept in the same file.
 
 The examples teach the notation. Start your piece from the listener’s story. There’s no house style.
 
@@ -57,7 +57,7 @@ The first line of `inspect.txt` counts warnings, range hints and silence hints, 
 ### Review before delivery
 
 1. Read `pause.txt` first. It compares raw spectrum over 5-second windows (near-exact audio returns), so transposed or transformed thematic returns won’t trigger it. If it marks a return, predict the next few seconds before opening `reveal.txt`. Did the return go where you expected? If there is no match, move on.
-2. Listen to `draft.wav` if you can play audio. Read `listen.txt` for repeated passages, `feel.txt` for breaths, bass, changes in color and how the ending lands (it flags a long silence at the very end), and `balance.txt` for each voice by scene. When the score separates lead and backing, check `lead.wav` and `backing.wav` against the mix. Treat masking estimates as places to listen closely. The accompaniment may have a good reason to take over.
+2. Listen to `draft.wav` if you can play audio. Read `listen.txt` for repeated passages, `feel.txt` for breaths, bass, changes in color and how the ending lands (it flags a long silence at the very end), and `balance.txt` for each voice by scene. When scenes name a `lead=`, read `follow.txt`: the main melody note by note as it really sounded. It says when each note spoke, whether it was in tune, whether the others covered it and who held a half step against it. If you can’t hear audio, this is the closest you can get to following the tune. When the score separates lead and backing, check `lead.wav` and `backing.wav` against the mix. Treat masking estimates as places to listen closely. The accompaniment may have a good reason to take over.
 3. **Open and inspect both images** if you can view images. Follow the whole piece in `spectrum.png`, then trace the melody and overlapping parts in `closeup.png` (60–2200 Hz). For another passage use `node tools/photo.mjs draft.wav detail.png --from 0:10 --to 0:25 --fmin 60 --fmax 2200` in the working folder with the correct tool path.
 4. Decide what to keep or change in light of the story. After every edit run `node tools/audition.mjs draft.mld --compare /path/to/previous/draft.wav` using the preceding render. Repeat this review on the exact final score. Inspect `diff.png` over the shared duration (teal for louder before, amber for louder now) and compare the passage by ear when possible. Timing changes can shift the whole picture.
 
@@ -112,9 +112,13 @@ Every instrument here is a recording of real players. Write the instrument and i
 | `cello sample=bass` | a double bass, bowed | E1–B2 | `E1 F#1 G1 Bb1 C2 D2 E2 F#2 Ab2 A2` |
 | `bass sample=pizz` | a double bass, plucked | E1–B2 | `E1 F#1 G1 Bb1 C2 D2 E2 F#2 Ab2 A2` |
 | `strings sample=ensemble` | a whole string section: basses, cellos, violas and violins by register | E1–A5 | all of the sections |
+| `horn sample=horns` | a French horn, round when soft, brassy when loud | C2–F5 | `C2 Eb2 G2 Bb2 D3 F3 A3 C4 D5 F5` |
+| `organ sample=pipes` | a pipe organ: quiet flute stops, and more pipes open as the note gets louder | C1–F#6 | every half octave |
 | `flute sample=flute` | a flute | G4–D6 | `A4 C5 E5 A5 C6` |
 | `harp sample=harp` | a harp | A1–F#5 | `B1 D2 F2 A2 C3 E3 G3 B3 D4 F4 A4 C5 E5` |
 | `glass sample=glock` | a glockenspiel | F5–A6 | `G5 C6 G6` |
+| `cymbal sample=cymbal` | a held note swells and peaks exactly at its end, up to 7 seconds; an accent `!` is a crash | any note | one of each |
+| `drum sample=drum` | a great bass drum, soft or huge | any note | two strengths |
 
 Two more sounds, for the world around the music:
 
@@ -160,9 +164,11 @@ A file is lines of text. In order, usually:
 | `seed:` | an arbitrary integer unrelated to personal dates. Chance in the piece is drawn from it, so the same seed always gives the same performance. | fixed default |
 | `room:` | the space everything plays in: `dry`, `studio`, `room`, `hall`, `night`, `cathedral`, `space`. An optional number after it scales the reverb, e.g. `room: night 0.8`. | room |
 | `look:` | the light at the start: see *Light*. | night |
-| `world:` | where it is drawn, for the whole piece: `night`, `paper`, `water` or `lights`. See *Light*. | night |
+| `world:` | a ready-made place to draw it, for the whole piece: `night`, `paper`, `water` or `lights`. See *Light*. | night |
+| `picture:` | your own drawing, kept in the score with the music. It replaces the world. See *Your own picture*. | |
 | `tuning:` | A4 in Hz | 440 |
 | `temperament:` | `equal`, `vallotti`, `werckmeister`, or `meantone` | equal |
+| `players:` | `players: together` makes the recorded players speak on the beat and at one level. Without it you hear the raw recordings, where a string section can take half a second or more to be heard. Recommended for new pieces. | |
 | `story:` | the story the piece came from, if the teller wants it kept with the piece | |
 | `notes:` | your notes as the composer: what you heard, what you tried and what surprised you. Shown under *about this piece*. | |
 | `wish:` | what you wanted to say and couldn't | |
@@ -417,6 +423,50 @@ tune: pan=-0.6~16                       # walks across the room over 16 beats
 
 **World.** Choose where the whole piece is drawn with `world:` in the header. `night`, the default, is the starry sky above. `paper` is cream paper: every note flies in as an ink bird, lands as it sounds and drifts left with the flock; a slur gives each of its notes a bird joined by a thin pen line, and the main melody's note is red while it sounds. On paper the look tints the paper, and voice colours don't show. `water` is still, pale water: every note falls as a drop and opens into rings that drift away; a held note leaves a thin wake, a held chord is light shimmering on the surface, and the main melody's rings are blue while they sound. `lights` is a warm street at night seen out of focus: every note arrives as a far pinpoint, flares in focus as it sounds, then stays as a soft disc; a held note is a string of small lights, and the main melody is gold. Pick the world the story lives in, the way you'd pick its room. The listener can still switch (key B).
 
+### Your own picture
+
+A world is a ready-made place. With `picture:` you draw the place yourself, and it travels inside the score with the melody. Nobody else's piece will look like it. Draw what this story would see: its sky, one or two things that belong to it, and something that moves with the notes. A few lines are enough.
+
+Each indented line is one thing, back to front. The frame is 1600 wide and 900 high, with `0 0` at the top left. A phone held upright shows about x 750 to 1160, so keep what matters there. Comments start with `//`, or `#` and a space.
+
+```melody
+picture:
+  sky #17233f #3c4a6b #d08b63                      // top to bottom
+  sky #0b1020 #1c2745 from=scene2 fade=6           // it gets dark
+  stars 150 from=scene2
+  circle 1120 300 36 fill=#fff3d6 glow=60 y=0>280  // the sun goes down
+  water 600 mirror=0.7                             // reflects everything above it
+  ridge lead base=600 height=16 fill=#2b3a55/#7f93a8 edge=#fff0dc
+  notes lead light #ffe2b0 on=ridge
+  path 0 600 "M-8 0 L-6 -40 L6 -40 L8 0 Z" at=scene1+2 fill=#101820
+  view whole=end-14 over=10
+```
+
+| line | draws |
+|---|---|
+| `sky #a #b #c` | the whole background, two to six colours. A later `sky` with `from=` melts in over `fade=` seconds. |
+| `ridge lead base=600 height=16` | **land made of your melody.** Each note pushes up a peak as it sounds, higher notes higher. Name voices (`ridge hand+bow`) or use `lead`, `side`, `all`. `down` hangs it below the line, lower notes deeper. `far=0.6` is a distant range. `smooth=` seconds is how wide each note's slope is, `rough=` how rocky. |
+| `notes lead light #ffe2b0` | a mark for every note of those voices: `light`, `star`, `dash`, `bird`, `ring`, `dot`, `leaf`, `thread`, or your own shape in quotes. `on=ridge` sits on the land; otherwise `band=100,500` sets the height. `rise=20` floats them up, `fall=20` lets them drop, `keep=0.3` is how much stays. |
+| `path x y "M0 0 L…"` | any shape, written like the `d` of an SVG path |
+| `circle x y r`, `rect x y w h`, `line x1 y1 x2 y2 …` | simple shapes |
+| `water y` | a lake below that line, with small moving waves. `mirror=0.7` reflects what was drawn before it. |
+| `stars 150`, `rain 120`, `snow 120`, `mist y h` | the weather |
+| `view now=1000 speed=64 whole=end-14 over=10` | where the present moment stands, how fast the land passes, and when the view opens out to show the whole piece at once |
+
+| setting | does |
+|---|---|
+| `fill=#a`, `stroke=#a width=3`, `alpha=0.5`, `glow=30` | how it looks. `fill=#top/#bottom` is a gradient. |
+| `from=` `to=` `scene=2-3` `fade=2` | when it is there. Times are `1:20.5`, `12s`, `scene3`, `scene3+4` or `end-10`. |
+| `at=scene2+3` | **puts it on the land at that moment**, so it arrives and passes by with the music. Its x is then measured from that spot. |
+| `x=0>300` `y=` `size=1>0.4` `turn=0>90` `alpha=0>1` `fill=#a>#b` `trace=0>1` | changes slowly from one value to the next, over its whole time or `over=8` seconds. `trace` draws the line as if by hand. |
+| `swing=hand:25` | turns to the other side with every note of that voice: a waving arm, a door, a pendulum |
+| `pulse=hand` `hop=hand:20` | brightens or jumps with every note of that voice |
+| `only=F#` or `only=F#4,A4` | with any of these, follows just those notes: one light for each pitch, a door that opens on one note |
+| `drift=8` `sway=6` | moves on its own: clouds, boats |
+| `many=30 spread=900,60` | scatters copies. With `at=0:10..1:00` they are spread along the land. |
+
+Let the picture hold something the music also holds. If a melody comes back, something could come back into view. If one voice waits alone, so could one light. `node tools/inspect.mjs` checks every line and points to mistakes. The picture never changes the sound, and the listener can still choose another background.
+
 
 ## Main melody and side melody
 
@@ -470,6 +520,7 @@ voice: echo other late 1.5 -12 keep 70% soft
 tempo=60~8  vol=  pan=  space=  muffle=  vib=  bright=  look=  oct=  key=  at=
 scene "name" tempo=72 key=D-major look=amber lead=hand length=32 stay
 world: night | paper | water | lights   (header: where the whole piece is drawn)
+picture:  sky  ridge  notes  path  circle  rect  line  water  stars  rain  snow  mist  view   (header: your own drawing)
 ```
 
 ## Testing and contributions

@@ -9,7 +9,7 @@ import { createRequire } from 'node:module';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
-const VERSION = '0.0.2';
+const VERSION = '0.0.3';
 
 const require = createRequire(import.meta.url);
 const L = require(path.join(root, 'src/language.js'));
@@ -36,7 +36,7 @@ const pieces = Object.keys(reviewed).map((f) => {
 
 const archive = [];
 if (problems) throw Error('Fix score warnings before publishing.');
-const bank = { ...require('../assets/chamber.json'), ...require('../assets/solo.json') };
+const bank = { ...require('../assets/chamber.json'), ...require('../assets/solo.json'), ...require('../assets/orchestra.json') };
 const roots = Object.fromEntries(Object.entries(bank).map(([name, rows]) => [name, Object.keys(rows).map(Number)]));
 const prefix = fs.existsSync(path.join(root, 'LICENSE.md')) ? '' : 'tools/release/';
 const license = read(prefix + 'LICENSE.md');
@@ -61,7 +61,7 @@ if (pages) {
   });
 }
 
-const scripts = ['language.js', 'prompts.js', 'i18n.js', 'audio.js', 'ear.js', 'returns.js', 'companion.js', 'player.js', 'view.js', 'photo.js', 'app.js'].map((f) => `/* ---- ${f} ---- */\n` + read('src/' + f)).join('\n\n');
+const scripts = ['language.js', 'prompts.js', 'i18n.js', 'audio.js', 'ear.js', 'returns.js', 'companion.js', 'player.js', 'picture.js', 'view.js', 'photo.js', 'app.js'].map((f) => `/* ---- ${f} ---- */\n` + read('src/' + f)).join('\n\n');
 const safeJs = scripts.replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\\!--');
 const data = 'window.MOL_BANK = ' + JSON.stringify(pages ? {} : bank) + ';\nwindow.MOL_DATA = ' + JSON.stringify({ version: VERSION, language: read('LANGUAGE.md'), pieces, archive, packs, roots }).replace(/<\//g, '<\\/').replace(/<!--/g, '<\\!--') + ';';
 

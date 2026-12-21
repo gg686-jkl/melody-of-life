@@ -12,7 +12,7 @@ const published = existsSync(source) ? readFileSync(source, 'utf8') : manual;
 // The guide offers only recorded instruments (plus room and tick). Every
 // entry must compile to a real recording, and the synthesized-only names
 // stay out, so composers aren't steered toward sounds the player fakes.
-assert.equal(Object.keys(L.INSTRUMENTS).length, 22);
+assert.equal(Object.keys(L.INSTRUMENTS).length, 25);
 const palette = [...manual.matchAll(/^\| `([a-z]+) sample=([a-z]+)` \|/gm)].map((m) => [m[1], m[2]]);
 assert(palette.length >= 10, 'The guide lists its recorded instruments');
 for (const [inst, sample] of palette) {

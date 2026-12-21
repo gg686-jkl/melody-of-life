@@ -20,7 +20,7 @@ cd melody-of-life
 node tools/build.mjs
 ```
 
-双击 `melody-of-life.html`，用浏览器打开即可。播放器、22 种乐器的录音、四首曲子和手册都在这一个文件里。可以离线使用，也可以复制到其他地方。
+双击 `melody-of-life.html`，用浏览器打开即可。播放器、25 种乐器的录音、四首曲子和手册都在这一个文件里。可以离线使用，也可以复制到其他地方。
 
 要在本地运行网站版，请执行：
 
@@ -53,6 +53,7 @@ python3 -m http.server 8000 --directory docs
 | `src/language.js` | 把 `.mld` 文本编译成声音时间线。这个过程不依赖页面或音频设备，同一份文本和随机种子会产生同一首曲子。 |
 | `src/audio.js` | 用 Web Audio、乐器录音和空间声学效果合成声音。 |
 | `src/player.js` | 根据音频时钟提前调度声音，处理跳转、循环和变奏。 |
+| `src/picture.js` | 画出作曲者写在谱子里的 `picture:`。 |
 | `src/view.js` | 播放时的星空画面。 |
 | `src/app.js` | 开场画面、控件、快捷键和「写一首旋律」。 |
 | `src/photo.js` | 生成频谱图（**G**）。 |
@@ -126,6 +127,7 @@ node tools/inspect.mjs pieces/01-two-floors.mld                        # 查看�
 node tools/render.mjs pieces/01-two-floors.mld /tmp/two-floors.wav    # 在无界面环境中渲染
 node tools/render.mjs pieces/01-two-floors.mld /tmp/lead.wav --mix lead --to 0:30
 node tools/feel.mjs /tmp/two-floors.wav                              # 分析呼吸、音色变化和长音
+node tools/follow.mjs pieces/01-two-floors.mld                       # 逐个音符检查主旋律实际发出的声音
 node tools/photo.mjs /tmp/two-floors.wav /tmp/photo.png              # 把频谱图保存为 PNG
 node tools/listen.mjs /tmp/two-floors.wav                            # 找出哪些乐句在何时重现
 ```

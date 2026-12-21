@@ -170,7 +170,7 @@ function impulse(ctx, name) {
 // (one mp note, loudest 400 ms, by EBU R128). Sustained voices sit near -24 LUFS at mp,
 // struck ones a little under, the room and the clicks underneath.
 const TRIM = {
-  nylon: 1.0, marimba: 1.0, clarinet: 1.0, flugel: 1.0,
+  nylon: 1.0, marimba: 1.0, clarinet: 1.0, flugel: 1.0, horn: 1.0, cymbal: 1.0, drum: 1.0,
   piano: 2.1, fortepiano: 1.95, organ: 1.35, harp: 1.2, keys: 1.33, glass: 1.53, bell: 1.66, bass: 0.9, tick: 2.1,
   violin: 0.79, viola: 0.97, cello: 0.83, hum: 0.33, flute: 0.93,
   strings: 4.1, pad: 2.75, room: 3.5,
@@ -224,7 +224,31 @@ function sustain(buffer) {
   return { start: start / sr, end: stop / sr };
 }
 
-const struckBanks = new Set(['harp', 'upright', 'upright2', 'glock', 'pizz']);
+// The first takes start with a slow bow: a section can need a full second to reach its level, and
+// neighbouring recordings differ by several dB. Measured per recording, for `players: together`:
+// seconds until it speaks, dB to a common level, cents away from its written pitch.
+const SPEAK = {
+  bass: { 28: [0, -0.4, 0], 30: [0.04, -1.5, 0], 31: [0, 4.1, 0], 34: [0.07, -2.9, 0], 36: [0.03, -2, -3], 38: [0, 1.5, 0], 40: [0.2, -0.1, 0], 42: [0.05, 0.8, 0], 44: [0.27, -3.5, 0], 45: [0.21, -0.7, 0] },
+  harp: { '34.91': [0, -2.2, -8], '37.91': [0, 0.2, 0], '40.91': [0, -1.3, 0], '44.91': [0, -0.6, 3], '47.91': [0, -0.2, 6], '51.91': [0, 0.6, 3], '54.91': [0, -1.7, 0], '58.91': [0, -0.1, -5], '61.91': [0, 0.4, -5], '64.91': [0, -0.1, 8], '68.91': [0, 0.5, -3], '71.91': [0, 3.9, 0], '75.91': [0, 1.8, 0] },
+  flute: { 69: [0, 1, 0], 72: [0, 1.3, 0], 76: [0, -0.2, 0], 81: [0, -0.5, 0], 84: [0, 2, 0] },
+  upright: { 37: [0, -0.4, -14], 41: [0, 0.4, -5], 45: [0, -2.4, -13], 49: [0, -0.3, 0], 53: [0, 0, -3], 57: [0, 2.1, 0], 61: [0, -0.5, 4], 65: [0, 0.7, 0], 69: [0, 0.9, 0], 73: [0, 0.5, 4], 77: [0, 1.6, 0], 81: [0, 5.4, 7] },
+  upright2: { 49: [0, 0.2, -3], 53: [0, 0.4, -4], 57: [0, 2.3, 0], 61: [0, 0, 3], 65: [0, 0.7, 0], 69: [0, 0.9, 0], 73: [0, 0.5, 3], 77: [0, 1.8, 0], 81: [0, 5.1, 7] },
+  violas: { 48: [0.49, -1.9, 0], 50: [0.42, -2.6, -3], 52: [1.14, -1.2, 0], 55: [1.17, -2.6, 3], 59: [0.22, -0.9, 0], 62: [0.72, 0, -8], 65: [0.4, -0.1, -5], 69: [0.18, 0, 0] },
+  violins: { 62: [0.51, 2.4, -4], 66: [0.7, 1.5, 0], 69: [0.71, 1.4, -4], 72: [0.47, -1.2, 0], 76: [0.68, 2.4, 3], 79: [0.96, 2.2, 0] },
+  glock: { '79.1': [0, 4, 0], '84.1': [0, 2.2, 0], '91.1': [0, 3.1, 0] },
+  cellos: { 43: [0.28, -0.8, -3], 47: [0.17, -0.2, 0], 50: [0.46, -3.5, 4], 53: [0.03, 1.7, 0], 57: [0.24, -0.8, 0], 60: [0.21, -0.2, 3], 64: [0.09, 0.1, 6] },
+  solo: { 55: [0.18, 0.4, 0], 57: [0, 1, 0], 60: [0.32, -1, 0], 64: [0.04, 0.5, 0], 67: [0.16, 1.9, 0], 69: [0.06, 1.5, 0], 72: [0.12, -1.4, 0], 76: [0.29, 0.4, 0], 79: [0.21, 3.3, 0], 81: [0.09, 2.5, 0], 84: [0.08, 3.7, 0], 88: [0.33, 2.1, 0] },
+  strong: { 55: [0, 0.9, 0], 57: [0, 1.7, 0], 60: [0, -1.7, 0], 64: [0, 1.2, 0], 67: [0, 2.5, 0], 69: [0, 2.2, 0], 72: [0, -1.6, 0], 76: [0, 2.6, 0], 79: [0, 4.4, 0], 81: [0, 1.8, 0], 84: [0, 2.4, 0], 88: [0, 3.4, 0] },
+  pizz: { 28: [0, -0.9, -10], 30: [0, -0.6, -20], 31: [0, 0.1, -13], 34: [0, -2, 4], 36: [0, -2.1, -18], 38: [0, -3.8, 7], 40: [0, -0.2, -10], 42: [0, -0.2, 0], 44: [0, -0.2, 0], 45: [0, -0.8, 8] },
+};
+
+const struckBanks = new Set(['harp', 'upright', 'upright2', 'glock', 'pizz', 'crash', 'drum', 'drum2', 'roll']);
+// Strokes without a pitch play at their own speed, whatever note is written.
+const unpitched = new Set(['roll', 'crash', 'drum', 'drum2']);
+// The recorded cymbal roll is loudest here, so a held note can swell into its own end.
+const ROLL_PEAK = 7;
+// A louder note opens a second recording on top of the first: more pipes, a brighter horn.
+const OPENS = { pipes: 'plenum', horns: 'brass' };
 // Offline pages contain the full bank. Hosted pages use two fixed static
 // files, never a URL derived from score text, pitch, instrument or title.
 const packs = root.MOL_DATA?.packs || [];
@@ -260,6 +284,8 @@ async function completeBank() {
 function sampleKey(name, sound, i) {
   const [t, pitch] = sound.pts[i];
   let bank = name;
+  if (name === 'cymbal') bank = sound.acc ? 'crash' : 'roll';
+  if (name === 'drum' && sound.vel > 0.63) bank = 'drum2';
   if (name === 'ensemble') bank = sectionFor(pitch);
   if (name === 'upright' && sound.vel > 0.49 && pitch >= 49) bank = 'upright2';
   if (name === 'solo') {
@@ -278,7 +304,7 @@ async function decodeNote(ctx, {bank, midi}) {
   const loop = struckBanks.has(bank) ? null : sustain(buffer);
   const cents = row.cents;
   const center = cents ? cents.reduce((sum, v) => sum + v, 0) / cents.length : 0;
-  return { midi, buffer, loop, cents, center };
+  return { bank, midi, buffer, loop, cents, center };
 }
 
 async function prepare(ctx, c, live = false) {
@@ -287,8 +313,7 @@ async function prepare(ctx, c, live = false) {
   for (const s of c.sounds) {
     const v = c.voices[s.v];
     if (!v.sample || v.written !== s.inst) continue;
-    for (let i = 0; i < s.pts.length; i++) {
-      const key = sampleKey(v.sample, s, i);
+    for (const key of sampleLayers(v.sample, s).flat()) {
       if (key && !needed.has(key.id)) needed.set(key.id, { ...key, first: s.t });
     }
   }
@@ -330,6 +355,14 @@ async function prepare(ctx, c, live = false) {
   try { await Promise.race([ready, deadline]); } catch { /* full already reports the failure */ }
   finally { clearTimeout(timer); }
 }
+// Every recording a sound needs, one row per layer.
+function sampleLayers(name, sound) {
+  const rows = [sound.pts.map((_, i) => sampleKey(name, sound, i))];
+  if (OPENS[name] && sound.amp.some(([, v]) => opening(v) > 0)) rows.push(sound.pts.map((_, i) => sampleKey(OPENS[name], sound, i)));
+  return rows;
+}
+const opening = (v) => { const x = clamp((v - 0.32) / 0.5, 0, 1); return x * x * (3 - 2 * x); };
+
 function wrapTime(x, loop) {
   if (!loop || x < loop.end) return x;
   return loop.start + (x - loop.end) % (loop.end - loop.start);
@@ -362,9 +395,11 @@ function bowCurve(s, key, rate, skip, elapsed, duration, length, interval, glide
   return { values: values.subarray(Math.floor(steps * elapsed / duration)), offset };
 }
 
-function recorded(E, s, when, off, output, name, keys) {
+function recorded(E, s, when, off, output, name, layers) {
   const ctx = E.ctx;
-  const struck = struckBanks.has(name);
+  const struck = struckBanks.has(name) || name === 'cymbal';
+  const free = unpitched.has(layers[0][0].bank);
+  const together = E.c.meta.players === 'together';
   const kill = killer(E, output);
   const filter = ctx.createBiquadFilter();
   filter.type = 'lowpass';
@@ -380,21 +415,25 @@ function recorded(E, s, when, off, output, name, keys) {
   const sources = [];
   let end = when;
   const rand = L.rng(s.seed);
-  for (let i = 0; i < s.pts.length; i++) {
+  layers.forEach((keys, layer) => { for (let i = 0; i < s.pts.length; i++) {
     const [t, pitch, glide] = s.pts[i];
     const next = s.pts[i + 1];
     const length = (next ? next[0] : s.d) - t;
     const key = keys[i];
-    const rate = mtof(pitch, E.tuning, E.temperament) / mtof(key.midi, 440);
+    const [speaks, level, sour] = (together && SPEAK[key.bank]?.[key.midi]) || [0, 0, 0];
+    const rate = free ? 1 : mtof(pitch, E.tuning, E.temperament) / mtof(key.midi, 440) * 2 ** (-sour / 1200);
     const connected = i > 0 && !struck;
     const solo = name === 'solo';
     const hardCut = s.words && s.words.cut && !next;
     const release = hardCut ? 0.014
-      : struck ? (name === 'upright' ? 0.48 : 1.2)
+      : free ? 5 : struck ? (name === 'upright' ? 0.48 : 1.2)
       : next ? (solo ? 0.075 : 0.125) : Math.min(0.35, 0.09 + length * 0.13);
-    const attack = struck ? 0.003 : solo || name === 'flute' ? 0.05 : 0.095;
+    // Together, a soft entry still blooms a little and a strong one is there at once.
+    const attack = struck ? 0.003 : solo || name === 'flute' ? 0.05 : together ? 0.15 - 0.1 * Math.min(1, s.vel) : 0.095;
     // A finger change under a single bow skips the initial scrape.
-    const skip = connected ? 0.32 + rand() * 0.45 : 0;
+    const skip = connected ? 0.32 + rand() * 0.45 + speaks
+      : name === 'cymbal' && !s.acc ? Math.max(0, ROLL_PEAK - length) : speaks;
+    const lift = 10 ** (level / 20);
     const elapsed = Math.max(0, off - t);
     const duration = struck ? Math.min(length + release, key.buffer.duration / rate) : length + release;
     if (duration - elapsed < 0.015) continue;
@@ -420,17 +459,18 @@ function recorded(E, s, when, off, output, name, keys) {
     for (let j = 0; j < env.length; j++) {
       const x = elapsed + (duration - elapsed) * j / (env.length - 1);
       const v = struck ? s.vel : at(s.amp, t + Math.min(length, x));
+      const share = !OPENS[name] ? 1 : layer ? Math.sin(opening(v) * Math.PI / 2) : name === 'horns' ? Math.cos(opening(v) * Math.PI / 2) : 1 - 0.45 * opening(v);
       const fade = clamp((duration - x) / release, 0, 1);
       const rise = clamp((x - elapsed) / (elapsed ? 0.018 : attack), 0, 1);
       env[j] = (struck ? 1.15 * v ** 1.25 : 0.78 * v) * Math.sin(rise * Math.PI / 2)
-        * (struck ? fade ** 2 : Math.sin(fade * Math.PI / 2));
+        * (struck ? fade ** 2 : Math.sin(fade * Math.PI / 2)) * share * lift;
     }
     curve(gain.gain, env, start, duration - elapsed);
     src.start(start, wrapTime(offset, key.loop));
     src.stop(start + duration - elapsed);
     end = Math.max(end, start + duration - elapsed);
     sources.push(src);
-  }
+  } });
   return handle(E, kill, sources, end);
 }
 
@@ -602,8 +642,8 @@ class Engine {
     const role = s.lead ? 'lead' : 'backing';
     if (v.sample && s.inst === v.written) {
       const buffers = recordings.get(this.c);
-      const keys = s.pts.map((_, i) => buffers?.get(sampleKey(v.sample, s, i)?.id));
-      if (keys.every(Boolean)) return recorded(this, s, when, off, ch[role], v.sample, keys);
+      const layers = sampleLayers(v.sample, s).map((row) => row.map((k) => buffers?.get(k?.id)));
+      if (layers.every((row) => row.every(Boolean))) return recorded(this, s, when, off, ch[role], v.sample, layers);
     }
     const fn = VOICES[s.inst] || VOICES.piano;
     try { return fn(this, s, when, off, this.trim(ch, VOICES[s.inst] ? s.inst : 'piano', role)); } catch (e) { if (root.console) console.warn('sound failed', s.inst, e); return null; }
@@ -1089,6 +1129,8 @@ function kit(E, s, when, off, out) {
     n.connect(bp); bp.connect(amp); amp.connect(kill);
     sources.push(n);
   }
+  if (s.inst === 'drum') { body(92, 41, 0.95, 1.1); burst(0, 900, 0.2, 0.06); return handle(E, kill, sources, when + 1.1); }
+  if (s.inst === 'cymbal') { burst(0, 7800, 0.3, 0.65, s.acc ? 0.003 : 0.5); return handle(E, kill, sources, when + 0.7); }
   switch (s.pts[0][1] % 12) {
     case 0: // C — kick
       body(143, 55, 0.83, 0.68);
@@ -1645,6 +1687,7 @@ function wind(E, s, when, off, out) {
 
 const VOICES = {
   nylon: resonantAttack, marimba: resonantAttack, clarinet: wind, flugel: wind,
+  horn: wind, cymbal: kit, drum: kit,
   piano, fortepiano, organ, harp, keys, glass, bell, bass, tick, kit, pad, strings, room, hum, flute,
   violin: bowed('violin'), viola: bowed('viola'), cello: bowed('cello'),
 };

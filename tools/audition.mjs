@@ -170,9 +170,15 @@ async function main() {
     const results = await Promise.all(['lead', 'backing'].map(async (mix) => {
       const stem = mix + '.wav';
       const ok = (await run(mix, 'render', [score, file(stem), '--mix', mix, '--rate', '22050', ...toArgs, '--engine', used], true)) && valid(stem);
-      checks.push(ok);
       return { mix, stem, ok };
     }));
+    // A stem can fail once for a passing reason. Try that one again, alone; keep the first log.
+    for (const r of results.filter((x) => !x.ok)) {
+      say(r.mix + ' failed. Trying it once more on its own.');
+      fs.copyFileSync(file(r.mix + '.txt'), file(r.mix + '-first-try.txt'));
+      r.ok = (await run(r.mix, 'render', [score, file(r.stem), '--mix', r.mix, '--rate', '22050', ...toArgs, '--engine', used], true)) && valid(r.stem);
+    }
+    checks.push(...results.map((r) => r.ok));
     if (results.every((r) => r.ok)) {
       for (const r of results) mixArgs.push('--' + r.mix, file(r.stem));
     }
@@ -180,6 +186,13 @@ async function main() {
 
   const balanceChain = quick ? Promise.resolve() : stemsDone.then(async () => {
     checks.push(await run('balance', 'render', [score, '--balance', ...toArgs, '--engine', used]));
+  });
+
+  // The melody itself, note by note, in the sound that came out.
+  const followChain = stemsDone.then(async () => {
+    if (mixArgs.length !== 4) return;
+    checks.push(await run('follow', 'follow', [score, ...mixArgs, ...toArgs]));
+    say('follow · ' + readLog('follow').split('\n')[0]);
   });
 
   const feelChain = stemsDone.then(async () => {
@@ -209,6 +222,7 @@ async function main() {
   const tasks = [
     pauseChain,
     balanceChain,
+    followChain,
     feelChain,
     photo('spectrum', []).then((ok) => checks.push(ok)),
     run('listen', 'listen', [wav]).then((ok) => checks.push(ok)),

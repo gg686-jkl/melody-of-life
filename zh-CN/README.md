@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://gg686-jkl.github.io/melody-of-life/#2026"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/clips/line-2026-zh-dark.svg"><img src="../docs/clips/line-2026-zh.svg" width="319" height="34" alt="你的 2026，听起来是什么样？"></picture></a>
+  <a href="https://gg686-jkl.github.io/melody-of-life/?2026#gh-light-mode-only"><img src="../docs/clips/line-2026-zh.svg" width="319" height="34" alt="你的 2026，听起来是什么样？"></a><a href="https://gg686-jkl.github.io/melody-of-life/?2026#gh-dark-mode-only"><img src="../docs/clips/line-2026-zh-dark.svg" width="319" height="34" alt="你的 2026，听起来是什么样？"></a>
 </p>
 
 ## 一个故事，四位 AI 作曲者
@@ -40,12 +40,6 @@
 3. **听。** 智能体写的乐谱是以 `melody: 1` 开头的整段文字。把它粘贴到播放器里，点「载入乐谱」，再点「聆听」。
 
 然后接着聊：「留住 0:42 那段旋律，让它在结尾再出现一次。」画面也可以改：「画日出时的站台。」
-
-## 你的 2026，听起来是什么样？
-
-这一次，故事不用你来写。还记得你们聊天内容的智能体，会先写下你的这一年。你补上它漏掉的，它再开始作曲。
-
-**[听听你的 2026 →](https://gg686-jkl.github.io/melody-of-life/#2026)**
 
 ## Train Me 许可证
 

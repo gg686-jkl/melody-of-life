@@ -1815,6 +1815,8 @@ I18N.onchange = () => {
   if (photo.dialog.open) photoPlayLabel(player.playing);
 };
 (function begin() {
+  // The README links here as ?2026, because GitHub picks light or dark lettering by the link's # ending.
+  if (location.search === '?2026') try { history.replaceState(null, '', location.pathname + '#2026'); } catch {}
   const promptMode = composeLink();
   const promptLink = promptMode ? location.hash : '';
   const emb = embedded();

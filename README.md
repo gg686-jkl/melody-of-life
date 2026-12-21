@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://gg686-jkl.github.io/melody-of-life/#2026"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/clips/line-2026-dark.svg"><img src="docs/clips/line-2026.svg" width="369" height="34" alt="What did your 2026 sound like?"></picture></a>
+  <a href="https://gg686-jkl.github.io/melody-of-life/?2026#gh-light-mode-only"><img src="docs/clips/line-2026.svg" width="369" height="34" alt="What did your 2026 sound like?"></a><a href="https://gg686-jkl.github.io/melody-of-life/?2026#gh-dark-mode-only"><img src="docs/clips/line-2026-dark.svg" width="369" height="34" alt="What did your 2026 sound like?"></a>
 </p>
 
 ## One story, four AI composers
@@ -40,12 +40,6 @@ You need an **AI agent with a computer**, in the cloud or your own, such as Clau
 3. **Listen.** The agent’s score is the block starting with `melody: 1`. Paste it into the player, then choose **Load score** and **Listen**.
 
 Then keep talking: “Keep the tune at 0:42 and bring it back at the end.” You can change the picture too: “Draw the platform at sunrise.”
-
-## What did your 2026 sound like?
-
-This time, you don’t write the story. An agent that remembers your conversations writes about your year first. You add what it missed. Then it composes.
-
-**[Hear your 2026 →](https://gg686-jkl.github.io/melody-of-life/#2026)**
 
 ## Train Me License
 

@@ -18,10 +18,10 @@ for (const [page, target] of [[readme, 'zh-CN/README.md'], [read('zh-CN/README.m
   assert.deepEqual(links.map(m => m[1]), ['https://gg686-jkl.github.io/melody-of-life/#compose', 'https://gg686-jkl.github.io/melody-of-life/', target]);
   assert(links.reduce((width, m) => width + Number(m[3]), 16) <= 324);
   for (const [, , icon] of links) assert(read(icon.replace(/^\.\.\//, '')).startsWith('<svg'));
-  const year = header[3].match(/<a href="https:\/\/gg686-jkl\.github\.io\/melody-of-life\/#2026"><picture><source media="\(prefers-color-scheme: dark\)" srcset="([^"]+)"><img src="([^"]+)"/);
-  assert(year, 'The 2026 line opens the year page and has a dark version');
-  for (const image of year.slice(1)) assert(read(image.replace(/^\.\.\//, '')).startsWith('<svg'));
-  assert(page.includes('/#2026') && page.includes('`melody: 1`'), 'Include the optional year link and show how to identify the score');
+  const year = [...header[3].matchAll(/<a href="https:\/\/gg686-jkl\.github\.io\/melody-of-life\/\?2026#gh-(light|dark)-mode-only"><img src="([^"]+)"/g)];
+  assert.deepEqual(year.map(m => m[1] + ' ' + m[2].endsWith('-dark.svg')), ['light false', 'dark true'], 'The 2026 line follows the GitHub theme, not the computer');
+  for (const [, , image] of year) assert(read(image.replace(/^\.\.\//, '')).startsWith('<svg'));
+  assert(page.includes('`melody: 1`'), 'Show how to identify the score');
   assert(!/\.webp|<table/i.test(page), 'Keep the track list compact without tables or heavy WebP covers');
   assert.equal((page.match(/clips\/[a-z-]+\.mp4/g) || []).length, 5);
 }
@@ -81,6 +81,7 @@ assert(html.includes(license));
 assert(readme.includes('[Train Me License](' + prefix + 'LICENSE.md)'));
 assert(html.includes("openYear('story')") && html.includes('id="year-2026"') && html.includes("openYear('year')"), 'Make a melody starts with a story, and 2026 has its own door');
 assert(html.includes("location.hash === '#compose' ? 'story' : location.hash === '#2026' ? 'year'"));
+assert(html.includes("location.search === '?2026'"), 'The README link opens the year page');
 assert(html.includes('openYear(promptMode)') && html.includes('openYear(mode);'), 'Both startup and hash changes honor the linked mode');
 assert.equal(data.language, read('LANGUAGE.md'));
 const bank = {...JSON.parse(read('assets/chamber.json')), ...JSON.parse(read('assets/solo.json')), ...JSON.parse(read('assets/orchestra.json')), ...JSON.parse(read('assets/bows.json'))};

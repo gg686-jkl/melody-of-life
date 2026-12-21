@@ -42,7 +42,7 @@ The agent writes a `.mld` file. It can check and render a draft with `node tools
 
 ## Offline playback
 
-Download [melody-of-life.html](https://github.com/gg686-jkl/melody-of-life/releases/latest/download/melody-of-life.html) and open it in your browser. The player, four pieces and guide work offline. Your AI may still need a connection.
+Download [melody-of-life.html](https://github.com/gg686-jkl/melody-of-life/releases/latest/download/melody-of-life.html) and open it in your browser. The player, five pieces and guide work offline. Your AI may still need a connection.
 
 To build or host the player, see the [developer guide](../DEVELOPING.md).
 

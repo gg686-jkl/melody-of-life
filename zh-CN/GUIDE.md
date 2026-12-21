@@ -42,7 +42,7 @@
 
 ## 离线播放
 
-下载 [melody-of-life.html](https://github.com/gg686-jkl/melody-of-life/releases/latest/download/melody-of-life.html)，用浏览器打开。播放器、四首曲子和手册都能离线使用。你的 AI 可能仍需联网。
+下载 [melody-of-life.html](https://github.com/gg686-jkl/melody-of-life/releases/latest/download/melody-of-life.html)，用浏览器打开。播放器、五首曲子和手册都能离线使用。你的 AI 可能仍需联网。
 
 想自己搭建或修改播放器，请看[开发指南](DEVELOPING.md)。
 

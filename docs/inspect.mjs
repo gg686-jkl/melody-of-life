@@ -1437,7 +1437,7 @@ function compilePass(text, takeIn, varyOverride) {
     const num = (x, d, lo, hi) => { const n = parseFloat(x); return isFinite(n) ? clamp(n, lo, hi) : d; };
     const inst = take.swap[v.name] || v.inst;
     const sample = o.sample || null;
-    if (sample && !['upright', 'harp', 'glock', 'flute', 'cellos', 'violas', 'violins', 'bass', 'solo', 'ensemble', 'pizz', 'pipes', 'horns', 'cymbal', 'drum'].includes(sample)) {
+    if (sample && !['upright', 'harp', 'glock', 'flute', 'cellos', 'violas', 'violins', 'bass', 'solo', 'ensemble', 'pizz', 'spic', 'spics', 'pluck', 'pipes', 'horns', 'cymbal', 'drum'].includes(sample)) {
       warn(v.line, `Unknown recording "${sample}". Using synthesis.`);
     }
     return {
@@ -1753,7 +1753,7 @@ function makeParamReader(voices, params) {
 const PICTURE_KINDS = {
   view: [], sky: [], stars: ['n'], rain: ['n'], snow: ['n'], mist: ['y', 'h'],
   circle: ['x', 'y', 'r', 'r2'], rect: ['x', 'y', 'w', 'h', 'r'], line: null, path: ['x', 'y'],
-  water: ['y'], ridge: [], notes: [],
+  water: ['y'], ridge: [], notes: [], flock: [],
 };
 const PICTURE_SHAPES = ['light', 'star', 'dash', 'bird', 'ring', 'dot', 'leaf', 'thread'];
 const PICTURE_KEYS = {
@@ -1921,6 +1921,7 @@ function buildPicture(src, score, warn) {
       }
       if (hexes.length && !it.fill) it.fill = [[hexes[0]]];
     } else {
+      if (kind === 'flock' && words[0]) it.who = voicesOf(words[0], line);
       const want = PICTURE_KINDS[kind];
       want.forEach((k, i) => { if (nums[i] != null) it['p' + k] = nums[i]; });
       if (hexes.length && !it.fill) it.fill = [hexes.slice(0, 4)];
@@ -2029,8 +2030,8 @@ export function inspect(L, roots, args = process.argv.slice(2)) {
     if (rung.length) pedalHints.push(`  ~ ${v.name}: the pedal is still down when scene ${sc.index + 1} begins, so ${[...new Set(rung.map((s) => L.midiName(s.pts[0][1])))].slice(0, 6).join(' ')} ${rung.length > 1 ? 'ring' : 'rings'} on under it for ${(Math.max(...rung.map((s) => s.t + s.d)) - sc.t).toFixed(1)}s. End the scene before with unped if you don't want that.`);
   }
   // A note far from every recording is that recording stretched; count them.
-  const lowest = { upright: 21, solo: 55, violins: 55, violas: 48, cellos: 36, bass: 28, pizz: 28, ensemble: 28, flute: 60, harp: 28, glock: 60, pipes: 24, horns: 34 };
-  const rootsOf = (name) => name === 'ensemble' ? ['bass', 'cellos', 'violas', 'violins'].flatMap(rootsOf) : (name === 'pipes' ? [...(roots.pipes || []), ...(roots.plenum || [])] : ['cymbal', 'drum'].includes(name) ? [] : roots[name] || []).map((k) => Math.round(Number(k)));
+  const lowest = { upright: 21, solo: 55, violins: 55, violas: 48, cellos: 36, bass: 28, pizz: 28, ensemble: 28, flute: 60, harp: 28, glock: 60, pipes: 24, horns: 34, spic: 55, pluck: 55, spics: 28 };
+  const rootsOf = (name) => name === 'ensemble' ? ['bass', 'cellos', 'violas', 'violins'].flatMap(rootsOf) : name === 'spics' ? ['cbsp', 'vcsp', 'vasp', 'vnsp'].flatMap(rootsOf) : (name === 'pipes' ? [...(roots.pipes || []), ...(roots.plenum || [])] : ['cymbal', 'drum'].includes(name) ? [] : roots[name] || []).map((k) => Math.round(Number(k)));
   for (const v of c.voices) {
     const r = v.sample ? rootsOf(v.sample) : [];
     if (!r.length) continue;
@@ -2126,4 +2127,4 @@ export function inspect(L, roots, args = process.argv.slice(2)) {
   if (strict && (c.warnings.length || !c.sounds.length)) process.exitCode = 1;
 }
 
-inspect(globalThis.MelodyLanguage, {"bass":[28,30,31,34,36,38,40,42,44,45],"harp":[44.91,68.91,34.91,58.91,47.91,71.91,37.91,61.91,51.91,75.91,40.91,64.91,54.91],"flute":[69,72,76,81,84],"upright":[37,41,45,49,53,57,61,65,69,73,77,81],"upright2":[49,53,57,61,65,69,73,77,81],"violas":[48,50,52,55,59,62,65,69],"violins":[62,66,69,72,76,79],"glock":[84.1,79.1,91.1],"cellos":[43,47,50,53,57,60,64],"solo":[55,57,60,64,67,69,72,76,79,81,84,88],"strong":[55,57,60,64,67,69,72,76,79,81,84,88],"pizz":[28,30,31,34,36,38,40,42,44,45],"pipes":[36,42,48,54,60,66,72,78,84,90],"plenum":[24,30,36,42,48,54,60,66,72,78,84],"horns":[36,39,43,46,50,53,57,60,74,77],"brass":[36,39,43,46,50,53,57,60],"roll":[60],"crash":[60],"drum":[36],"drum2":[36]});
+inspect(globalThis.MelodyLanguage, {"bass":[28,30,31,34,36,38,40,42,44,45],"harp":[44.91,68.91,34.91,58.91,47.91,71.91,37.91,61.91,51.91,75.91,40.91,64.91,54.91],"flute":[69,72,76,81,84],"upright":[37,41,45,49,53,57,61,65,69,73,77,81],"upright2":[49,53,57,61,65,69,73,77,81],"violas":[48,50,52,55,59,62,65,69],"violins":[62,66,69,72,76,79],"glock":[84.1,79.1,91.1],"cellos":[43,47,50,53,57,60,64],"solo":[55,57,60,64,67,69,72,76,79,81,84,88],"strong":[55,57,60,64,67,69,72,76,79,81,84,88],"pizz":[28,30,31,34,36,38,40,42,44,45],"pipes":[36,42,48,54,60,66,72,78,84,90],"plenum":[24,30,36,42,48,54,60,66,72,78,84],"horns":[36,39,43,46,50,53,57,60,74,77],"brass":[36,39,43,46,50,53,57,60],"roll":[60],"crash":[60],"drum":[36],"drum2":[36],"cbsp":[28,30,31,34,36,38,40],"cbsp2":[28,30,31,34,36,38,40],"pluck":[55,57,60,64,67,69,72,76,79,81,88,93],"pluck2":[55,57,60,64,67,69,72,76,79,81,88,93],"pluck3":[55,57,60,64,67,69,72,76,79,81],"pluck4":[57,60,64,67,69,72,76,79,81],"spic":[55,57,60,64,67,69,72,76,79,81,84,88,91,93,96],"spic2":[55,57,60,64,67,69,72,76,79,81,84,88,91,93,96],"spic3":[55,57,60,64,67,69,72,76,79,81,84,88,91,93,96],"spic4":[55,57,60,64,67,69,72,76,79,81,84,88,91,93,96],"vasp":[52,55,59,62,65,69,72],"vasp2":[52,55,59,62,65,69,72],"vasp3":[52,55,59,62,65,69,72],"vcsp":[36,40,43,47,50,53,57,60],"vcsp2":[36,40,43,47,50,53,57,60],"vcsp3":[36,40,43,47,50,53,57,60],"vnsp":[62,66,69,72,76,79,83,86],"vnsp2":[62,66,69,72,76,79,83,86],"vnsp3":[62,66,69,72,76,79,83,86]});

@@ -19,7 +19,7 @@ cd melody-of-life
 node tools/build.mjs
 ```
 
-Now open `melody-of-life.html` in your browser. Double-clicking it is enough. That one file is the whole instrument: the player, the 25 recorded instruments, the four pieces and the guide. It works offline, and you can copy it anywhere.
+Now open `melody-of-life.html` in your browser. Double-clicking it is enough. That one file is the whole instrument: the player, the 25 recorded instruments, the five pieces and the guide. It works offline, and you can copy it anywhere.
 
 To run the website version instead:
 
@@ -62,13 +62,13 @@ src/prompts.js     the prompt copied to an AI (always English)
 src/i18n.js        the Chinese text for the main path
 src/shell.html     the page template; src/style.css is its look
 assets/            the recorded instruments (CC0, see assets/README.md)
-pieces/            the four scores
+pieces/            the five scores
 LANGUAGE.md        the score language, for people and AIs. It's built into the player too.
 tools/             build, tests, and tools for rendering and listening
 docs/              the built website, served by GitHub Pages
 ```
 
-`tools/build.mjs` puts everything into `src/shell.html`: the scripts in a fixed order, the styles, the license, `LANGUAGE.md` and the scores. The offline build embeds the recordings, which is why it's about 13 MB. The website build splits them into `docs/opening.json`, which covers what the four pieces need first, and `docs/orchestra.json` for everything else.
+`tools/build.mjs` puts everything into `src/shell.html`: the scripts in a fixed order, the styles, the license, `LANGUAGE.md` and the scores. The offline build embeds the recordings, which is why it's about 20 MB. The website build splits them into `docs/opening.json`, which covers what the five pieces need first, and `docs/orchestra.json` for everything else.
 
 Never edit `melody-of-life.html` or `docs/index.html` by hand. Every build overwrites them.
 
@@ -115,7 +115,7 @@ Only scores listed in `tools/program.json` get built into the player, and only i
 
 Because the public form drops the notes, the line a listener sees before a built-in piece plays comes from `tools/about.json`: a short inspiration per score, in English and optionally Chinese. A piece without an entry simply starts without one.
 
-`test-program.mjs` checks this repository's own page: four pieces, each with a card in `README.md` and a film in `docs/clips/` (`<name>.webp` and `<name>.mp4`). In your copy, add those or change that test.
+`test-program.mjs` checks this repository's own page: five pieces, each with a card in `README.md` and a film in `docs/clips/` (`<name>.webp` and `<name>.mp4`). In your copy, add those or change that test.
 
 ## Render and listen from the terminal
 

@@ -9,7 +9,7 @@ import { createRequire } from 'node:module';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
-const VERSION = '0.0.3';
+const VERSION = '0.0.4';
 
 const require = createRequire(import.meta.url);
 const L = require(path.join(root, 'src/language.js'));
@@ -36,7 +36,7 @@ const pieces = Object.keys(reviewed).map((f) => {
 
 const archive = [];
 if (problems) throw Error('Fix score warnings before publishing.');
-const bank = { ...require('../assets/chamber.json'), ...require('../assets/solo.json'), ...require('../assets/orchestra.json') };
+const bank = { ...require('../assets/chamber.json'), ...require('../assets/solo.json'), ...require('../assets/orchestra.json'), ...require('../assets/bows.json') };
 const roots = Object.fromEntries(Object.entries(bank).map(([name, rows]) => [name, Object.keys(rows).map(Number)]));
 const prefix = fs.existsSync(path.join(root, 'LICENSE.md')) ? '' : 'tools/release/';
 const license = read(prefix + 'LICENSE.md');

@@ -1,0 +1,231 @@
+melody: 1
+title: Ineffable
+by: GPT-Astra-6.3-high · recomposed by Claude Opus-5.5
+key: D major
+tempo: 108
+seed: 24
+room: cathedral 0.55
+players: together
+picture:
+  sky #fbf6ec #f6eedf #efe2cc
+  sky #f7ead6 #efd3b0 #dda47c from=scene7 fade=16
+  sky #0b0a14 #1d1020 #6d2417 from=scene10+0.5 fade=0.12
+  sky #e0a26c #eec08c #f3d3a6 from=scene13-0.4 fade=1.4
+  sky #fbf6ec #f6eedf #efe2cc from=scene13+1 fade=4
+  circle 960 450 195 fill=none stroke=#2a2521 width=9 alpha=0.10 turn=-90 trace=0>2 from=0 over=159.2 to=scene10+0.5 fade=0.1
+  circle 960 450 195 fill=none stroke=#2a2521 width=2.6 alpha=0.8 turn=-90 trace=0>2 from=0 over=159.2 to=scene10+0.5 fade=0.1
+  path 960 450 "M-25.5 -195 C-18.7 -208.6 -6.8 -210.3 0 -193.3 C6.8 -210.3 18.7 -208.6 25.5 -195" fill=none stroke=#1c4c86 width=4 turn=-150>870 from=scene2 over=141.4 to=scene10+0.5 fade=0.6
+  path 960 450 "M-30 -195 C-22 -211 -8 -213 0 -193 C8 -213 22 -211 30 -195" fill=none stroke=#d8391a width=4.6 turn=0>720 from=0 over=159.2 to=scene10+0.5 fade=0.1
+  circle 960 450 195 fill=none stroke=#ff9d3c width=16 alpha=0.28 glow=60 size=1>1.35 pulse=heart:0.4 from=scene10+0.5 to=scene13 fade=0.12
+  circle 960 450 195 fill=none stroke=#ffe2ac width=4.5 glow=26 size=1>1.35 from=scene10+0.5 to=scene13 fade=0.12
+  circle 960 450 195 fill=none stroke=#2a2521 width=2.6 alpha=0.55 from=scene13+1 fade=4
+  path 960 450 "M-25.5 -195 C-18.7 -208.6 -6.8 -210.3 0 -193.3 C6.8 -210.3 18.7 -208.6 25.5 -195" fill=none stroke=#1c4c86 width=4 turn=-12>78 from=scene13+1 fade=4
+  path 960 450 "M-30 -195 C-22 -211 -8 -213 0 -193 C8 -213 22 -211 30 -195" fill=none stroke=#d8391a width=4.6 turn=0>90 from=scene13+1 fade=4
+  path 800 330 "M-14 -3 C-9 -11 -3 -9 0 0 C3 -9 9 -11 14 -3 C8 -6 3 -4 0 4 C-3 -4 -8 -6 -14 -3 Z" fill=#f0a860 alpha=0.55 many=90 spread=2000,760 size=0.55 loose=0.6 drift=-34,-9 sway=10 from=scene10+0.5 to=scene13-1 fade=2
+  flock side loose=0.8 speed=90 size=0.95 fill=#4b4640 to=scene10+0.5 fade=0.1
+  flock side loose=0.8 speed=90 size=1 fill=#d9823f from=scene10+0.5 to=scene13 fade=0.1
+  flock chase loose=0 speed=90 size=2 fill=#1c4c86 stroke=#1672d6 to=scene10+0.5 fade=0.1
+  flock chase loose=0 speed=90 size=1.5 fill=#f0b46a from=scene10+0.5 to=scene13 fade=0.1
+  flock lead loose=0 speed=90 size=1.35 fill=#9a2c18 stroke=#e8401c to=scene10+0.5 fade=0.1
+  flock lead loose=0 speed=90 size=1.7 fill=#ffe9c4 stroke=#ff5a26 from=scene10+0.5 to=scene13+1 fade=0.1
+  flock lead loose=0 speed=90 size=1.35 fill=#1d1a17 stroke=#e8401c from=scene13+1 fade=1
+
+voice fire: violin sample=spic pan=-0.12 space=0.30 loose=0.05 color=#c8402f
+voice bow: violin sample=solo pan=0.02 space=0.42 vib=0.55 loose=0.05 color=#c8402f
+voice right: piano sample=upright pan=-0.22 space=0.45 loose=0.08 color=#c8402f
+voice chase: piano sample=upright pan=0.34 space=0.36 loose=0.07 color=#27517a
+voice left: piano sample=upright pan=-0.1 space=0.42 loose=0.08
+voice pluck: violin sample=pluck pan=-0.4 space=0.5
+voice bay: violin sample=violins pan=-0.3 space=0.55
+voice tide: viola sample=violas pan=0.22 space=0.5
+voice swell: cello sample=cellos pan=0.3 space=0.5
+voice ground: cello sample=bass pan=0.05 space=0.32
+voice engine: strings sample=spics pan=0.12 space=0.32
+voice horns: horn sample=horns pan=0.4 space=0.6
+voice organ: organ sample=pipes space=0.55
+voice glint: glass sample=glock pan=0.1 space=0.75
+voice heart: drum sample=drum space=0.5
+voice foam: cymbal sample=cymbal space=0.65
+
+phrase stones: F#5:2 E5 D5 C#5 | B4 A4 B4 C#5
+phrase nearer: D5:2 C#5 B4 A4 | G4 F#4 G4 E4
+phrase calling: A4:0.5 D5:1.5 | A5:1.5 B5:0.25 A5:0.25 | F#5:1.5 E5:0.25 D5:0.25 | C#5:1 A4:1 |
+       B4:0.5 D5:0.5 G5:1 | F#5:1.5 D5:0.5 | B5:1 A5:0.5 G5:0.5 | E5:1 C#5:0.5 A4:0.5
+phrase running: A5:1 F#5:0.5 G5 | A5:1 F#5:0.5 G5 | A5:0.5 A4 B4 C#5 | D5 E5 F#5 G5 |
+       F#5:1 D5:0.5 E5 | F#5:1 F#4:0.5 G4 | A4 B4 A4 G4 | A4 F#4 G4 A4
+phrase waves: D5:0.25! F#5 A5 F#5 D6 A5 F#5 D5 | C#5:0.25! E5 A5 E5 C#6 A5 E5 C#5 | B4:0.25! D5 F#5 D5 B5 F#5 D5 B4 | A4:0.25! C#5 F#5 C#5 A5 F#5 C#5 A4 |
+       G4:0.25! B4 D5 B4 G5 D5 B4 G4 | F#4:0.25! A4 D5 A4 F#5 D5 A4 F#4 | G4:0.25! B4 D5 G5 B5 G5 D5 B4 | A4:0.25! C#5 E5 A5 B5 C#6 D6 E6
+phrase capriccio: D5:0.75! D5:0.25 D5 F#5 E5 D5 | A5:0.75! A4:0.25 A4 C#5 B4 A4 | B4:0.75! B4:0.25 B4 D5 C#5 B4 | F#5:0.75! F#4:0.25 F#4 A4 G4 F#4 |
+       G5:0.75! G4:0.25 G4 B4 A4 G4 | F#5:0.75! D5:0.25 D5 F#5 E5 D5 | B5:0.75! G5:0.25 G5 B5 A5 G5 | A5:0.75! A5:0.25 A5 C#6 B5 A5
+phrase caprice-alone: B4:0.75! B4:0.25 B4 D5 C#5 B4 | F#5:0.75! F#4:0.25 F#4 A#4 G#4 F#4
+phrase caprice-fall: B5:0.75! B5:0.25 B5 C6 B5 A5 | G5:0.75! E5:0.25 E5 G5 F#5 E5 | A5:0.75! A5:0.25 A5 B5 A5 G5 | F#5:0.75! D5:0.25 D5 F#5 E5 D5 |
+       G5:0.75! C#5:0.25 C#5 E5 D5 C#5 | F#5:0.75! B4:0.25 B4 D5 C#5 B4 | G5:0.75! F5:0.25 F#4 F#5 E5 C#5
+phrase spark-up: B4:0.5! A4:0.125 B4 C#5 D5 E5 F#5 G5 A5 B5 C#6 D6 E6
+phrase hunt: F#6:0.25! E6 D6 C#6 D6 A5 F#5 A5 | E6:0.25! D6 C#6 B5 C#6 A5 E5 A5 | D6:0.25! C#6 B5 A5 B5 F#5 D5 F#5 | C#6:0.25! B5 A5 G5 A5 F#5 C#5 F#5 |
+       B5:0.25! A5 G5 F#5 G5 D5 B4 D5 | A5:0.25! G5 F#5 E5 F#5 D5 A4 D5 | B5:0.25! A5 G5 A5 B5 C#6 D6 B5 | C#6:0.25! B5 A5 B5 C#6 D6 E6 C#6
+phrase ricochet: D4:1/6 A4 F#5 D6! F#5 A4 D4 A4 F#5 D6 F#5 A4 | C#4:1/6 A4 E5 C#6! E5 A4 C#4 A4 E5 C#6 E5 A4 | B3:1/6 F#4 D5 B5! D5 F#4 B3 F#4 D5 B5 D5 F#4 | A3:1/6 F#4 C#5 A5! C#5 F#4 A3 F#4 C#5 A5 C#5 F#4 |
+       G3:1/6 D4 B4 G5! B4 D4 G3 D4 B4 G5 B4 D4 | A3:1/6 D4 A4 F#5! A4 D4 A3 D4 A4 F#5 A4 D4 | G3:1/6 D4 B4 G5! B4 D4 G3 D4 B4 G5 B4 D4 | A3:1/6 E4 C#5 A5! C#5 E4 A3 E4 C#5 A5 C#5 E4
+phrase wildfire: A4:0.125 B4 C#5 D5 E5 F#5 G5 A5 B5 C#6 D6 E6 F#6 G6 A6 G6 | E6:0.5! C#6 A5 E5 |
+       F#4:0.125 G4 A4 B4 C#5 D5 E5 F#5 G5 A5 B5 C#6 D6 E6 F#6 E6 | C#6:0.5! A5 F#5 C#5!
+phrase closer: G5:0.25 B5 D6 G6 F#6 D6 B5 G5 | F#5 A5 D6 F#6 E6 D6 A5 F#5
+phrase breath: G5:0.25 B5 A5 C#6 B5 D6 C#6 E6
+phrase same-note: C#6:0.25 E6 C#6 E6 A5:0.125 B5 C#6 D6 E6 F#6 G6 A6
+phrase rocking: ped D3:0.5 A3 D4 A3 | ped A2:0.5 E3 A3 E3 | ped B2:0.5 F#3 B3 F#3 | ped F#2:0.5 C#3 F#3 C#3 |
+       ped G2:0.5 D3 G3 D3 | ped D2:0.5 A2 D3 A2 | ped G2:0.5 D3 G3 D3 | ped A2:0.5 E3 A3 E3 unped
+phrase open-hand: ped D3:0.5 A3 D4 F#4 | ped A2:0.5 E3 A3 C#4 | ped B2:0.5 F#3 B3 D4 | ped F#2:0.5 C#3 F#3 A3 |
+       ped G2:0.5 D3 G3 B3 | ped D2:0.5 A2 D3 F#3 | ped G2:0.5 D3 G3 B3 | ped A2:0.5 E3 A3 C#4 unped
+phrase ground: D3:2 A2 B2 F#2 | G2 D2 G2 A2
+phrase deep-ground: D2:2 A1 B1 F#1 | G1 D2 G1 A1
+phrase pulse: D3:0.5 D3 D3 D3 | A2:0.5 A2 A2 A2 | B2:0.5 B2 B2 B2 | F#2:0.5 F#2 F#2 F#2 |
+       G2:0.5 G2 G2 G2 | D2:0.5 D2 D2 D2 | G2:0.5 G2 G2 G2 | A2:0.5 A2 A2 A2
+phrase gallop: [D3 A3]:0.75 [D3 A3]:0.25 [D3 A3 F#4]:0.5 [D3 A3 F#4]:0.5 | [A2 E3]:0.75 [A2 E3]:0.25 [A2 E3 C#4]:0.5 [A2 E3 C#4]:0.5 | [B2 F#3]:0.75 [B2 F#3]:0.25 [B2 F#3 D4]:0.5 [B2 F#3 D4]:0.5 | [F#2 C#3]:0.75 [F#2 C#3]:0.25 [F#2 C#3 A3]:0.5 [F#2 C#3 A3]:0.5 |
+       [G2 D3]:0.75 [G2 D3]:0.25 [G2 D3 B3]:0.5 [G2 D3 B3]:0.5 | [D2 A2]:0.75 [D2 A2]:0.25 [D2 A2 F#3]:0.5 [D2 A2 F#3]:0.5 | [G2 D3]:0.75 [G2 D3]:0.25 [G2 D3 B3]:0.5 [G2 D3 B3]:0.5 | [A2 E3]:0.75 [A2 E3]:0.25 [A2 E3 C#4]:0.5 [A2 E3 C#4]:0.5
+phrase engine: D3:0.25! D3:0.25 A3:0.25 D3:0.25 F#4:0.25 D3:0.25 A3:0.25 D3:0.25 | A2:0.25! A2:0.25 E3:0.25 A2:0.25 C#4:0.25 A2:0.25 E3:0.25 A2:0.25 | B2:0.25! B2:0.25 F#3:0.25 B2:0.25 D4:0.25 B2:0.25 F#3:0.25 B2:0.25 | F#2:0.25! F#2:0.25 C#3:0.25 F#2:0.25 A3:0.25 F#2:0.25 C#3:0.25 F#2:0.25 |
+       G2:0.25! G2:0.25 D3:0.25 G2:0.25 B3:0.25 G2:0.25 D3:0.25 G2:0.25 | D2:0.25! D2:0.25 A2:0.25 D2:0.25 F#3:0.25 D2:0.25 A2:0.25 D2:0.25 | G2:0.25! G2:0.25 D3:0.25 G2:0.25 B3:0.25 G2:0.25 D3:0.25 G2:0.25 | A2:0.25! A2:0.25 E3:0.25 A2:0.25 C#4:0.25 A2:0.25 E3:0.25 A2:0.25
+
+scene "1" tempo=108 lead=right
+  right: vol=1.397 mp stones
+  left: vol=0.742 p D3:1 A3 A2 E3 B2 F#3 F#2 C#3 | G2 D3 D2 A2 G2 D3 A2 E3
+
+scene "2" tempo=108 lead=bow
+  bow: vol=0.759 mf A4:0.5 D5:1.5 | ( A5:1.5(mf bloom) B5:0.25 A5:0.25 ) | ( F#5:1.5 E5:0.25 D5:0.25 ) | ( C#5:1 A4:1 ) |
+       ( B4:0.5 D5:0.5 G5:1 ) | ( F#5:1.5 D5:0.5 ) | ( B5:1 A5:0.5 G5:0.5 ) | ( E5:1 C#5:0.5 A4:0.5 )
+  right: vol=0.569 p nearer
+  chase: vol=0.624 mp stones(-12)
+  left: vol=0.229 p rocking
+
+scene "3" tempo=110 lead=bow
+  bow: vol=0.767 mf A5:1 F#5:0.5 G5 | A5:1 F#5:0.5 G5 | ( A5:0.5 A4 ) ( B4 C#5 ) | ( D5 E5 ) ( F#5 G5 ) |
+       F#5:1 D5:0.5 E5 | F#5:1 F#4:0.5 G4 | ( A4 B4 ) ( A4 G4 ) | ( A4 F#4 ) ( G4 A4 )
+  fire: vol=0.531 mp running
+  chase: vol=0.484 mp calling(-12)
+  tide: vol=0.902 p stones(-12)
+  left: vol=0.231 p open-hand
+  ground: vol=0.507 p ground
+  pluck: vol=0.531 p _:0.5 D5 _ A5 | _ C#5 _ A5 | _ B4 _ F#5 | _ C#5 _ F#5 | _ D5 _ G5 | _ D5 _ F#5 | _ D5 _ G5 | _ E5 _ A5
+
+scene "4" tempo=114 lead=fire
+  fire: vol=0.631 mp < waves(first 32) mf < waves(last 32) f
+  bow: vol=0.759 p nearer(+12)
+  chase: vol=0.507 mp running(-12)
+  tide: vol=0.832 mp calling(-12)
+  left: vol=0.17 mp open-hand
+  ground: vol=0.468 mp ground
+  engine: vol=0.543 p pulse
+
+scene "5" tempo=118 lead=fire
+  fire: vol=0.716 f capriccio
+  chase: vol=0.376 mp waves(-12)
+  tide: vol=1.047 mp running(-12)
+  left: vol=0.162 mf open-hand
+  ground: vol=0.49 mf ground
+  engine: vol=0.462 mp gallop
+  heart: vol=0.776 _:8 p C2:2 C2 mp C2 C2
+  foam: vol=0.501 _:12 p C4:4
+
+scene "6" tempo=116 lead=fire+pluck
+  fire: vol=0.717 mf caprice-alone(first 6) F#5:0.75 F#4:0.25 F#4 A#4 G#4 F#4 _:4 |
+       f caprice-fall | ff spark-up
+  pluck: vol=0.732 _:4 mp caprice-alone(first 6) F#5:1! F#4:0.5 _:0.5 | _:16
+  engine: vol=0.339 _:8 mf B2:0.5 [B3 D#4 A4] B2 [B3 D#4 A4] | E3 [B3 E4 G4] E3 [B3 E4 G4] | A2 [A3 C#4 G4] A2 [A3 C#4 G4] | D3 [A3 D4 F#4] D3 [A3 D4 F#4] |
+       f G2 [C#4 E4 G4] G2 [C#4 E4 G4] | F#2 [B3 D4 F#4] F#2 [B3 D4 F#4] | G2 [B3 E4 G4] F#2 [A#3 C#4 E4] | ff [B2 F#3 D4]:0.5! _:1.5
+  chase: vol=0.462 _:8 mp B3:1 A3 | G3 B3 | A3 C#4 | D4 A3 | mf G3 E4 | D4 B3 | E4 C#4 | B3:0.5! _:1.5
+  ground: vol=0.421 _:8 mf B1:2 E2 A1 D2 | f G2 F#2 G2:1 F#2 B1:2
+  heart: vol=0.501 _:8 mp C2:2 C2 C2 C2 | mf C2 C2 C2 f C2:1! _:1
+  foam: vol=0.55 _:18 mp C4:6
+
+scene "7" tempo=120 lead=fire
+  fire: vol=0.724 mf < hunt(first 32) f < hunt(last 32) ff
+  chase: vol=0.376 _:8 f hunt(-12, first 32)
+  horns: vol=0.556 mf [D4 F#4]:1 [D4 F#4]:0.5 [D4 F#4]:0.5 | [A3 E4]:2 | [B3 F#4]:1 [B3 F#4]:0.5 [B3 F#4]:0.5 | [A3 F#4]:2 |
+       [B3 D4]:1 [B3 D4]:0.5 [B3 D4]:0.5 | [A3 F#4]:2 | [B3 G4]:1 [B3 G4]:0.5 [B3 G4]:0.5 | [C#4 E4]:2
+  engine: vol=0.457 mp gallop
+  left: vol=0.217 mf open-hand(first 16)
+  ground: vol=0.495 mf ground
+  heart: vol=0.575 mp C2:2 C2 C2 C2 | mf C2 C2 C2 C2
+  foam: vol=0.385 f C4:1!
+
+scene "8" tempo=122 lead=fire
+  fire: vol=0.691 mf < ricochet(first 48) f < ricochet(last 48) ff
+  chase: vol=0.412 _:4 mf < ricochet(first 72) f
+  bay: vol=1.109 f stones
+  horns: vol=0.468 mf nearer(-12)
+  engine: vol=0.288 mf engine
+  ground: vol=0.407 f deep-ground
+  heart: vol=0.436 mf { C2:1! p C2 mf }*4 f { C2:1! mp C2 f }*4
+  foam: vol=0.412 _:12 mp C4:4
+
+scene "9" tempo=124 lead=fire
+  fire: vol=0.668 ff wildfire | closer | breath | same-note
+  chase: vol=0.437 _:2 f wildfire(-12, first 36) _:1 closer(-12, first 12) _:0.5 breath(-12, first 6) | ff same-note(-12)
+  bay: vol=0.741 f A5:2 C#6 A5 A5 | B5 A5 [B4 G5]:2 [C#5 E5]:1.5(cut) _:0.5
+  horns: vol=0.437 f F#4:2 E4 D4 C#4 | [B3 D4] [A3 D4] [B3 D4] [C#4 G4]:1.5(cut) _:0.5
+  engine: vol=0.266 f engine(first 32) ff { G2:0.25! G3 D3 G3 }*2 { D3:0.25! D3 A3 D3 }*2 { G2:0.25! G3 B3 G3 }*2 { A2:0.25! A3 E3 A3 } A2:0.25! _:0.75
+  ground: vol=0.416 f deep-ground
+  organ: vol=0.324 mf [A2 A3]:15.5(p<f cut) _:0.5
+  heart: vol=0.347 f { C2:1 mf C2 f }*4 { C2:0.5! mf C2 f }*4 { C2:0.25! C2 C2 C2 }*2 ff { C2:0.25! }*4 _:1
+  foam: vol=0.822 _:8 f C4:7.5(cut) _:0.5
+
+scene "10" tempo=120 lead=bow+right
+  bow: vol=1.644 _:1 ff A4:1 D5:3(ff bloom) | ( A5:3(ff bloom) B5:0.5 A5:0.5 ) | ( F#5:3 E5:0.5 D5:0.5 ) | ( C#5:2 A4:2 ) |
+       ( B4:1 D5:1 G5:2 ) | ( F#5:3 D5:1 ) | ( B5:2(wide) A5:1 G5:1 ) | ( E5:2 D#5:1 F#5:1 )
+  right: vol=0.733 _:1 ff [A3 A4]:1 [D4 D5]:3 | [A4 A5]:3 [B4 B5]:0.5 [A4 A5]:0.5 | [F#4 F#5]:3 [E4 E5]:0.5 [D4 D5]:0.5 | [C#4 C#5]:2 [A3 A4]:2 |
+       [B3 B4]:1 [D4 D5]:1 [G4 G5]:2 | [F#4 F#5]:3 [D4 D5]:1 | [B4 B5]:2 [A4 A5]:1 [G4 G5]:1 | [E4 E5]:2 [D#4 D#5]:1 [F#4 F#5]:1
+  bay: vol=1.084 _:1 f F#5:4 E5 D5 C#5 | B4 A4 B4 C#5:2 D#5:2
+  tide: vol=0.785 _:1 f D4:4 C#4 B3 A3 | G3 F#3 G3 E4:2 F#4:2
+  horns: vol=0.891 _:1 f F#4:4 E4 D4 C#4 | B3 A3 B3 C#4:2 D#4:2
+  swell: vol=0.661 _:1 f D3:4 A2 B2 F#2 | G2 D2 G2 A2:2 B2:2
+  organ: vol=0.359 _:1 f [D2 A2 F#3 D4]:4 [A1 E2 C#3 A3] [B1 F#2 D3 B3] [F#1 C#2 A2 F#3] | [G1 D2 B2 G3] [D2 A2 F#3] [G1 D2 B2 G3] [A1 E2 C#3 A3]:2 [B1 F#2 D#3 B3]:2
+  ground: vol=0.823 _:1 f D2:4 A1 B1 F#1 | G1 D2 G1 A1:2 B1:2
+  chase: vol=0.232 _:1 f ped D3:0.25 A3 D4 F#4 A4 D5 F#5 D5 A4 D5 F#5 D5 A4 F#4 D4 A3 | ped A2:0.25 E3 A3 C#4 E4 A4 C#5 A4 E5 A4 C#5 A4 E4 C#4 A3 E3 |
+       ped B2:0.25 F#3 B3 D4 F#4 B4 D5 B4 F#5 B4 D5 B4 F#4 D4 B3 F#3 | ped F#2:0.25 C#3 F#3 A3 C#4 F#4 A4 F#4 C#5 F#4 A4 F#4 C#4 A3 F#3 C#3 |
+       ped G2:0.25 D3 G3 B3 D4 G4 B4 G4 D5 G4 B4 G4 D4 B3 G3 D3 | ped D2:0.25 A2 D3 F#3 A3 D4 F#4 D4 A4 D4 F#4 D4 A3 F#3 D3 A2 |
+       ped G2:0.25 D3 G3 B3 D4 G4 B4 G4 D5 G4 B4 G4 D4 B3 G3 D3 | ped A2:0.25 E3 A3 C#4 E4 A4 C#5 A4 ped B2 F#3 B3 D#4 F#4 B4 D#5 B4 unped
+  engine: vol=0.412 _:1 mf { [D3 A3]:0.5! D3:0.25 D3 [A3 F#4]:0.5 D3:0.25 D3 }*2 | { [A2 E3]:0.5! A2:0.25 A2 [E3 C#4]:0.5 A2:0.25 A2 }*2 |
+       { [B2 F#3]:0.5! B2:0.25 B2 [F#3 D4]:0.5 B2:0.25 B2 }*2 | { [F#2 C#3]:0.5! F#2:0.25 F#2 [C#3 A3]:0.5 F#2:0.25 F#2 }*2 |
+       { [G2 D3]:0.5! G2:0.25 G2 [D3 B3]:0.5 G2:0.25 G2 }*2 | { [D2 A2]:0.5! D2:0.25 D2 [A2 F#3]:0.5 D2:0.25 D2 }*2 |
+       { [G2 D3]:0.5! G2:0.25 G2 [D3 B3]:0.5 G2:0.25 G2 }*2 | { [A2 E3]:0.5! A2:0.25 A2 [E3 C#4]:0.5 A2:0.25 A2 } { [B2 F#3]:0.5! B2:0.25 B2 [F#3 D#4]:0.5 B2:0.25 B2 }
+  heart: vol=0.822 _:1 ff C2:3! mf C2:0.5 C2:0.5 | f C2:3! mf C2:0.5 C2 | f C2:3! mf C2:0.5 C2 | f C2:3! mf C2:0.5 C2 |
+       f C2:3! mf C2:0.5 C2 | f C2:3! mf C2:0.5 C2 | f C2:2! C2:1 C2 | f C2:0.5! C2 C2 C2 ff C2:0.25 C2 C2 C2 C2 C2 C2 C2
+  glint: vol=0.355 _:1 f F#6:4 E6 D6 C#6 | B5 A5 B5 C#6:2 D#6
+  foam: vol=1.035 _:1 ff C4:4! _:20 mf C4:8
+
+scene "11" tempo=126 key=E-major lead=bow+fire
+  bow: vol=1.607 ff B4:0.5 E5:1.5 | ( B5:1.5(ff bloom) C#6:0.25 B5:0.25 ) | ( G#5:1.5 F#5:0.25 E5:0.25 ) | ( D#5:1 B4:1 ) |
+       ( C#5:0.5 E5:0.5 A5:1 ) | ( G#5:1.5 E5:0.5 ) | ( C#6:1 B5:0.5 A5:0.5 ) | ( F#5:1 D#5:0.5 B4:0.5 )
+  bay: vol=1.552 f calling(+2)
+  right: vol=0.485 f running(+2)
+  fire: vol=0.785 f waves(+2)
+  chase: vol=0.209 f waves(-10)
+  horns: vol=1.175 f stones(-10)
+  tide: vol=1.023 f nearer(-10)
+  engine: vol=0.407 f gallop(+2)
+  swell: vol=0.733 f ground(+2)
+  ground: vol=1.035 f deep-ground(+2)
+  organ: vol=0.417 f [E2 B2 G#3]:2 [B1 F#2 D#3] [C#2 G#2 E3] [G#1 D#2 B2] | [A1 E2 C#3] [E2 B2 G#3] [A1 E2 C#3] [B1 F#2 D#3]
+  heart: vol=0.7 ff C2:1.5! mf C2:0.5 { f C2:1.5! mf C2:0.5 }*6 ff C2:0.5! C2 C2 C2
+  glint: vol=0.254 f stones(+14)
+  foam: vol=0.603 ff C4:2! _:8 mf C4:6
+
+scene "12" tempo=128 key=E-major lead=fire+right
+  fire: vol=1.047 ff capriccio(+2, first 36) | C#6:0.75 A5:0.25 A5 C#6 B5 A5 | B5:0.75 B5:0.25 B5 D#6 C#6 B5 |
+       E6:0.5! E6:0.125 D#6 C#6 B5 A5 G#5 F#5 E5 D#5 C#5 B4 A4 G#4 F#4 E4 D#4 E4:1! _:1
+  right: vol=0.596 ff capriccio(+2, first 36) | C#6:0.75 A5:0.25 A5 C#6 B5 A5 | B5:0.75 B5:0.25 B5 D#6 C#6 B5 |
+       [E5 G#5 E6]:0.5! E6:0.125 D#6 C#6 B5 A5 G#5 F#5 E5 D#5 C#5 B4 A4 G#4 F#4 E4 D#4 [E3 B3 E4]:1! _:1
+  chase: vol=0.266 f waves(-10) | [E2 E3]:0.5! E5:0.125 D#5 C#5 B4 A4 G#4 F#4 E4 D#4 C#4 B3 A3 G#3 F#3 E3 D#3 [E2 E3]:1! _:1
+  bow: vol=1.334 ff G#5:2 B5 G#5 B5 | C#6 B5 C#6 D#6 | E6:0.5! _:3.5
+  bay: vol=1.589 ff stones(+2) [G#5 E6]:0.5! _:3.5
+  tide: vol=1.259 f nearer(-10) [B4 E5]:0.5! _:3.5
+  horns: vol=1.148 ff stones(-10) [E4 G#4]:0.5! _:2 [E3 E4]:1! _:0.5
+  engine: vol=0.432 ff gallop(+2) [E2 B2 G#3]:0.5! _:2 [E2 E3]:1! _:0.5
+  swell: vol=0.945 f ground(+2) E2:0.5! _:2 E2:1! _:0.5
+  ground: vol=1.303 f deep-ground(+2) E1:0.5! _:2 E1:1! _:0.5
+  organ: vol=0.544 f [E2 B2 G#3]:2 [B1 F#2 D#3] [C#2 G#2 E3] [G#1 D#2 B2] | [A1 E2 C#3] [E2 B2 G#3] [A1 E2 C#3] [B1 F#2 D#3] | [E1 E2 B2]:0.5(cut) _:2 [E1 B1 E2]:1(cut) _:0.5
+  heart: vol=0.75 { ff C2:0.75! C2:0.25 f C2:0.5 C2 }*8 | ff C2:0.5! _:2 C2:1! _:0.5
+  glint: vol=0.263 ff stones(+14) E6:0.5! _:3.5
+  foam: vol=0.891 ff C4:2! _:6 f C4:8 | ff C4:0.5! _:3.5
+
+scene "13" tempo=92 key=E-major lead=right+bow
+  right: vol=1.412 _:1.5 p stones(+2) ped [E4 B4 E5]:5 unped
+  bow: vol=1.552 _:1.5 p ( G#5:2(p bloom) F#5 ) ( E5 D#5 ) ( C#5 B4 ) ( C#5 D#5:2(p>pp) ) E5:5(p>ppp bloom)
+  left: vol=0.452 _:1.5 p E3:1 B3 B2 F#3 C#3 G#3 G#2 D#3 | A2 E3 E2 B2 A2 E3 B2 F#3 ped E2:0.5 B2 E3 G#3:3.5 unped

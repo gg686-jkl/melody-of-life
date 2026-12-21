@@ -8,4 +8,8 @@ Each bank maps root MIDI pitches to base64 Ogg Vorbis recordings at 32 kHz. The 
 
 `solo.json` uses the same CC0 source and revision. It adds the Solo Violin Arco Vib soft and forte takes and Solo Contrabass Pizz v1 rr1. Each violin entry includes the original pitch deviations in cents, sampled every 10 ms. Playback uses this contour to follow changes in bow expression. The recorded pitch is already in the audio, so the engine only applies the difference needed for the requested vibrato.
 
+`orchestra.json` uses the same CC0 source and revision. It adds a pipe organ (quiet and full stops, recorded by Simon Dalzell of Ivy Audio), a French horn at two strengths, a suspended cymbal roll, crash cymbals and a bass drum. Every recording starts where the sound really begins, at a similar level.
+
+`bows.json` uses the same CC0 source and revision. It adds short bow strokes: Solo Violin Spiccato and Pizzicato, and the spiccato takes of the violin, viola, cello and contrabass sections. Soft and loud takes and two different strokes are kept, so a fast run does not repeat one recording. Every recording begins where the bow bites and is levelled by its first fifth of a second.
+
 No samples need to be downloaded to use the checked-in banks.

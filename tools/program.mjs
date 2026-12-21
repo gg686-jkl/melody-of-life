@@ -1,4 +1,4 @@
-// The four public arrangements are deliberately narrow. This isn't a general
+// The public arrangements are deliberately narrow. This isn't a general
 // anonymizer. Only exact, reviewed results may enter the distributed player.
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';

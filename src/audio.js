@@ -242,7 +242,19 @@ const SPEAK = {
   pizz: { 28: [0, -0.9, -10], 30: [0, -0.6, -20], 31: [0, 0.1, -13], 34: [0, -2, 4], 36: [0, -2.1, -18], 38: [0, -3.8, 7], 40: [0, -0.2, -10], 42: [0, -0.2, 0], 44: [0, -0.2, 0], 45: [0, -0.8, 8] },
 };
 
-const struckBanks = new Set(['harp', 'upright', 'upright2', 'glock', 'pizz', 'crash', 'drum', 'drum2', 'roll']);
+const struckBanks = new Set(['harp', 'upright', 'upright2', 'glock', 'pizz', 'crash', 'drum', 'drum2', 'roll',
+  ...['spic', 'pluck'].flatMap((b) => [b, b + '2', b + '3', b + '4']), ...['cbsp', 'vcsp', 'vasp', 'vnsp'].flatMap((b) => [b, b + '2', b + '3']), 'spics']);
+// Short bows are played down, up, down, up: two recordings of every note take turns, so a fast
+// repeated note never sounds like a machine. Softer notes have recordings of their own.
+const SHORT = { spic: 2.7, pluck: 1.05, spics: 1.6 };   // a short note carries less than a long one
+const bowTurn = new WeakMap();
+const shortSection = (pitch) => pitch < 41 ? 'cbsp' : pitch < 54 ? 'vcsp' : pitch < 65 ? 'vasp' : 'vnsp';
+function shortBow(name, sound, i, pitch) {
+  const up = ((bowTurn.get(sound) || 0) + i) % 2, soft = sound.vel < 0.4;
+  if (name !== 'spics') return name + (soft ? (up ? '4' : '3') : up ? '2' : '');
+  const section = shortSection(pitch);
+  return section + (soft && section !== 'cbsp' ? '3' : up ? '2' : '');
+}
 // Strokes without a pitch play at their own speed, whatever note is written.
 const unpitched = new Set(['roll', 'crash', 'drum', 'drum2']);
 // The recorded cymbal roll is loudest here, so a held note can swell into its own end.
@@ -288,6 +300,7 @@ function sampleKey(name, sound, i) {
   if (name === 'drum' && sound.vel > 0.63) bank = 'drum2';
   if (name === 'ensemble') bank = sectionFor(pitch);
   if (name === 'upright' && sound.vel > 0.49 && pitch >= 49) bank = 'upright2';
+  if (name === 'spic' || name === 'pluck' || name === 'spics') bank = shortBow(name, sound, i, pitch);
   if (name === 'solo') {
     const end = sound.pts[i + 1]?.[0] ?? sound.d;
     if (Math.max(at(sound.amp, t), at(sound.amp, (t + end) * 0.5)) > 0.48) bank = 'strong';
@@ -309,10 +322,16 @@ async function decodeNote(ctx, {bank, midi}) {
 
 async function prepare(ctx, c, live = false) {
   if (!root.MOL_BANK) return;
-  const needed = new Map();
+  const needed = new Map(), bows = new Map();
   for (const s of c.sounds) {
     const v = c.voices[s.v];
     if (!v.sample || v.written !== s.inst) continue;
+    if (v.sample === 'spic' || v.sample === 'pluck' || v.sample === 'spics') {
+      // Notes of one chord share a bow stroke.
+      const last = bows.get(s.v) || { t: -1, n: 0 };
+      if (s.t - last.t > 0.02) { last.n++; last.t = s.t; }
+      bows.set(s.v, last); bowTurn.set(s, last.n);
+    }
     for (const key of sampleLayers(v.sample, s).flat()) {
       if (key && !needed.has(key.id)) needed.set(key.id, { ...key, first: s.t });
     }
@@ -462,7 +481,7 @@ function recorded(E, s, when, off, output, name, layers) {
       const share = !OPENS[name] ? 1 : layer ? Math.sin(opening(v) * Math.PI / 2) : name === 'horns' ? Math.cos(opening(v) * Math.PI / 2) : 1 - 0.45 * opening(v);
       const fade = clamp((duration - x) / release, 0, 1);
       const rise = clamp((x - elapsed) / (elapsed ? 0.018 : attack), 0, 1);
-      env[j] = (struck ? 1.15 * v ** 1.25 : 0.78 * v) * Math.sin(rise * Math.PI / 2)
+      env[j] = (struck ? 1.15 * v ** 1.25 * (SHORT[name] || 1) : 0.78 * v) * Math.sin(rise * Math.PI / 2)
         * (struck ? fade ** 2 : Math.sin(fade * Math.PI / 2)) * share * lift;
     }
     curve(gain.gain, env, start, duration - elapsed);

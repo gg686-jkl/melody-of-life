@@ -434,7 +434,7 @@ class View {
     const look = this.lookAt(t);
     const loud = opts.loudness != null ? opts.loudness : this.loudness(t);
     const world = this.world();
-    if (world === 'picture') return this.painter.draw(this.cv, g, W, H, t);
+    if (world === 'picture') return this.painter.draw(this.cv, g, W, H, t, (F) => this.drawFlock(t, opts, F || {}));
     if (world === 'paper') return this.drawPaper(t, look, loud, opts);
     if (world === 'water') return this.drawWater(t, look, loud, opts);
     if (world === 'lights') return this.drawLights(t, look, loud, opts);
@@ -720,16 +720,33 @@ class View {
     wash.addColorStop(1, css(look.glow, 0.02));
     g.fillStyle = wash;
     g.fillRect(0, 0, W, H);
+    this.drawFlock(t, opts);
+  }
+
+  // F comes from a flock line in the composer's own picture: which voices, which ink, how close.
+  drawFlock(t, opts, F = null) {
+    const g = this.g, W = this.W, H = this.H, dpr = this.dpr;
     if (!this.c) return;
+    const own = F || {}, ink = own.ink || INK, veil = own.alpha == null ? 1 : own.alpha, grow = own.size == null ? 1 : own.size;
+    const hot = own.hot || RED, warms = (s) => s.lead || !!own.hot;
 
     const u = Math.min(W, H) / 1080;
-    const pps = W / 25, lookAhead = 6.5, lookBack = W / (pps * 0.70) + 2;
+    const pps = own.speed ? (W * own.speed) / 1600 : W / 25, lookAhead = 6.5, lookBack = W / (pps * 0.70) + 2;
+    const skip = (s) => F && (s.inst === 'tick' || s.inst === 'drum' || s.inst === 'cymbal' || (F.member && !F.member(s)));
+    // loose=0 keeps a flock in formation: every note exactly at its moment, quick notes as smaller birds.
+    const close = own.loose == null ? 0 : 1 - clamp(own.loose, 0, 1);
+    const depth = (s) => {
+      const d = this.depthOf(s);
+      if (close) { d.anchor += (0.62 * W - d.anchor) * close; d.speedMul += (1 - d.speedMul) * close; }
+      return d;
+    };
+    const quick = (d) => (close ? 1 - close * (1 - clamp(Math.sqrt(d / 0.5), 0.4, 1)) : 1);
     const edge = (x) => clamp(x / (W * 0.12), 0, 1);
     const S = this.short;
     const heads = [];
 
     // At each turn of the scene, a few far birds cross the top of the page.
-    for (const cm of this.comets) {
+    if (!own.second) for (const cm of this.comets) {
       const rel = t - cm.t, dur = 7.5;
       if (rel < 0 || rel > dur) continue;
       const p = rel / dur, fade = Math.sin(Math.PI * p);
@@ -737,20 +754,20 @@ class View {
       for (let k = 0; k < 6; k++) {
         const side = k % 2 ? 1 : -1, row = Math.ceil(k / 2);
         inkBird(g, x0 + row * 26 * u, y0 + side * row * 13 * u, (10 + hash(k * 3.1 + cm.t) * 4) * u,
-          1 + 0.5 * Math.sin(t * 9 + k * 1.7), 0, 0, INK, 0.4 * fade);
+          1 + 0.5 * Math.sin(t * 9 + k * 1.7), 0, 0, ink, 0.4 * fade * veil);
       }
     }
 
-    const birdOf = (s) => {
+    const birdOf = (s, d = s.d) => {
       const h1 = hash(s.id * 3.71 + 0.5), h2 = hash(s.id * 1.93 + 2.1), h3 = hash(s.id * 7.17 + 4.3);
       return {
-        size: (s.lead ? 46 + 18 * s.vel : 16 + 22 * s.vel) * u * (0.9 + 0.2 * h1),
+        size: (s.lead ? 46 + 18 * s.vel : 16 + 22 * s.vel) * u * (0.9 + 0.2 * h1) * grow * quick(d),
         tilt: (h2 - 0.5) * (s.lead ? 0.32 : 0.6),
         skew: (h3 - 0.5) * 0.36,
         shape: 0.78 + 0.5 * h1,
         flap: 0.42 + 0.22 * h2,
         off: (h3 - 0.5) * H * 0.16,
-        ink: (s.lead ? 0.95 : 0.42 + 0.6 * s.vel),
+        ink: (s.lead ? 0.95 : own.ink ? 0.62 + 0.36 * s.vel : 0.42 + 0.6 * s.vel) * veil,
       };
     };
     const wing = (b, s) => Math.sin((2 * Math.PI * t) / b.flap + s.id);
@@ -758,10 +775,11 @@ class View {
     // 1 · Birds on their way: small and far, flapping, landing where their note will sound.
     for (let i = lowerBound(S, t + 0.001); i < S.length && S[i].t <= t + lookAhead; i++) {
       const s = S[i];
+      if (skip(s)) continue;
       const kind = KIND[s.fam];
       if (this.hidden(s) || kind === 'room' || kind === 'haze') continue;
       const dt = s.t - t;
-      const { anchor, speedMul } = this.depthOf(s);
+      const { anchor, speedMul } = depth(s);
       const x = anchor + dt * pps * speedMul;
       if (x > W + 60 * dpr) continue;
       const b = birdOf(s);
@@ -769,18 +787,19 @@ class View {
       const fadeIn = clamp((lookAhead - dt) / 2.2, 0, 1);
       const y = this.y(s.pts[0][1]) + b.off * (1 - near);
       inkBird(g, x, y, b.size * (0.35 + 0.65 * near), b.shape * (1 + 0.6 * wing(b, s)), b.skew,
-        b.tilt * near - 0.12 * (1 - near), INK, fadeIn * (0.1 + (b.ink * edge(x) - 0.1) * near * near));
+        b.tilt * near - 0.12 * (1 - near), ink, fadeIn * (0.1 * veil + (b.ink * edge(x) - 0.1 * veil) * near * near));
     }
 
     // 2 · The flock: everything already heard, the side voices first so the tune sits on top.
     const from = lowerBound(S, t - lookBack - this.maxD);
     const drawNote = (s) => {
+      if (skip(s)) return;
       const kind = KIND[s.fam];
       if (kind === 'room') return;
       const rel = t - s.t;
       if (rel < 0) return;
       const dim = this.hidden(s) ? 0.14 : 1;
-      const { anchor, speedMul } = this.depthOf(s);
+      const { anchor, speedMul } = depth(s);
       const sp = pps * speedMul;
       const end = s.t + s.d;
 
@@ -790,7 +809,7 @@ class View {
         if (tEnd <= t0) return;
         const fadeT = t > end ? Math.exp(-(t - end) / 0.6) : 1;
         const lv = this.level(s, Math.min(rel, s.d));
-        g.strokeStyle = css(INK, (0.08 + 0.12 * lv) * dim * fadeT);
+        g.strokeStyle = css(ink, (0.08 + 0.12 * lv) * dim * fadeT * veil);
         g.lineWidth = 0.8 * u;
         g.lineCap = g.lineJoin = 'round';
         g.beginPath();
@@ -812,7 +831,7 @@ class View {
           const t0 = Math.max(s.t, t - lookBack);
           const step = (3 * dpr) / sp, n = Math.min(400, Math.ceil((tEnd - t0) / step) + 1);
           const xa = anchor - (t - t0) * sp;
-          g.strokeStyle = css(s.lead && t <= end ? mix(INK, RED, 0.7) : INK, 0.34 * fadeT * dim * edge(Math.max(0, xa)));
+          g.strokeStyle = css(warms(s) && t <= end ? mix(ink, hot, 0.7) : ink, 0.34 * fadeT * dim * edge(Math.max(0, xa)) * veil);
           g.lineWidth = (0.8 + 1.4 * Math.pow(this.level(s, Math.min(rel, s.d)), 0.8)) * u;
           g.lineCap = g.lineJoin = 'round';
           g.beginPath();
@@ -827,7 +846,8 @@ class View {
       for (let j = 0; j < pts.length; j++) {
         const p = pts[j];
         if (j && p[1] === pts[j - 1][1]) continue;
-        const b = j ? birdOf({ id: s.id + j * 0.37, lead: s.lead, vel: s.vel }) : birdOf(s);
+        const long = (j + 1 < pts.length ? pts[j + 1][0] : s.d) - p[0];
+        const b = j ? birdOf({ id: s.id + j * 0.37, lead: s.lead, vel: s.vel }, long) : birdOf(s, long);
         const relj = rel - p[0];
         const y = this.y(p[1]);
         if (relj < 0) {
@@ -836,14 +856,14 @@ class View {
           if (dt > 1.8) continue;
           const near = Math.exp(-dt / 0.6);
           inkBird(g, anchor + dt * sp, y + b.off * 0.5 * (1 - near), b.size * (0.35 + 0.65 * near), b.shape * (1 + 0.6 * wing(b, s)),
-            b.skew, b.tilt * near - 0.12 * (1 - near), INK, (0.08 + (b.ink - 0.08) * near * near) * dim);
+            b.skew, b.tilt * near - 0.12 * (1 - near), ink, (0.08 * veil + (b.ink - 0.08 * veil) * near * near) * dim);
           continue;
         }
         const x = anchor - relj * sp;
         if (x < -60 * dpr) continue;
         const endj = s.t + Math.min(j + 1 < pts.length ? pts[j + 1][0] : s.d, s.d);
         const sounding = t <= endj ? 1 : clamp(1 - (t - endj) / 0.7, 0, 1);
-        const col = s.lead ? mix(INK, RED, sounding) : INK;
+        const col = warms(s) ? mix(ink, hot, sounding) : ink;
         const A = b.ink * dim * edge(x);
         let env = Math.exp(-relj / 0.9);
         for (let k = 0; k < 2; k++) {

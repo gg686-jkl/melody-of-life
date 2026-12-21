@@ -85,6 +85,13 @@ class Painter {
       else this.items.push(this.prepare(it));
     }
     this.skies.sort((a, b) => a.from - b.from);
+    // A voice named on one flock line flies only there; the other flocks leave it out.
+    const flocks = this.items.filter((i) => i.kind === 'flock'), named = new Set(flocks.flatMap((i) => (i.who ? i.who.v : [])));
+    flocks.forEach((it, k) => {
+      const f = it.who && this.follows(it.who), mine = new Set(it.who ? it.who.v : []);
+      it.second = k > 0;
+      it.member = (s) => mine.has(s.v) || (!named.has(s.v) && (!f || f(s)));
+    });
     // Where things on the land stand: they shrink towards this line when the view opens out.
     const land = this.items.find((i) => i.kind === 'ridge' && !i.down) || this.items.find((i) => i.kind === 'ridge');
     const lake = this.items.find((i) => i.kind === 'water');
@@ -290,7 +297,7 @@ class Painter {
 
   // ---- drawing --------------------------------------------------------------------------
 
-  draw(cv, g, W, H, t) {
+  draw(cv, g, W, H, t, drawFlock) {
     const s = Math.max(W / FW, H / FH);
     this.s = s;
     this.vis = Math.min(FW, W / s);
@@ -312,7 +319,17 @@ class Painter {
       home();
       g.globalAlpha = a;
       g.globalCompositeOperation = 'source-over';
-      if (it.kind === 'ridge') this.ridge(g, it, t, a);
+      if (it.kind === 'flock') {
+        // Paper places its birds in screen pixels, independent of the landscape camera.
+        g.save();
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        if (drawFlock) drawFlock({
+          member: it.member, second: it.second, alpha: a, loose: it.loose, speed: it.speed, size: this.num(it, 'size', t, 1),
+          ink: it.fill && it.fill !== 'none' ? this.tones(it.fill, it, t)[0] : null,
+          hot: it.stroke && it.stroke !== 'none' ? this.tones(it.stroke, it, t)[0] : null,
+        });
+        g.restore();
+      } else if (it.kind === 'ridge') this.ridge(g, it, t, a);
       else if (it.kind === 'notes') this.notes(g, it, t, a);
       else if (it.kind === 'water') this.water(cv, g, it, t, a, W, H);
       else if (it.kind === 'stars' || it.kind === 'rain' || it.kind === 'snow') this.weather(g, it, t, a);

@@ -6,6 +6,7 @@
 !/pieces/02-the-other-sunday.mld
 !/pieces/03-dont-finish-yet.mld
 !/pieces/04-someone-already-ordered-yours.mld
+!/pieces/05-ineffable.mld
 *.wav
 *.mp3
 *.flac
@@ -14,6 +15,7 @@
 !/docs/clips/the-other-sunday.mp4
 !/docs/clips/dont-finish-yet.mp4
 !/docs/clips/someone-already-ordered-yours.mp4
+!/docs/clips/ineffable.mp4
 *.html
 !/src/shell.html
 !/docs/index.html

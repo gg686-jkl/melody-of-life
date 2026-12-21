@@ -106,12 +106,15 @@ Every instrument here is a recording of real players. Write the instrument and i
 |---|---|---|---|
 | `piano sample=upright` | an upright piano, soft and strong touch | B1–B5 | `C#2 F2 A2 C#3 F3 A3 C#4 F4 A4 C#5 F5 A5` |
 | `violin sample=solo` | one violin, quiet and strong bows | G3–F#6 | `G3 A3 C4 E4 G4 A4 C5 E5 G5 A5 C6 E6` |
+| `violin sample=spic` | the same solo violin with a short, bouncing bow, for fast and fiery notes; don’t slur it | G3–C7 | `G3 A3 C4 E4 G4 A4 C5 E5 G5 A5 C6 E6 G6 A6 C7` |
+| `violin sample=pluck` | the solo violin, plucked | G3–A6 | `G3 A3 C4 E4 G4 A4 C5 E5 G5 A5 E6 A6` |
 | `violin sample=violins` | a violin section | C4–A5 | `D4 F#4 A4 C5 E5 G5` |
 | `viola sample=violas` | a viola section | C3–B4 | `C3 D3 E3 G3 B3 D4 F4 A4` |
 | `cello sample=cellos` | a cello section | F2–F#4 | `G2 B2 D3 F3 A3 C4 E4` |
 | `cello sample=bass` | a double bass, bowed | E1–B2 | `E1 F#1 G1 Bb1 C2 D2 E2 F#2 Ab2 A2` |
 | `bass sample=pizz` | a double bass, plucked | E1–B2 | `E1 F#1 G1 Bb1 C2 D2 E2 F#2 Ab2 A2` |
 | `strings sample=ensemble` | a whole string section: basses, cellos, violas and violins by register | E1–A5 | all of the sections |
+| `strings sample=spics` | the whole section with short bows: a motor, a gallop, a heartbeat | E1–D6 | all of the sections |
 | `horn sample=horns` | a French horn, round when soft, brassy when loud | C2–F5 | `C2 Eb2 G2 Bb2 D3 F3 A3 C4 D5 F5` |
 | `organ sample=pipes` | a pipe organ: quiet flute stops, and more pipes open as the note gets louder | C1–F#6 | every half octave |
 | `flute sample=flute` | a flute | G4–D6 | `A4 C5 E5 A5 C6` |
@@ -450,6 +453,7 @@ picture:
 | `path x y "M0 0 L…"` | any shape, written like the `d` of an SVG path |
 | `circle x y r`, `rect x y w h`, `line x1 y1 x2 y2 …` | simple shapes |
 | `water y` | a lake below that line, with small moving waves. `mirror=0.7` reflects what was drawn before it. |
+| `flock` | the ink birds from the paper world fly over your drawing. The main melody turns red. Ticks, drums and cymbals stay out of the flock. Put this line before `water` for reflections. Name voices to give them a flock of their own: `flock chase fill=#1c4c86 stroke=#1672d6` is their ink, and the ink while a note sounds. `loose=0` keeps formation, each bird exactly at its moment and quick notes smaller, so you can see one voice follow another. `size=` and `speed=90` also work. |
 | `stars 150`, `rain 120`, `snow 120`, `mist y h` | the weather |
 | `view now=1000 speed=64 whole=end-14 over=10` | where the present moment stands, how fast the land passes, and when the view opens out to show the whole piece at once |
 

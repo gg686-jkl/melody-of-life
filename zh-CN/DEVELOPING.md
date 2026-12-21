@@ -20,7 +20,7 @@ cd melody-of-life
 node tools/build.mjs
 ```
 
-双击 `melody-of-life.html`，用浏览器打开即可。播放器、25 种乐器的录音、四首曲子和手册都在这一个文件里。可以离线使用，也可以复制到其他地方。
+双击 `melody-of-life.html`，用浏览器打开即可。播放器、25 种乐器的录音、五首曲子和手册都在这一个文件里。可以离线使用，也可以复制到其他地方。
 
 要在本地运行网站版，请执行：
 
@@ -62,12 +62,12 @@ python3 -m http.server 8000 --directory docs
 | `src/i18n.js` | 播放器的中文界面文案。 |
 | `src/shell.html`、`src/style.css` | 页面模板和样式。 |
 | `assets/` | [乐器录音](RECORDINGS.md)（CC0）。 |
-| `pieces/` | 四首曲子的乐谱。 |
+| `pieces/` | 五首曲子的乐谱。 |
 | `LANGUAGE.md` | 供人和 AI 阅读的[乐谱语言手册](../LANGUAGE.md)，也内置在播放器中。 |
 | `tools/` | 构建、测试、渲染和听音工具。 |
 | `docs/` | 构建后由 GitHub Pages 托管的网站。 |
 
-`tools/build.mjs` 会把脚本按固定顺序放进 `src/shell.html`，同时加入样式、许可证、`LANGUAGE.md` 和乐谱。离线版还会嵌入全部录音，因此文件约为 13 MB。网站版把录音拆成两份。四首曲子开头需要的录音放在 `docs/opening.json`，其余录音放在 `docs/orchestra.json`。
+`tools/build.mjs` 会把脚本按固定顺序放进 `src/shell.html`，同时加入样式、许可证、`LANGUAGE.md` 和乐谱。离线版还会嵌入全部录音，因此文件约为 20 MB。网站版把录音拆成两份。五首曲子开头需要的录音放在 `docs/opening.json`，其余录音放在 `docs/orchestra.json`。
 
 请勿手动修改 `melody-of-life.html` 或 `docs/index.html`。每次构建都会覆盖它们。
 
@@ -114,7 +114,7 @@ node tools/add-piece.mjs pieces/05-my-piece.mld
 
 公开版会移除作曲笔记，所以播放前显示的灵感短句来自 `tools/about.json`。每首曲子可以写一句英文，也可以加上中文。没有对应条目时，播放器会直接开始。
 
-`test-program.mjs` 按本仓库的四首曲子检查首页。每首曲子在 `README.md` 里有一张卡片，在 `docs/clips/` 下有 `<name>.webp` 和 `<name>.mp4`。在自己的版本里可以补齐这些文件，或调整相应测试。
+`test-program.mjs` 按本仓库的五首曲子检查首页。每首曲子在 `README.md` 里有一张卡片，在 `docs/clips/` 下有 `<name>.webp` 和 `<name>.mp4`。在自己的版本里可以补齐这些文件，或调整相应测试。
 
 ## 在终端渲染和听音
 

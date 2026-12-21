@@ -1404,7 +1404,7 @@ function compilePass(text, takeIn, varyOverride) {
     const num = (x, d, lo, hi) => { const n = parseFloat(x); return isFinite(n) ? clamp(n, lo, hi) : d; };
     const inst = take.swap[v.name] || v.inst;
     const sample = o.sample || null;
-    if (sample && !['upright', 'harp', 'glock', 'flute', 'cellos', 'violas', 'violins', 'bass', 'solo', 'ensemble', 'pizz', 'pipes', 'horns', 'cymbal', 'drum'].includes(sample)) {
+    if (sample && !['upright', 'harp', 'glock', 'flute', 'cellos', 'violas', 'violins', 'bass', 'solo', 'ensemble', 'pizz', 'spic', 'spics', 'pluck', 'pipes', 'horns', 'cymbal', 'drum'].includes(sample)) {
       warn(v.line, `Unknown recording "${sample}". Using synthesis.`);
     }
     return {
@@ -1720,7 +1720,7 @@ function makeParamReader(voices, params) {
 const PICTURE_KINDS = {
   view: [], sky: [], stars: ['n'], rain: ['n'], snow: ['n'], mist: ['y', 'h'],
   circle: ['x', 'y', 'r', 'r2'], rect: ['x', 'y', 'w', 'h', 'r'], line: null, path: ['x', 'y'],
-  water: ['y'], ridge: [], notes: [],
+  water: ['y'], ridge: [], notes: [], flock: [],
 };
 const PICTURE_SHAPES = ['light', 'star', 'dash', 'bird', 'ring', 'dot', 'leaf', 'thread'];
 const PICTURE_KEYS = {
@@ -1888,6 +1888,7 @@ function buildPicture(src, score, warn) {
       }
       if (hexes.length && !it.fill) it.fill = [[hexes[0]]];
     } else {
+      if (kind === 'flock' && words[0]) it.who = voicesOf(words[0], line);
       const want = PICTURE_KINDS[kind];
       want.forEach((k, i) => { if (nums[i] != null) it['p' + k] = nums[i]; });
       if (hexes.length && !it.fill) it.fill = [hexes.slice(0, 4)];

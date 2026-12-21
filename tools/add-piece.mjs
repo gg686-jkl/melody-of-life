@@ -68,5 +68,5 @@ console.log(`${again ? 'Updated' : 'Added'} ${name} ${again ? 'in' : 'to'} tools
   node tools/build.mjs --pages    # the website, in docs/
   node tools/test.mjs
 
-tools/test-program.mjs checks this repository's own page: four pieces, each with a card in
+tools/test-program.mjs checks this repository's own page: five pieces, each with a card in
 README.md and a film in docs/clips/. In your copy, add those or change that test.`);

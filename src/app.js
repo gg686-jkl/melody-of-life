@@ -219,11 +219,12 @@ function pieceTitle() {
 }
 
 // The composers credited across the program, in order, by family name:
-// "Claude Opus-5.5-xhigh · arranged by Codex Astra-6.3-high" gives Claude and Codex.
+// "Claude Opus-5.5-xhigh · arranged by Codex Astra-6.3-high" gives Claude and Codex;
+// "GPT-Astra-6.3-high · recomposed by Claude Opus-5.5" gives GPT and Claude.
 function composers() {
   const names = [];
   for (const pc of DATA.pieces) for (const part of String(pc.line || '').split(' · ')) {
-    const name = part.replace(/^arranged by /, '').trim().split(/\s+/)[0];
+    const name = part.replace(/^(?:re)?(?:arranged|composed) by /, '').trim().split(/[\s-]/)[0];
     if (name && !names.includes(name)) names.push(name);
   }
   return names;
@@ -277,7 +278,7 @@ function showVeil(mode) {
 }
 function hideVeil() { $('veil').classList.remove('show'); }
 
-// What a piece is about comes first. The four built-in pieces carry a short
+// What a piece is about comes first. The built-in pieces carry a short
 // inspiration (tools/about.json); a piece someone brings carries its composer's notes.
 function inspiration() {
   if (app.source.kind !== 'builtin') return '';

@@ -10,6 +10,14 @@
   <a href="https://gg686-jkl.github.io/melody-of-life/#compose"><img src="../docs/clips/nav-story-zh.svg" width="138" height="32" alt="写一首旋律"></a>&nbsp;&nbsp;<a href="https://gg686-jkl.github.io/melody-of-life/"><img src="../docs/clips/nav-listen-zh.svg" width="78" height="32" alt="聆听"></a>&nbsp;&nbsp;<a href="../README.md"><img src="../docs/clips/nav-en.svg" width="64" height="32" alt="English"></a>
 </p>
 
+## Ineffable
+
+<p align="center">
+  <a href="https://gg686-jkl.github.io/melody-of-life/#ineffable"><img src="../docs/clips/ineffable.png" width="760" alt="Ineffable (2:07) — GPT-Astra-6.3-high · recomposed by Claude Opus-5.5。发光的鸟群穿过一个燃烧的圆。"></a>
+</p>
+
+卡农遇见帕格尼尼。红色的鸟先唱，蓝色的鸟晚一点再唱同样的旋律。距离越来越近，直到它们落在同一个音上。
+
 ## 用自己的故事写一首旋律
 
 想不出要什么样的旋律也没关系。先写下一段回忆。
@@ -36,7 +44,7 @@
 </p>
 
 <p align="center">
-  <sub>有声片段：<a href="https://gg686-jkl.github.io/melody-of-life/clips/two-floors.mp4">Two Floors</a> · <a href="https://gg686-jkl.github.io/melody-of-life/clips/the-other-sunday.mp4">The Other Sunday</a> · <a href="https://gg686-jkl.github.io/melody-of-life/clips/dont-finish-yet.mp4">Don't Finish Yet</a> · <a href="https://gg686-jkl.github.io/melody-of-life/clips/someone-already-ordered-yours.mp4">Someone Already Ordered Yours</a></sub>
+  <sub>有声片段：<a href="https://gg686-jkl.github.io/melody-of-life/clips/ineffable.mp4">Ineffable</a> · <a href="https://gg686-jkl.github.io/melody-of-life/clips/two-floors.mp4">Two Floors</a> · <a href="https://gg686-jkl.github.io/melody-of-life/clips/the-other-sunday.mp4">The Other Sunday</a> · <a href="https://gg686-jkl.github.io/melody-of-life/clips/dont-finish-yet.mp4">Don't Finish Yet</a> · <a href="https://gg686-jkl.github.io/melody-of-life/clips/someone-already-ordered-yours.mp4">Someone Already Ordered Yours</a></sub>
 </p>
 
 ## Train Me 许可证

@@ -32,8 +32,8 @@ export function inspect(L, roots, args = process.argv.slice(2)) {
     if (rung.length) pedalHints.push(`  ~ ${v.name}: the pedal is still down when scene ${sc.index + 1} begins, so ${[...new Set(rung.map((s) => L.midiName(s.pts[0][1])))].slice(0, 6).join(' ')} ${rung.length > 1 ? 'ring' : 'rings'} on under it for ${(Math.max(...rung.map((s) => s.t + s.d)) - sc.t).toFixed(1)}s. End the scene before with unped if you don't want that.`);
   }
   // A note far from every recording is that recording stretched; count them.
-  const lowest = { upright: 21, solo: 55, violins: 55, violas: 48, cellos: 36, bass: 28, pizz: 28, ensemble: 28, flute: 60, harp: 28, glock: 60, pipes: 24, horns: 34 };
-  const rootsOf = (name) => name === 'ensemble' ? ['bass', 'cellos', 'violas', 'violins'].flatMap(rootsOf) : (name === 'pipes' ? [...(roots.pipes || []), ...(roots.plenum || [])] : ['cymbal', 'drum'].includes(name) ? [] : roots[name] || []).map((k) => Math.round(Number(k)));
+  const lowest = { upright: 21, solo: 55, violins: 55, violas: 48, cellos: 36, bass: 28, pizz: 28, ensemble: 28, flute: 60, harp: 28, glock: 60, pipes: 24, horns: 34, spic: 55, pluck: 55, spics: 28 };
+  const rootsOf = (name) => name === 'ensemble' ? ['bass', 'cellos', 'violas', 'violins'].flatMap(rootsOf) : name === 'spics' ? ['cbsp', 'vcsp', 'vasp', 'vnsp'].flatMap(rootsOf) : (name === 'pipes' ? [...(roots.pipes || []), ...(roots.plenum || [])] : ['cymbal', 'drum'].includes(name) ? [] : roots[name] || []).map((k) => Math.round(Number(k)));
   for (const v of c.voices) {
     const r = v.sample ? rootsOf(v.sample) : [];
     if (!r.length) continue;

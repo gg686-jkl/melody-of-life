@@ -20,7 +20,7 @@ for (const [page, target] of [[readme, 'zh-CN/README.md'], [read('zh-CN/README.m
   for (const [, , icon] of links) assert(read(icon.replace(/^\.\.\//, '')).startsWith('<svg'));
   assert(page.includes('/#2026') && page.includes('`melody: 1`'), 'Include the optional year link and show how to identify the score');
   assert(!/\.webp|<table/i.test(page), 'Keep the track list compact without tables or heavy WebP covers');
-  assert.equal((page.match(/clips\/[a-z-]+\.mp4/g) || []).length, 4);
+  assert.equal((page.match(/clips\/[a-z-]+\.mp4/g) || []).length, 5);
 }
 assert(!readme.includes('](zh-CN/LICENSE.md)'));
 const program = JSON.parse(read('tools/program.json'));
@@ -38,14 +38,17 @@ for (const [i, name] of Object.keys(program).entries()) {
   assert.equal(piece.title, meta.title);
   assert.equal(meta.world, L.compile(source).meta.world, 'The public form must keep the world its score asks for: ' + name);
   for (const page of [readme, read('zh-CN/README.md')]) {
-    const num = String(i + 1).padStart(2, '0');
     assert(page.includes('href="https://gg686-jkl.github.io/melody-of-life/#' + piece.id + '"><img src="'), 'Missing track card for ' + piece.id);
-    assert(page.includes('track-' + piece.id + '.svg'), 'Missing SVG card for ' + piece.id);
     assert(page.includes('/clips/' + piece.id + '.mp4'), 'Missing clip link for ' + piece.id);
-    assert(page.includes(num + '. ' + piece.title), 'Missing numbered title for ' + piece.id);
+    // Ineffable opens the page with a picture; the four answers to one story follow as numbered cards.
+    if (i === 0) assert(page.includes('clips/ineffable.png') && page.includes('alt="' + piece.title + ' ('), 'Missing the opening picture');
+    else {
+      assert(page.includes('track-' + piece.id + '.svg'), 'Missing SVG card for ' + piece.id);
+      assert(page.includes(String(i).padStart(2, '0') + '. ' + piece.title), 'Missing numbered title for ' + piece.id);
+    }
     for (const name of meta.by.split(' · arranged by ')) assert(page.includes(name), 'Missing credit for ' + name);
   }
-  assert(read('docs/clips/track-' + piece.id + '.svg').startsWith('<svg'));
+  if (i) assert(read('docs/clips/track-' + piece.id + '.svg').startsWith('<svg'));
   for (const ext of ['mp4', 'webp']) assert(existsSync(new URL('../docs/clips/' + piece.id + '.' + ext, import.meta.url)));
   assert.equal(piece.line, meta.by);
   assert(!meta.story && !meta.subtitle && !meta.wish && !meta.notes && !meta.date);
@@ -59,7 +62,7 @@ for (const [i, name] of Object.keys(program).entries()) {
 }
 console.log('Verified the embedded program and privacy checks for ' + data.pieces.length + ' scores.');
 
-assert.equal(data.pieces.length, 4);
+assert.equal(data.pieces.length, 5);
 // The README stays short: one way in, the website. Everything else lives in other files.
 const prefix = existsSync(new URL('../LICENSE.md', import.meta.url)) ? '' : 'tools/release/';
 assert(readme.includes('/#compose') && readme.includes('](tools/GUIDE.md)') && readme.includes('](' + prefix + 'DEVELOPING.md)'));
@@ -77,7 +80,7 @@ assert(html.includes('data-mode="story" aria-pressed="true"') && html.includes("
 assert(html.includes("location.hash === '#compose' ? 'story' : location.hash === '#2026' ? 'year'"));
 assert(html.includes('openYear(promptMode)') && html.includes('openYear(mode);'), 'Both startup and hash changes honor the linked mode');
 assert.equal(data.language, read('LANGUAGE.md'));
-const bank = {...JSON.parse(read('assets/chamber.json')), ...JSON.parse(read('assets/solo.json')), ...JSON.parse(read('assets/orchestra.json'))};
+const bank = {...JSON.parse(read('assets/chamber.json')), ...JSON.parse(read('assets/solo.json')), ...JSON.parse(read('assets/orchestra.json')), ...JSON.parse(read('assets/bows.json'))};
 if (process.argv.includes('--pages')) {
   assert.equal(read('docs/LANGUAGE.txt'), data.language);
   const run = (tool, file) => spawnSync(process.execPath, [tool, file, '--strict'], {

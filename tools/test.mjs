@@ -112,7 +112,7 @@ for (const [name, notes] of Object.entries(bank)) {
 }
 
 const solo = JSON.parse(fs.readFileSync(path.join(root, 'assets/solo.json'), 'utf8'));
-const orchestra = JSON.parse(fs.readFileSync(path.join(root, 'assets/orchestra.json'), 'utf8'));
+const orchestra = { ...JSON.parse(fs.readFileSync(path.join(root, 'assets/orchestra.json'), 'utf8')), ...JSON.parse(fs.readFileSync(path.join(root, 'assets/bows.json'), 'utf8')) };
 for (const [name, notes] of Object.entries(orchestra)) check(name + ' is recorded', Object.values(notes).every((d) => Buffer.from(d, 'base64').subarray(0, 4).toString() === 'OggS'));
 {
   // players: together knows every older recording, and only a score that asks for it changes.
@@ -122,6 +122,8 @@ for (const [name, notes] of Object.entries(orchestra)) check(name + ' is recorde
   check('every older recording has its measured start and level', [...Object.entries(bank), ...Object.entries(solo)].every(([n, r]) => known(n, r)));
   const say = (h) => L.compile('melody: 1\n' + h + 'voice a: violin sample=violins\nscene "x"\n  a: A4:1\n');
   check('players: together is a choice', say('').meta.players === 'free' && say('players: together\n').meta.players === 'together' && !say('players: together\n').warnings.length && say('players: loud\n').warnings.length === 1);
+  const bows = L.compile('melody: 1\nvoice a: violin sample=spic\nvoice b: strings sample=spics\nvoice c: violin sample=pluck\nscene "x"\n  a: { A5:0.25 }*8\n  b: { D3:0.25 }*8\n  c: A4:1\n');
+  check('short bows and the plucked violin are accepted', !bows.warnings.length && bows.voices.map((v) => v.sample).join() === 'spic,spics,pluck', JSON.stringify(bows.warnings));
   const big = L.compile('melody: 1\nvoice a: organ sample=pipes\nvoice b: horn sample=horns\nvoice c: cymbal sample=cymbal\nvoice d: drum sample=drum\nscene "x"\n  a: C4:1\n  b: C4:1\n  c: C4:1!\n  d: C2:1\n');
   check('organ, horn, cymbal and drum are part of the palette', !big.warnings.length && big.sounds.length === 4);
 }
@@ -135,7 +137,7 @@ for (const [name, notes] of Object.entries(solo)) {
 for (const f of pieces) {
   const c = L.compile(fs.readFileSync(path.join(root, 'pieces', f), 'utf8'));
   for (const v of c.voices.filter(v => v.sample)) {
-    check(`${f} has recordings for ${v.name}`, v.sample === 'ensemble' || !!bank[v.sample] || !!solo[v.sample] || !!orchestra[v.sample] || v.sample === 'cymbal');
+    check(`${f} has recordings for ${v.name}`, v.sample === 'ensemble' || !!bank[v.sample] || !!solo[v.sample] || !!orchestra[v.sample] || v.sample === 'cymbal' || v.sample === 'spics');
   }
 }
 
@@ -362,6 +364,34 @@ check('an empty file is fine', (() => { try { L.compile(''); return true; } catc
     try { for (const t of [0, 0.5, 7, 16.2, 29.4, 61, 140, 205]) v.draw(t, { labels: true }); } catch (e) { threw = e.stack; }
     check('paper draws a whole piece without an error', !threw, threw);
     check('paper draws birds', curves > 200, String(curves));
+    // A drawing can use the same ink birds on its own sky, without drawing the clock.
+    const oldPicture = globalThis.MelodyPicture;
+    try {
+      globalThis.MelodyPicture = require('../src/picture.js');
+      const drawBirds = (instrument, layer) => {
+        const piece = L.compile('picture:\n  sky #faf4ee\n' + layer +
+          'voice a: ' + instrument + '\nscene "test" lead=a\n  a: G4:1 D5:1');
+        curves = 0;
+        v.setPiece(piece);
+        v.draw(0.5);
+        return !piece.warnings.length && v.world() === 'picture' && curves;
+      };
+      check('flock brings the paper birds to a picture', drawBirds('piano', '  flock\n') > 0);
+      check('flock skips clock ticks', drawBirds('tick', '  flock\n') === 0);
+      check('pictures without flock stay clear', drawBirds('piano', '') === 0);
+      // A voice can have a flock of its own: its ink, in formation, and nobody drawn twice.
+      const twoFlocks = L.compile('picture:\n  sky #faf4ee\n  flock side\n  flock b loose=0 speed=90 size=1.5 fill=#1c4c86 stroke=#1672d6\n  flock lead\n' +
+        'voice a: violin\nvoice b: piano\nvoice c: piano\nscene "test" lead=a\n  a: G4:1 D5:1\n  b: G3:1 D4:1\n  c: C3:1 E3:1');
+      check('flock takes voices, ink and formation', !twoFlocks.warnings.length, JSON.stringify(twoFlocks.warnings));
+      v.setPiece(twoFlocks);
+      const flying = v.painter.items.filter((i) => i.kind === 'flock').map((i) => twoFlocks.sounds.filter((s) => i.member(s)).map((s) => twoFlocks.voices[s.v].name).join(''));
+      check('each voice flies in exactly one flock', flying.join() === 'cc,bb,aa', flying.join());
+      curves = 0; v.draw(0.5);
+      check('named flocks are drawn', curves > 0);
+    } finally {
+      globalThis.MelodyPicture = oldPicture;
+      v.setPiece(sunday);
+    }
     v.setWallpaper('universe');
     threw = '';
     try { for (const t of [0, 16.2, 140]) v.draw(t); } catch (e) { threw = e.stack; }

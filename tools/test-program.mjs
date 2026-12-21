@@ -38,11 +38,11 @@ for (const [i, name] of Object.keys(program).entries()) {
   assert.equal(piece.title, meta.title);
   assert.equal(meta.world, L.compile(source).meta.world, 'The public form must keep the world its score asks for: ' + name);
   for (const page of [readme, read('zh-CN/README.md')]) {
-    assert(page.includes('href="https://gg686-jkl.github.io/melody-of-life/#' + piece.id + '"><img src="'), 'Missing track card for ' + piece.id);
     assert(page.includes('/clips/' + piece.id + '.mp4'), 'Missing clip link for ' + piece.id);
-    // Ineffable opens the page with a picture; the four answers to one story follow as numbered cards.
-    if (i === 0) assert(page.includes('clips/ineffable.png') && page.includes('alt="' + piece.title + ' ('), 'Missing the opening picture');
+    // The theme is part of the picture at the top; the four answers to one story follow as numbered cards.
+    if (i === 0) assert(page.split('</p>')[0].includes(piece.title + ' (') && read('docs/clips/melody.svg').includes(piece.title), 'The opening picture names the theme');
     else {
+      assert(page.includes('href="https://gg686-jkl.github.io/melody-of-life/#' + piece.id + '"><img src="'), 'Missing track card for ' + piece.id);
       assert(page.includes('track-' + piece.id + '.svg'), 'Missing SVG card for ' + piece.id);
       assert(page.includes(String(i).padStart(2, '0') + '. ' + piece.title), 'Missing numbered title for ' + piece.id);
     }

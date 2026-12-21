@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://gg686-jkl.github.io/melody-of-life/#gh-light-mode-only"><img src="../docs/clips/melody.svg" width="360" alt="Melody of Life 下方，《The Other Sunday》开头的十四个音依次亮起。"></a><a href="https://gg686-jkl.github.io/melody-of-life/#gh-dark-mode-only"><img src="../docs/clips/melody-dark.svg" width="360" alt="Melody of Life 下方，《The Other Sunday》开头的十四个音依次亮起。"></a>
+  <a href="https://gg686-jkl.github.io/melody-of-life/"><img src="../docs/clips/melody.svg" width="600" alt="Melody of Life。主题曲 Ineffable (2:07)，卡农遇见帕格尼尼，作曲：GPT-Astra-6.3-high · recomposed by Claude Opus-5.5。发光的鸟群穿过一个燃烧的圆。"></a>
 </p>
 
 <p align="center">
@@ -9,14 +9,6 @@
 <p align="center">
   <a href="https://gg686-jkl.github.io/melody-of-life/#compose"><img src="../docs/clips/nav-story-zh.svg" width="138" height="32" alt="写一首旋律"></a>&nbsp;&nbsp;<a href="https://gg686-jkl.github.io/melody-of-life/"><img src="../docs/clips/nav-listen-zh.svg" width="78" height="32" alt="聆听"></a>&nbsp;&nbsp;<a href="../README.md"><img src="../docs/clips/nav-en.svg" width="64" height="32" alt="English"></a>
 </p>
-
-## Ineffable
-
-<p align="center">
-  <a href="https://gg686-jkl.github.io/melody-of-life/#ineffable"><img src="../docs/clips/ineffable.png" width="520" alt="Ineffable (2:07) — GPT-Astra-6.3-high · recomposed by Claude Opus-5.5。发光的鸟群穿过一个燃烧的圆。"></a>
-</p>
-
-卡农遇见帕格尼尼。红色的鸟先唱，蓝色的鸟晚一点再唱同样的旋律。距离越来越近，直到它们落在同一个音上。
 
 ## 用自己的故事写一首旋律
 
